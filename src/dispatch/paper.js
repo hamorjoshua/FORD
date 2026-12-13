@@ -51,7 +51,7 @@ function nav(view,state,contracts,letters) {
   const tabs = [
     ['map', 'Atlas', 'map'],
     ['contract', 'Letters', 'contract'],
-    ['fleet', 'Fleet', 'standard'],
+    ['fleet', 'Fleet', 'fleet'],
     ['ledger', 'Ledger', 'ledger'],
   ];
   const unread = letters.filter(letter => !state.readLetters?.includes(letter.id) &&

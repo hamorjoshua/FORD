@@ -7,6 +7,8 @@ import { button, short as townName, roadName, no, cargoName, cargoWord, unitShor
 
 export const MAP_CLOCK_LEAD = 2; // seconds into the SVG timeline at the start of each day
 const ARRIVAL_PHASE = .465;
+const DEPARTURE_PHASE = .035;
+export const HAUL_MS = Math.round(DAY_MS * (ARRIVAL_PHASE - DEPARTURE_PHASE));
 
 function marker(id, label, x, y, short, endpoint = '') {
   return `<button type="button" class="place ${endpoint} ${isDepot(id) ? 'hub' : ''}" data-act="town" data-key="${id}" style="left:${x}%;top:${y}%" aria-label="Open ${label}${short ? ', ' + short.quantity + ' ' + short.cargo + ' short tomorrow' : ''}"><i></i><b>${mark(id)}${isDepot(id) ? townName[id] ?? label : label}</b>${short ? `<em>${short.quantity} ${short.cargo}</em>` : ''}</button>`;
@@ -136,15 +138,15 @@ function atlas(state, forecast, selected, region = HOME, art = null) {
     // Keep the digits aligned with the road and reading the same way on both legs.
     const labelAngle = route.at(-1)[0] < route[0][0] ? 180 : 0;
     const length = round(pathLength(l, 9, 16));
-    const motion = `${timing} data-length="${length}" keyPoints="${lorryKeyPoints(length, LORRY_CLEARANCE_PX * 2.4)}" keyTimes="0;.035;${ARRIVAL_PHASE};.535;.965;1" calcMode="linear" path="${path(l, 9, 16)}"`;
+    const motion = `${timing} data-length="${length}" keyPoints="${lorryKeyPoints(length, LORRY_CLEARANCE_PX * 2.4)}" keyTimes="0;${DEPARTURE_PHASE};${ARRIVAL_PHASE};.535;.965;1" calcMode="linear" path="${path(l, 9, 16)}"`;
     const arrivalMs = Math.round(DAY_MS * ARRIVAL_PHASE - (offset + MAP_CLOCK_LEAD) * 1000);
     const arrival = (arrivalMs % DAY_MS + DAY_MS) % DAY_MS;
     const cargo = CARGOS[l.cargo].unit ? unitWord(l.cargo, t.loaded) : CARGOS[l.cargo].noun;
     const returnLoad = t.returnLoad ?? 0;
     const returnId = t.returnCargo;
     const returnCargo = CARGOS[returnId]?.noun;
-    const returnEvent = returnLoad ? `<desc data-arrival="${(arrival + DAY_MS / 2) % DAY_MS}" data-to="${l.from}" data-cargo="${returnId}" data-load="${returnLoad}" data-delivery="+${returnLoad} ${returnCargo}"></desc>` : '';
-    return `<g class="moving-lorry" data-arrival="${arrival}" data-to="${l.to}" data-cargo="${l.cargo}" data-load="${t.loaded}" data-delivery="+${t.loaded} ${cargo}"><title>No. ${t.id} · ${t.type} · ${t.loaded}/${t.capacity} outbound · ${returnLoad ? returnLoad + ' ' + returnCargo + ' on return' : 'empty return'}</title>${returnEvent}
+    const returnEvent = returnLoad ? `<desc data-arrival="${(arrival + DAY_MS / 2) % DAY_MS}" data-from="${l.to}" data-to="${l.from}" data-cargo="${returnId}" data-load="${returnLoad}" data-delivery="+${returnLoad} ${returnCargo}"></desc>` : '';
+    return `<g class="moving-lorry" data-arrival="${arrival}" data-from="${l.from}" data-to="${l.to}" data-cargo="${l.cargo}" data-load="${t.loaded}" data-delivery="+${t.loaded} ${cargo}"><title>No. ${t.id} · ${t.type} · ${t.loaded}/${t.capacity} outbound · ${returnLoad ? returnLoad + ' ' + returnCargo + ' on return' : 'empty return'}</title>${returnEvent}
       <g><animate attributeName="opacity" values="0;0;1;1;0;0;1;1;0;0" keyTimes="0;.035;.042;.458;${ARRIVAL_PHASE};.535;.542;.958;.965;1" ${timing}/>
         <animateMotion class="lorry-motion" ${motion} rotate="auto"/>
         <g class="lorry-size">
@@ -171,8 +173,10 @@ function atlas(state, forecast, selected, region = HOME, art = null) {
     if (forecast.beams[n.id]?.ordered) orders.beams = forecast.beams[n.id].ordered;
     const orderRows = Object.entries(orders).filter(([, quantity]) => quantity > 0).map(([cargo, quantity]) =>
       `<strong data-order="${cargo}" data-quantity="${quantity}"><span>${quantity}</span> ${cargoWord(cargo)}<span class="sr-only"> remaining</span></strong>`).join('');
-    const stockRows = Object.keys(MAP.depots[n.id]?.limit ?? {}).map(cargo =>
-      `<strong class="depot-stock">${state.nodes[n.id].stock[cargo] ?? 0} ${cargoWord(cargo)}<span class="sr-only"> in stock</span></strong>`).join('');
+    const stockRows = Object.keys(MAP.depots[n.id]?.limit ?? {}).map(cargo => {
+      const opening = forecast.loadingStock[n.id][cargo] ?? 0;
+      return `<strong class="depot-stock" data-stock="${cargo}" data-opening="${opening}"><span>${Math.max(0, opening)}</span> ${cargoWord(cargo)}<span class="sr-only"> in stock</span></strong>`;
+    }).join('');
     const cls = ['station', isDepot(n.id) ? 'depot' : '',chosen?.to===n.id?'destination':''].join(' ');
     const rows = stockRows + orderRows;
     const count = (rows.match(/<strong/g) ?? []).length;

@@ -62,7 +62,7 @@ import {
   priorityReport,
   rivalDispatch,
 } from './reports.js';
-import { atlas, MAP_CLOCK_LEAD, LORRY_CLEARANCE_PX, lorryKeyPoints, stationDetails, depotNextDay, stationNow, forecastBox, routeLoadCargo, marker, shortageAlert } from './map.js';
+import { atlas, MAP_CLOCK_LEAD, HAUL_MS, LORRY_CLEARANCE_PX, lorryKeyPoints, stationDetails, depotNextDay, stationNow, forecastBox, routeLoadCargo, marker, shortageAlert } from './map.js';
 import { mail, correspondence, line } from './mail.js';
 import {
   number,
@@ -433,6 +433,32 @@ function samples() {
    <section><h2>Document entry</h2><dl class="terms">${line('Opening cost', money(FAIRHAVEN_COST))}${line('Nominated vehicle', button('donor', 'No. ' + no(donorId) + ' ' + icon('chevron-right'), '', 'entry-button'))}</dl></section></main>`;
 }
 let arrivals = [];
+let stockChanges = [];
+
+function stockSchedule(legs) {
+  const changes = [];
+  for (const { dataset: leg } of legs) {
+    const time = Number(leg.arrival);
+    const load = Number(leg.load);
+    const cargo = CARGOS[leg.cargo];
+    const pickup = root.querySelector(`.station[data-key="${leg.from}"] [data-stock="${cargo.madeFrom ?? leg.cargo}"]`);
+    const drop = root.querySelector(`.station[data-key="${leg.to}"] [data-stock="${leg.cargo}"]`);
+    if (pickup) changes.push({ row: pickup, time: (time - HAUL_MS + DAY_MS) % DAY_MS, delta: -load * (cargo.per ?? 1) });
+    if (drop) changes.push({ row: drop, time, delta: load });
+  }
+  const totals = new Map();
+  return changes.sort((a, b) => a.time - b.time).map(({ row, time, delta }) => {
+    const total = (totals.get(row) ?? Number(row.dataset.opening)) + delta;
+    totals.set(row, total);
+    return { row, time, quantity: Math.max(0, total) };
+  });
+}
+
+function updateStocks(from, to) {
+  for (const { row, time, quantity } of stockChanges) {
+    if (time >= from && time < to) row.firstElementChild.textContent = quantity;
+  }
+}
 function updateOrder(row, remaining) {
   if (!row) return;
   if (remaining === 0) row.remove();
@@ -440,6 +466,7 @@ function updateOrder(row, remaining) {
 }
 function showArrivals(from, to) {
   if (from === to) return;
+  updateStocks(from, to);
   for (const { time, stack, message, row: orderRow, remaining } of arrivals) {
     if (time < from || time >= to || !stack) continue;
     updateOrder(orderRow, remaining);
@@ -471,7 +498,10 @@ function render() {
     if (old && el.textContent !== old) el.classList.add('rolled');
   }
   const balances = new Map();
-  arrivals = Array.from(root.querySelectorAll('.lorries [data-arrival]'))
+  const legs = Array.from(root.querySelectorAll('.lorries [data-arrival]'));
+  stockChanges = stockSchedule(legs);
+  updateStocks(0, state.elapsed);
+  arrivals = legs
     .sort((a, b) => Number(a.dataset.arrival) - Number(b.dataset.arrival))
     .map(truck => {
       const station = root.querySelector(`.station[data-key="${truck.dataset.to}"]`);

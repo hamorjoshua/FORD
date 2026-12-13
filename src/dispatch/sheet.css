@@ -7,15 +7,15 @@
 @font-face { font-family: 'Barlow UI'; font-weight: 700 800; src: url('../art/print/barlow-latin-700-normal.woff2'); }
 
 :root {
-  --chrome-900: #1f2b34;
-  --chrome-800: #2b3a45;
-  --paper-100: #f3ede0;
-  --paper-200: #e9e1ce;
-  --paper-050: #faf7ef;
-  --forecast-tray: #e5ddc9;
-  --forecast-head: #d7ceb8;
-  --inset-card: #faf7ef;
-  --ink-900: #1d2328;
+  --chrome-900: #243a34;
+  --chrome-800: #344c43;
+  --paper-100: #f4ebd6;
+  --paper-200: #e9dcc0;
+  --paper-050: #fbf5e5;
+  --forecast-tray: #e5d6b8;
+  --forecast-head: #d6c7a5;
+  --inset-card: #fbf5e5;
+  --ink-900: #232e28;
   --ink-600: #576067;
   --rule-soft: rgba(29, 35, 40, .14);
   --rule-hard: rgba(29, 35, 40, .32);
@@ -946,7 +946,7 @@ dialog[open] { top: calc(var(--sheet-top, var(--map-top, 112px)) + 8px); bottom:
 .cargo-pop.stock-note { font: 600 13px/16px var(--sans); }
 /* LONG pill beside a long road's distance; tapping it explains the ice. */
 .route-length { display: inline-flex; align-items: center; gap: 8px; }
-.long-pill { appearance: none; margin: 0; padding: 3px 9px; border: 0; border-radius: 10px; background: #3b3029; color: #f3ede0;
+.long-pill { appearance: none; margin: 0; padding: 3px 9px; border: 0; border-radius: 10px; background: #3b3029; color: #f4ebd6;
   font: 700 10.5px/14px var(--sans); letter-spacing: .08em; cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .long-pill:active { background: #5a4a3f; }
 .cargo-pop.stock-note { white-space: normal; max-width: 260px; }
@@ -981,7 +981,7 @@ dialog .route-sheet > .sheet-banner { margin-bottom: 6px; }
 /* Region arrows: a tab on each edge of the atlas flips to the neighbouring region. */
 .map-page { position: relative; }
 .region-arrow { position: absolute; top: 50%; z-index: 6; transform: translateY(-50%); display: flex; align-items: center; justify-content: center;
-  min-width: 0; min-height: 0; width: 34px; height: 62px; padding: 0; border: 0; background: rgba(27, 36, 42, .88); color: #f3ede0; box-shadow: 0 4px 12px #0004;
+  min-width: 0; min-height: 0; width: 34px; height: 62px; padding: 0; border: 0; background: rgba(27, 36, 42, .88); color: #f4ebd6; box-shadow: 0 4px 12px #0004;
   font: 700 9.5px/11px var(--sans); letter-spacing: .04em; text-transform: uppercase; text-align: center; cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .region-arrow > svg { display: block; }
 .region-arrow.next { right: 0; border-radius: 12px 0 0 12px; }

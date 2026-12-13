@@ -1,15 +1,16 @@
 import { allNodes } from '../sim.js';
 // Solid field marks keep distinctive rooflines and truck bodies legible at 20 px.
 const shapes = {
+  fleet: '<path d="M1 5h13v10H1zm14 3h5l3 5v4h-8zM3 16h10v2H3z"/><path class="cut" d="M17 10h2l2 3h-4"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="18" r="3"/>',
   'field-hospital': '<path d="M8 2h8v6h6v8h-6v6H8v-6H2V8h6z"/>',
   garrison: '<path d="M2 6h4v3h3V6h6v3h3V6h4v15H2z"/><path class="cut" d="M10 21v-6h4v6"/>',
   railhead: '<path d="M4 4h16v13H4zM2 22l4-5h3l-2 3h10l-2-3h3l4 5z"/><path class="cut" d="M7 8h10M7 13h2m6 0h2"/>',
   tanker: '<rect x="1" y="6" width="14" height="10" rx="5"/><path d="M15 9h5l3 5v4h-8z"/><circle cx="5" cy="18" r="3"/><circle cx="18" cy="18" r="3"/>',
   calendar: '<path d="M2 5h20v17H2zM5 2h3v5H5zm11 0h3v5h-3z"/><path class="cut" d="M4 10h16m-14 4h4m3 0h4m-11 4h4"/>',
   route: '<path d="m12 5 3-4 3 4-3 4zm-10 12 3-4 3 4-3 4zm14 2 3-4 3 4-3 4z"/><path fill="none" stroke="currentColor" stroke-width="2" d="m5 17 5-11h4m-4 0 9 13"/>',
-  map: '<path d="m2 5 6-3 8 3 6-3v16l-6 3-8-3-6 3z"/><path class="cut" d="M8 5v10m8-8v11M4 14l6-5 4 4 6-6"/>',
-  contract: '<path d="M2 5h20v15H2z"/><path class="cut" d="m3 7 9 7 9-7m-18 11 6-6m12 6-6-6"/>',
-  ledger: '<path d="M4 2h16v20H4z"/><path class="cut" d="M8 4v16m2-14h7m-7 4h7m-7 4h7m-7 4h7"/>',
+  map: '<path d="M2 4l6 2 8-3 6 2v15l-6-2-8 3-6-2z"/><path class="cut" d="M8 7v11m8-13v11M4 15l5-4 4 2 7-6"/>',
+  contract: '<path d="M1 7h22v13H1zM5 3h15v2H5z"/><path class="cut" d="m2 8 10 7 10-7"/>',
+  ledger: '<path d="M5 2h16v20H5zM2 5h4v2H2zm0 6h4v2H2zm0 6h4v2H2z"/><path class="cut" d="M9 4v16m3-13h6m-6 4h6m-6 4h4"/>',
   cedar: '<path d="m2 12 6-7 6 7v8H2zM16 8l3-3 3 3v12h-6z"/><path class="cut" d="M6 20v-6h4v6M17 11h4"/>',
   steelworks: '<path d="M2 20V11l6-4v4l6-4v4h1l1-9h3l1 9h2v9z"/><path class="cut" d="M5 15h3m3 0h3m3 0h2"/>',
   crossroads:
