@@ -420,6 +420,7 @@ dialog .panel-body:has(> .route-sheet) { padding-top: 0; }
 .map-page .station b { gap: 4px; font: 700 12.5px/16px var(--display); }
 .map-page .station .field-mark { width: 13px; height: 13px; --mark-cut: var(--paper-050); }
 .map-page .station strong { display: block; margin: 4px -7px -4px; padding: 0 7px; height: 16px; background: var(--status-red); color: #fff; font: 700 10px/16px var(--sans); white-space: nowrap; }
+.map-page .station .depot-stock { background: #405967; color: #fff; font-variant-numeric: tabular-nums; }
 .map-page .station.depot { background: var(--chrome-900); border-color: var(--chrome-900); color: #fff; }
 .map-page .station.depot .field-mark { --mark-cut: var(--chrome-900); }
 .map-page .station.destination { outline: 2px solid var(--cargo-food); outline-offset: 1px; }

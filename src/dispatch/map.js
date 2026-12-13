@@ -135,8 +135,10 @@ function atlas(state, forecast, selected, region = HOME, art = null) {
     }
     const orderRows = Object.entries(orders).filter(([, quantity]) => quantity > 0).map(([cargo, quantity]) =>
       `<strong data-order="${cargo}" data-quantity="${quantity}"><span>${quantity}</span> ${cargoWord(cargo)}<span class="sr-only"> remaining</span></strong>`).join('');
+    const stockRows = Object.keys(MAP.depots[n.id]?.limit ?? {}).map(cargo =>
+      `<strong class="depot-stock">${state.nodes[n.id].stock[cargo] ?? 0} ${cargoWord(cargo)}<span class="sr-only"> in stock</span></strong>`).join('');
     const cls = ['station', isDepot(n.id) ? 'depot' : '',chosen?.to===n.id?'destination':''].join(' ');
-    return button('town',`<span class="delivery-stack" aria-hidden="true"></span><b>${mark(n.id)}${townName[n.id]}</b>${orderRows}`,n.id,cls,
+    return button('town',`<span class="delivery-stack" aria-hidden="true"></span><b>${mark(n.id)}${townName[n.id]}</b>${stockRows}${orderRows}`,n.id,cls,
       `style="left:${x}%;top:${y}%"`);
   }).join('');
   const surface = art ? `style="--atlas-art:url('${art}')"` : '';
