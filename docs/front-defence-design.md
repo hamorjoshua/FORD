@@ -1,4 +1,4 @@
-# The Front: rear-area raids, shifting needs and backhauls
+# The Front: rear-area raids, shifting needs, backhauls and infrastructure
 
 Status: agreed direction, not built. The North's shared-truck backhauls are built (see `assignRoadTruck` and the paired-return pass in `dispatch()` in `src/sim.js`). The Front's flat-rate "Book backhaul" toggle on Harlow–Railhead has been removed in favour of this design.
 
@@ -82,15 +82,73 @@ The player's lever is supply: a recurring shortfall means the inbound roads need
 - **Moving a truck to the opposite direction.** Dropping a truck on the reverse direction of its road always adds a return job (`assignRoadTruck`), so the only way to move it is through Reserve. Suggestion: on the road sheet, the return-job row gets a second button, "Make main route", which swaps the truck's main and return lanes (and keeps the old main lane as its return job if that still has an order).
 - **Retire the old `lane.backhaul` save field.** Old Front saves may still have `state.lanes['harlow-railhead'].backhaul = true`. Nothing reads it any more; clear it in `migrateFleet` when convenient.
 
-## 5. Triggers and pacing
+## 5. Infrastructure that depends on its needs (both regions)
+
+**Decision:** in the North and at the Front, a place that goes without what it needs breaks down, and that changes the network. Today an unmet order only costs confidence; from now on, the important needs have physical consequences.
+
+### Rule
+Each node lists the needs its infrastructure depends on. A need is **met** on a day when that day's order is filled (or filled to a threshold, e.g. 75%). Unmet days count up. Once a node misses for long enough, it suffers its consequence until the need is met again, plus a short recovery.
+
+```js
+// region file (sketch)
+dependencies: {
+  'harlow-rail': { needs: 'ammunition', grace: 1, failure: { closes: ['harlow-railhead'], days: 2 } },
+  stores:        { needs: 'ammunition', grace: 2, failure: { output: 0.5 } },
+  pinecrest:     { needs: 'heatingFuel', grace: 2, failure: { output: 0.5 } },
+},
+```
+
+Consequences come in three kinds and reuse what the engine already has:
+- **Road closure:** the road out is cut. Same mechanism as `conditions.*.closes` and lane disruptions.
+- **Production stoppage or slowdown:** a supplier's `amount` is scaled down for the day (0 for a full stop).
+- **Raid damage** (Front only): a raid that meets no defence can also destroy some of the stored stock there.
+
+Every warning and breakdown is reported as an event with its cause: "Harlow Rail went 2 days without ammunition. Raiders cut State Route 26." The town sheet shows a strip counting days missed out of days allowed.
+
+### The North
+| Node | Depends on | If unmet |
+|---|---|---|
+| Pinecrest | heating fuel | food output halves (frozen cold stores, crews sent home) |
+| Ridge Mill | heating fuel | the mill stops |
+| Pass Oilworks | food and materials (crews, repairs) | fuel output drops |
+| Frostport | heating fuel during a deep freeze (no imports) | the port closes its road for a day |
+| State Routes 16 and 28 | fuel for snowploughs at Pinecrest and Ridge Mill | a blizzard closure lasts an extra day |
+
+The North's breakdowns are slow and economic: output falls and it takes time to recover.
+
+### The Front
+| Node | Depends on | If unmet |
+|---|---|---|
+| Harlow Rail, Convoy Yard | ammunition (while a raid threat is active) | raiders close its road to Railhead, and stored stock can be lost |
+| Ordnance Stores | ammunition for its guard; materials after shelling | ammunition output stops |
+| Dispensary | ammunition (late threat) | medicine output stops |
+| any raided node | medicine (casualties) | output slows while short-staffed |
+| Fort Ash | ammunition | the line falls back: the next rear threat comes sooner (§6) |
+
+The Front's breakdowns are sharp and military: roads are cut and production stops outright.
+
+**Raids also close roads on their own**, the same way shelling closes the East Dump road today. An active threat closes the road at random (for example, 1 day in 6) even when its need is met. A met need shortens the closure; an unmet one turns it into the longer breakdown above.
+
+## 6. Triggers and pacing
 
 Start with a **timeline with some randomness** (`after: { day }` plus a random spread, one active rear threat at a time for the first stretch), then tighten.
 
-Later, link threats to how well the front is supplied. If Fort Ash's ammunition fill stays below about 85% for a few days, the line falls back and the next rear threat comes sooner and lasts longer. Keeping the front supplied buys time at the rear. Escalation (`escalates.after: 'unmet'`) gives the same feedback for each need on its own.
+**Performance link:** if Fort Ash's ammunition fill stays below about 85% for a few days, the line falls back and the next rear threat comes sooner and lasts longer. Keeping the front supplied buys time at the rear. Escalation (`escalates.after: 'unmet'`) gives the same feedback for each need on its own.
 
 The first threat should arrive only after the player has had time to set up the basic Front network, roughly 10–15 days after opening the region. The warning letter should say which road and which truck type would cover it.
 
-## 6. Open questions
-- Do raids also close roads at the top of the map for a day, like `shelling` closes the East Dump road, or do they only create orders?
-- Does an unmet defence need cost anything beyond confidence: lost output at that supplier, or damaged trucks parked there?
-- Does the government allowance (`tariff.daily`) also count rear-area deliveries, or only front-line ones?
+## 7. Pay: the company as a defence contractor
+
+Today the Front pays 85% of base pallet rates, plus a $150 allowance on any day a front-line customer receives a delivery (`tariff` in `front.js`, paid in `dispatch()`).
+
+A defence contractor is usually paid under a contract for being available and performing, not per job. Suggested model, not yet decided:
+- **One requisition contract covers everything the Office of Transport orders,** at the rear as well as the front. Rear defence needs are requisitions too, so they pay the government rate and count towards the allowance.
+- **The allowance becomes a daily retainer for meeting critical needs.** For example, it's paid in full when every critical need (ammunition and medicine orders) is met that day, and cut by a share for each one missed. That ties income to §5: neglecting the rear costs output, roads and money.
+- **Optional, later:** contract reviews every few weeks, with the rate going up or down based on the fill record, like the valley's customer confidence.
+
+Note for building: rear nodes that develop needs must be treated as markets for orders, deliveries and the allowance check, the same way the North added its suppliers to `markets`.
+
+## 8. Open questions
+- Grace periods and how long recovery takes: tune these by playtesting. Start at 1–2 days of grace and 2 days of recovery.
+- Can the player see a coming breakdown on the forecast? It should show as a warning on the next-day forecast, like shortages do today.
+- Pay model in §7: confirm the retainer approach or keep per-delivery allowances.
