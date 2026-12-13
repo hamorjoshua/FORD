@@ -79,6 +79,6 @@ expansions: {
 
 `offer` is any `{ ready(state), progress(state) }`; `src/maps/offers.js` has building blocks
 (`day`, `cash`, `confidence`, `carried`, `opened`, `all`), and a map can write its own. Optional art:
-a billboard `src/art/billboards/<id>.webp` for the letter, banners for the new place and road.
+banners for the new place and road.
 The valley's quarry and Westbank are defined this way in `valley.js` (Fairhaven keeps its own
 introductory letter). The North and the Front have empty `expansions` for now.

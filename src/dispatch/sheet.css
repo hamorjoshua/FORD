@@ -446,9 +446,6 @@ dialog .panel-body:has(> .route-sheet) { padding-top: 0; }
 .letter { margin: 12px; padding: 16px; border: 0; outline: 0; background: var(--paper-050); box-shadow: 0 1px 2px #0002, 0 4px 14px #0000001a; }
 .letter .letter-ref { padding-bottom: 6px; border-bottom: 1px solid var(--rule-soft); font: 700 10px var(--sans); letter-spacing: .08em; text-transform: uppercase; color: var(--ink-600); }
 .letter .letterhead { padding: 0; margin: 10px 0 12px; border: 0; }
-.letter .letterhead:has(.billboard) { padding: 0; }
-.letter .letterhead .billboard { width: 100%; margin: 0; }
-.letter .letterhead .billboard img { width: 100%; height: auto; }
 .letter p, .letter .salute { font: 400 13px/19.5px var(--typewriter); color: var(--ink-900); }
 .letter > p, .letter .letterhead + p { margin: 0 0 14px; }
 .letter .salute { display: flex; justify-content: space-between; margin: 0 0 8px; font-weight: 700; }
@@ -513,13 +510,11 @@ dialog .panel-body:has(> .route-sheet) { padding-top: 0; }
 
 /* ---------- Fleet roster ---------- */
 .fleet-page { display: block; overflow-y: auto; background: var(--paper-100); }
-.fleet-page .fleet-mast { position: relative; display: block; min-height: 0; padding: 0; background: var(--chrome-900); border: 0; border-bottom: 1px solid var(--rule-hard); }
-.fleet-page .fleet-mast .paper-title { position: absolute; z-index: 1; left: 10px; top: 8px; padding: 3px 8px; border: 0; border-radius: 3px; background: rgba(31, 43, 52, .88); }
+.fleet-page .fleet-mast { position: relative; display: flex; justify-content: space-between; align-items: center; min-height: 0; padding: 8px 10px; background: var(--chrome-900); border: 0; border-bottom: 1px solid var(--rule-hard); }
+.fleet-page .fleet-mast .paper-title { position: static; padding: 3px 8px; border: 0; border-radius: 3px; background: rgba(31, 43, 52, .88); }
 .fleet-page .fleet-mast h1 { font: 700 15px/18px var(--display); color: #fff; }
-.fleet-page .fleet-totals { position: absolute; z-index: 1; right: 10px; top: 8px; padding: 3px 8px; border-radius: 3px; background: rgba(31, 43, 52, .88); color: #f3ead6;
+.fleet-page .fleet-totals { position: static; margin: 0; padding: 3px 8px; border-radius: 3px; background: rgba(31, 43, 52, .88); color: #f3ead6;
   font: 600 11.5px/18px var(--sans); }
-.fleet-page .fleet-plate { height: 56px; overflow: hidden; margin: 0; padding: 0; border: 0; }
-.fleet-page .fleet-plate img { display: block; width: 100%; height: 56px; object-fit: cover; object-position: center 60%; }
 .fleet-page .tools { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0; height: 40px; padding: 0; background: var(--paper-200); border-bottom: 1px solid var(--rule-hard); }
 .fleet-page .tools .control { height: 40px; min-height: 40px; margin: 0; padding: 0 6px; border: 0 !important; border-radius: 0; background: none; box-shadow: none; color: var(--ink-900);
   font: 600 13px var(--sans); justify-content: center; gap: 6px; }

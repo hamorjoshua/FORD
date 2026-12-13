@@ -16,20 +16,6 @@ import {
 import { SITES, siteOpen } from '../growth.js';
 import { icon } from '../icons.js';
 import { button, cargoName, money, names, no, short } from './paper.js';
-const billboards = import.meta.glob('../art/billboards/*.webp', { eager: true, import: 'default' });
-const headlines = {
-  'region-north': 'Northern Freight Commission',
-  'region-front': 'Office of Transport',
-  garrison: 'Fort Ash Quartermaster',
-  'spring-pass': 'Spring Pass Authority',
-  'ridge-dump': 'Forward Supply Command',
-  fairhaven: 'Fresh from Cedar Farms',
-  northmarket: 'Market day, every day',
-  lakeside: 'Trade by the water',
-  quarry: 'Cut from solid stone',
-  westbank: 'For the building trade',
-  relief: 'By the crate or carload',
-};
 
 export const line = (label, value) => `<div class="formline"><dt>${label}</dt><dd>${value}</dd></div>`;
 const status = { active: 'In force', completed: 'Fulfilled', failed: 'Missed deadline' };
@@ -81,11 +67,8 @@ function vehicle(state, id) {
     `<small class="donor-origin">${lane ? short[lane.from] + ' → ' + short[lane.to] : 'Idle reserve'}</small>`
   );
 }
-function letter(ref, sender, address, body, fields, footer, business) {
-  const art = billboards[`../art/billboards/${business}.webp`];
-  const heading = art
-    ? `<h2 class="billboard"><img src="${art}" alt="${sender}"></h2><span class="sr-only">${headlines[business]}</span>`
-    : `<h2>${sender}</h2>`;
+function letter(ref, sender, address, body, fields, footer) {
+  const heading = `<h2>${sender}</h2>`;
   return `<article class="letter paper"><div class="letter-ref"><span>${ref}</span><span>${address}</span></div>
     <div class="letterhead">${heading}</div>${body}
     <dl class="terms">${fields}</dl>${footer}</article>`;
@@ -132,7 +115,6 @@ function regional(state, file, donor, first) {
     `<div class="salute"><span>To the carrier</span><span>Day ${signed ? (day ?? '—') : state.day}</span></div><p>${content}</p>`,
     fields,
     foot,
-    file.id,
   );
 }
 function booking(state, order) {
@@ -170,7 +152,6 @@ function booking(state, order) {
     `<p>${term}</p>${open || order.status === 'active' ? `<p class="forecast-note">Tomorrow · ${due} ${surplus ? 'extra ' : ''}pallets forecast.</p>` : ''}${compare}`,
     fields,
     foot,
-    order.nodeId,
   );
 }
 export function correspondence(state, file, donor, first) {
@@ -186,7 +167,7 @@ export function correspondence(state, file, donor, first) {
       front ? '<p>Your company is requisitioned to move supplies from the rear railhead. Keep the forward dumps stocked for Fort Ash, the field hospital and Millbrook civilians. The Office pays a $150 allowance on delivery days plus 85% of the listed freight rate.</p>'
         : '<p>Winter freight is piling up at Summit and Hollow. We invite your company to operate both depots and keep the northern towns supplied through the pass. Every northern town and supplier needs heating fuel each day. Load it for the return trip after Pinecrest delivers food to Summit or Ridge Mill delivers materials to Hollow. On State Route 8, take food for the crews or materials for repairs to Pass Oilworks and bring heating fuel back to Summit. On US 2, trucks delivering food to Hollow can collect fuel there for Summit. Assign the same truck in both directions on the road sheet.</p>',
       line('Issued', 'Day ' + state.regionOffers[id]) + line('Opening cost', money(unlock.cost)),
-      '<footer class="sign-actions">' + button('open-region', 'Open ' + name + ' · ' + money(unlock.cost), id, 'stamp', state.cash < unlock.cost ? 'disabled' : '') + '</footer>', file.id);
+      '<footer class="sign-actions">' + button('open-region', 'Open ' + name + ' · ' + money(unlock.cost), id, 'stamp', state.cash < unlock.cost ? 'disabled' : '') + '</footer>');
   }
   else if (file?.id === 'relief') {
     const lot = reliefLot(state);
@@ -203,7 +184,6 @@ export function correspondence(state, file, donor, first) {
       '<p>One food lot is available for immediate delivery to Crossroads during the harvest shortage.</p>',
       line('Quantity', lot + ' pallets') + line('Price', money(lot * RELIEF_PRICE)) + estimate,
       `<footer class="sign-actions">${button('relief', 'Buy food · '+money(lot*RELIEF_PRICE), '', 'stamp', proposal === state ? 'disabled' : '')}</footer>`,
-      file.id,
     );
   } else if (file) body = regional(state, file, donor, first);
   const index=files.findIndex(f=>f.id===file?.id);
