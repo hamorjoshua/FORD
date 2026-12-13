@@ -1,9 +1,12 @@
 import { laneTarget } from './docket.js';
 import { daysUntilTransfer } from '../rival.js';
 import { mark } from './marks.js';
-import { activeLanes, allLanes, allNodes, forecastWeek, warehouseCapacity, MAP, isDepot, HOME, regionOf, CARGOS } from '../sim.js';
+import { activeLanes, allLanes, allNodes, forecastWeek, warehouseCapacity, DAY_MS, MAP, isDepot, HOME, regionOf, CARGOS } from '../sim.js';
 import { icon } from '../icons.js';
 import { button, short as townName, roadName, no, cargoName, cargoWord, unitShort, unitWord } from './paper.js';
+
+export const MAP_CLOCK_LEAD = 2; // seconds into the SVG timeline at the start of each day
+const ARRIVAL_PHASE = .465;
 
 function marker(id, label, x, y, short, endpoint = '') {
   return `<button type="button" class="place ${endpoint} ${isDepot(id) ? 'hub' : ''}" data-act="town" data-key="${id}" style="left:${x}%;top:${y}%" aria-label="Open ${label}${short ? ', ' + short.quantity + ' ' + short.cargo + ' short tomorrow' : ''}"><i></i><b>${mark(id)}${isDepot(id) ? townName[id] ?? label : label}</b>${short ? `<em>${short.quantity} ${short.cargo}</em>` : ''}</button>`;
@@ -92,12 +95,16 @@ function atlas(state, forecast, selected, region = HOME, art = null) {
     .join('');
   // Moving trucks run in their own drawing in true 9:16 units, so they turn without stretching.
   const trucks = lanes.flatMap((l, i) => forecast.lanes[l.id].trucks.filter(t => t.loaded).map((t, j) => {
-    const timing = `dur="18s" begin="-${2 + i * 1.7 + j * 1.8}s" repeatCount="indefinite"`;
+    const offset = 2 + i * 1.7 + j * 1.8;
+    const timing = `dur="${DAY_MS / 1000}s" begin="-${offset}s" repeatCount="indefinite"`;
     const route = track(l.id);
     // Keep the digits aligned with the road and reading the same way on both legs.
     const labelAngle = route.at(-1)[0] < route[0][0] ? 180 : 0;
-    const motion = `${timing} keyPoints="0;0;1;1;0;0" keyTimes="0;.035;.465;.535;.965;1" calcMode="linear" path="${path(l, 9, 16)}"`;
-    return `<g class="moving-lorry"><title>No. ${t.id} · ${t.type} · ${t.loaded}/${t.capacity}</title>
+    const motion = `${timing} keyPoints="0;0;1;1;0;0" keyTimes="0;.035;${ARRIVAL_PHASE};.535;.965;1" calcMode="linear" path="${path(l, 9, 16)}"`;
+    const arrivalMs = Math.round(DAY_MS * ARRIVAL_PHASE - (offset + MAP_CLOCK_LEAD) * 1000);
+    const arrival = (arrivalMs % DAY_MS + DAY_MS) % DAY_MS;
+    const cargo = CARGOS[l.cargo].unit ? unitWord(l.cargo, t.loaded) : CARGOS[l.cargo].noun;
+    return `<g class="moving-lorry" data-arrival="${arrival}" data-to="${l.to}" data-delivery="+${t.loaded} ${cargo}"><title>No. ${t.id} · ${t.type} · ${t.loaded}/${t.capacity}</title>
       <g><animate attributeName="opacity" values="0;0;1;1;0;0;1;1;0;0" keyTimes="0;.028;.035;.465;.472;.528;.535;.965;.972;1" ${timing}/>
         <animateMotion ${motion} rotate="auto"/>
         <g class="lorry-size">
@@ -117,7 +124,7 @@ function atlas(state, forecast, selected, region = HOME, art = null) {
     // still outstanding, so it reads as a plain amount in red, not a minus.
     const pressure = gaps.map(g => `<strong>${g.quantity} ${cargoWord(g.cargo)}<span class="sr-only"> short</span></strong>`).join('');
     const cls = ['station', isDepot(n.id) ? 'depot' : '',chosen?.to===n.id?'destination':''].join(' ');
-    return button('town',`<b>${mark(n.id)}${townName[n.id]}</b>${pressure}`,n.id,cls,
+    return button('town',`<span class="delivery-stack" aria-hidden="true"></span><b>${mark(n.id)}${townName[n.id]}</b>${pressure}`,n.id,cls,
       `style="left:${x}%;top:${y}%"`);
   }).join('');
   const surface = art ? `style="--atlas-art:url('${art}')"` : '';

@@ -63,7 +63,7 @@ import {
   rivalDispatch,
 } from './reports.js';
 import fleetPoster from '../art/print/fleet-poster.webp';
-import { atlas, stationDetails, depotNextDay, stationNow, forecastBox, routeLoadCargo, marker, shortageAlert } from './map.js';
+import { atlas, MAP_CLOCK_LEAD, stationDetails, depotNextDay, stationNow, forecastBox, routeLoadCargo, marker, shortageAlert } from './map.js';
 import { mail, correspondence, line } from './mail.js';
 import {
   number,
@@ -426,6 +426,22 @@ function samples() {
    <section><h2>Lane figures &amp; notices</h2><div class="sample-line">${button('short-note', '<small>Distance</small><b>113 km</b>', '', 'figure')}${button('alerts', icon('circle-alert') + ' 15 food short', '', 'control caution')}</div></section>
    <section><h2>Document entry</h2><dl class="terms">${line('Opening cost', money(FAIRHAVEN_COST))}${line('Nominated vehicle', button('donor', 'No. ' + no(donorId) + ' ' + icon('chevron-right'), '', 'entry-button'))}</dl></section></main>`;
 }
+let arrivals = [];
+function showArrivals(from, to) {
+  if (state.quietBoard || from === to) return;
+  for (const { time, stack, message } of arrivals) {
+    if (time < from || time >= to || !stack) continue;
+    const row = document.createElement('span');
+    row.className = 'delivery-row';
+    const label = document.createElement('span');
+    label.textContent = message;
+    row.style.setProperty('--rise', (stack.childElementCount + 1) * 20 + 'px');
+    row.append(label);
+    stack.append(row);
+    setTimeout(() => row.remove(), 2600);
+  }
+}
+
 function render() {
   const active = document.activeElement;
   const focus = root.contains(active) ? active.closest('[data-act]') : null;
@@ -441,15 +457,11 @@ function render() {
     const el = root.querySelector(sel);
     if (old && el.textContent !== old) el.classList.add('rolled');
   }
-  if(oldDay && oldDay!==String(state.day)) {
-    for(const [id,loads] of Object.entries(state.report.marketDeliveries)){
-      const town=root.querySelector('.station[data-key="'+id+'"]');
-      if(!town)continue;
-      const tally=document.createElement('span');tally.className='arrival-tally';
-      tally.textContent=Object.entries(loads).filter(([,q])=>q).map(([c,q])=>'+'+q+' '+c).join(' · ');
-      town.append(tally);setTimeout(()=>tally.remove(),2200);
-    }
-  }
+  arrivals = Array.from(root.querySelectorAll('.moving-lorry[data-arrival]'), truck => ({
+    time: Number(truck.dataset.arrival),
+    message: truck.dataset.delivery,
+    stack: root.querySelector(`.station[data-key="${truck.dataset.to}"] .delivery-stack`),
+  })).sort((a, b) => a.time - b.time);
   if (scroller) {
     const replacement = root.getElementsByClassName(scroller.className)[0];
     if (replacement) replacement.scrollTop = scroll;
@@ -463,7 +475,7 @@ function render() {
   applyMapView();
   root.querySelector('.day')?.style.setProperty('--progress', (100*state.elapsed/DAY_MS)+'%');
   for (const svg of root.querySelectorAll('.roads')) {
-    svg.setCurrentTime(2 + state.elapsed / 1000);
+    svg.setCurrentTime(MAP_CLOCK_LEAD + state.elapsed / 1000);
     svg.pauseAnimations();
   }
 }
@@ -1243,6 +1255,7 @@ function take(a, k) {
       update({ ...state, stopCard:null, speed: Number(k), liveRate: Number(k) || state.liveRate });
       break;
     case 'step':
+      showArrivals(state.elapsed, DAY_MS);
       update(advanceDay({ ...state, elapsed: 0,stopCard:null }));
       announce('Day ' + state.day);
       break;
@@ -1519,8 +1532,10 @@ function save(now = Date.now()) {
   }
 }
 function tick(now) {
+  const previous = state.elapsed;
   state.elapsed += Math.max(0, now - last) * state.speed;
   last = now;
+  showArrivals(previous, Math.min(state.elapsed, DAY_MS));
   const advanced = state.elapsed >= DAY_MS;
   while (state.elapsed >= DAY_MS) {
     state = advanceDay({ ...state, elapsed: state.elapsed - DAY_MS });
@@ -1532,6 +1547,7 @@ function tick(now) {
   if (advanced) {
     forecast = forecastDay(state);
     render();
+    showArrivals(0, state.elapsed);
     if(!dialog.open && state.stopCard){ current='map';location.hash='map';render(); }
     if (dialog.open && details) {
       dialog.querySelector('.stale')?.remove();
@@ -1545,7 +1561,7 @@ function frame() {
   if (!suspended && !document.hidden) {
     tick(Date.now());
     if(state.speed) root.querySelector('.day')?.style.setProperty('--progress', (100*state.elapsed/DAY_MS)+'%');
-    if (state.speed && !reduced.matches) for (const svg of root.querySelectorAll('.roads')) svg.setCurrentTime(2 + state.elapsed / 1000);
+    if (state.speed && !reduced.matches) for (const svg of root.querySelectorAll('.roads')) svg.setCurrentTime(MAP_CLOCK_LEAD + state.elapsed / 1000);
   }
   requestAnimationFrame(frame);
 }

@@ -401,7 +401,22 @@ dialog .panel-body:has(> .route-sheet) { padding-top: 0; }
 .roads .road-hit:focus-visible { stroke: #dbab4760; }
 
 .map-page .station { min-width: 0; padding: 4px 7px; border: 1px solid var(--ink-900); border-radius: 2px; background: var(--paper-050); color: var(--ink-900);
-  box-shadow: 0 1px 3px #0003; gap: 0; overflow: hidden; }
+  box-shadow: 0 1px 3px #0003; gap: 0; overflow: visible; }
+.delivery-stack { position: absolute; bottom: calc(100% + 3px); left: 50%; transform: translateX(-50%);
+  display: flex; flex-direction: column-reverse; align-items: center; pointer-events: none; }
+.delivery-row { height: 20px; animation: delivery-slot 2.6s linear both; }
+.delivery-row > span { display: block; white-space: nowrap; padding: 1px 5px; border-radius: 2px; background: #31584b;
+  color: #fff; font: 700 11px/16px var(--sans); animation: delivery-rise 2.6s ease-out both; }
+@keyframes delivery-rise {
+  0% { opacity: 0; transform: translateY(var(--rise)); }
+  12%, 78% { opacity: 1; transform: translateY(0); }
+  100% { opacity: 0; }
+}
+@keyframes delivery-slot { 0%, 87% { height: 20px; } 100% { height: 0; } }
+@media (prefers-reduced-motion: reduce) {
+  .delivery-row, .delivery-row > span { animation: none; }
+}
+.quiet-board .delivery-stack { display: none; }
 .map-page .station b { gap: 4px; font: 700 12.5px/16px var(--display); }
 .map-page .station .field-mark { width: 13px; height: 13px; --mark-cut: var(--paper-050); }
 .map-page .station strong { display: block; margin: 4px -7px -4px; padding: 0 7px; height: 16px; background: var(--status-red); color: #fff; font: 700 10px/16px var(--sans); white-space: nowrap; }
@@ -848,8 +863,8 @@ dialog .panel-body:has(> .route-sheet) { padding-top: 0; }
 /* Moving trucks: solid dark brown-charcoal, never faded, a little wider than the road at any zoom. */
 .lorries { pointer-events: none; }
 .lorries .moving-lorry { color: #3b3029; fill: currentColor; stroke: none; opacity: 1; }
-.lorries .lorry-box { fill: #f1eadc; stroke: currentColor; stroke-width: 1.25; }
-.lorries .lorry-load { fill: currentColor; font: bold 11px sans-serif; }
+.lorries .lorry-box { fill: currentColor; stroke: currentColor; stroke-width: 1.25; }
+.lorries .lorry-load { fill: #f1eadc; font: bold 11px sans-serif; }
 .lorries .lorry-size { transform: scale(calc(var(--lorry-unit, 2.4) / var(--zs, 1))); }
 
 /* Route sheet: the load area is one tap target that opens the assignment popup. */

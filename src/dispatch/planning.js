@@ -44,7 +44,8 @@ export function reconcile(parent, html) {
       if (item.nodeType === 1) {
         for (const attr of [...child.attributes]) if (!item.hasAttribute(attr.name)) child.removeAttribute(attr.name);
         for (const attr of item.attributes) if (child.getAttribute(attr.name) !== attr.value) child.setAttribute(attr.name, attr.value);
-        sync(child, item);
+        // Live delivery labels finish their animations across map refreshes.
+        if (!item.classList.contains('delivery-stack')) sync(child, item);
       } else if (child.nodeValue !== item.nodeValue) child.nodeValue = item.nodeValue;
       child = child.nextSibling;
     }
