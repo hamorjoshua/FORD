@@ -2,6 +2,8 @@ import { day } from './offers.js';
 
 const heatingFuelBackhaul = { cargo: 'heatingFuel', daily: 10, rate: 12 };
 
+const frostportFuelRoad = [[28.4, 57.3], [28, 58.2], [27.1, 59.1], [26.3, 60.3], [25.9, 61.5], [26.1, 62.9], [26.9, 64.4], [28.2, 65.6], [29.1, 66.8], [29.3, 68.2], [27.2, 70.7], [24.3, 72.3], [20.8, 73.5], [17.2, 74.7], [15.4, 76.3], [15.1, 78.3], [15.8, 80.3], [16.9, 82.3], [18.3, 83.7], [19.5, 84]];
+
 export default {
   id: 'north',
   name: 'The North',
@@ -36,12 +38,14 @@ export default {
     { id: 'hollow-alderfalls-materials', from: 'hollow', to: 'alderfalls', cargo: 'materials', km: 55 },
     { id: 'oilworks-summit-heatingFuel', from: 'oilworks', to: 'summit', cargo: 'heatingFuel', km: 48 },
     { id: 'summit-hollow-heatingFuel', from: 'summit', to: 'hollow', cargo: 'heatingFuel', km: 48 },
+    { id: 'frostport-summit-heatingFuel', from: 'frostport', to: 'summit', cargo: 'heatingFuel', km: 48 },
     { id: 'summit-frostport-heatingFuel', from: 'summit', to: 'frostport', cargo: 'heatingFuel', km: 48 },
     { id: 'hollow-alderfalls-heatingFuel', from: 'hollow', to: 'alderfalls', cargo: 'heatingFuel', km: 48 },
   ],
   startingAssignments: [],
   serviceLane: 'pinecrest-summit',
 
+  imports: { frostport: { cargo: 'heatingFuel', daily: 24, storage: 48, blockedBy: 'deep-freeze' } },
   producers: {
     'oilworks': { cargo: 'heatingFuel', amount: 25, storage: 75 },
     pinecrest: { cargo: 'food', amount: 24, storage: 60 },
@@ -60,7 +64,7 @@ export default {
   weather: [[0.45, 'clear'], [0.8, 'snow'], [0.92, 'deep-freeze'], [1, 'blizzard']],
   conditions: {
     snow: { name: 'Snow', detail: 'Trucks carry 3 fewer pallets and burn 20% more fuel.', icon: 'snowflake', payloadLoss: 3, fuel: 1.2 },
-    'deep-freeze': { name: 'Deep freeze', detail: 'Food keeps without ice; fuel costs 30% more.', icon: 'snowflake', fuel: 1.3, noIce: true },
+    'deep-freeze': { name: 'Deep freeze', detail: 'The river freezes and Frostport’s fuel imports stop. Food keeps without ice and fuel costs 30% more.', icon: 'snowflake', fuel: 1.3, noIce: true },
     blizzard: { name: 'Blizzard', detail: 'Mountain roads close for the day.', icon: 'snowflake', closes: ['pinecrest-summit', 'ridgemill-hollow'] },
   },
 
@@ -79,6 +83,7 @@ export default {
     'summit-hollow': 'US 2',
     'hollow-summit': 'US 2',
     'summit-frostport': 'US 41',
+    'frostport-summit': 'US 41',
     'hollow-alderfalls': 'US 53',
     'oilworks-summit': 'State Route 8',
     'oilworks-alderfalls': 'County Road 32',
@@ -117,7 +122,8 @@ export default {
       'hollow-alderfalls-materials': [[60.8, 61.2], [59.1, 62.4], [56.6, 64], [54.9, 66.4], [54.5, 68.4], [55.9, 70.4], [59.1, 72.3], [60.5, 74.3], [61.2, 76.7], [63, 79.5], [65.5, 81.9], [67.6, 84.3], [68.6, 85.6]],
       'oilworks-summit-heatingFuel': [[43.5, 32.2], [43.1, 33.2], [43.8, 34.8], [45.6, 36.4], [46.7, 38], [45.9, 39.6], [43.5, 41], [41, 42.1], [39.2, 43.5], [38.5, 45.1], [38.1, 46.7], [36.4, 48.3], [33.5, 49.5], [30.7, 50.7], [28.9, 52.3], [28.2, 54.3], [28.1, 55.9], [28.4, 57.3]],
       'summit-hollow-heatingFuel': [[28.4, 57.3], [32, 58.1], [36.3, 57.9], [39.2, 58.4], [42.1, 58.9], [45, 59.3], [48, 59.6], [51, 60], [53.4, 60.6], [56, 61], [58.5, 61.2], [60.8, 61.2]],
-      'summit-frostport-heatingFuel': [[28.4, 57.3], [28, 58.2], [27.1, 59.1], [26.3, 60.3], [25.9, 61.5], [26.1, 62.9], [26.9, 64.4], [28.2, 65.6], [29.1, 66.8], [29.3, 68.2], [27.2, 70.7], [24.3, 72.3], [20.8, 73.5], [17.2, 74.7], [15.4, 76.3], [15.1, 78.3], [15.8, 80.3], [16.9, 82.3], [18.3, 83.7], [19.5, 84]],
+      'summit-frostport-heatingFuel': frostportFuelRoad,
+      'frostport-summit-heatingFuel': [...frostportFuelRoad].reverse(),
       'hollow-alderfalls-heatingFuel': [[60.8, 61.2], [59.1, 62.4], [56.6, 64], [54.9, 66.4], [54.5, 68.4], [55.9, 70.4], [59.1, 72.3], [60.5, 74.3], [61.2, 76.7], [63, 79.5], [65.5, 81.9], [67.6, 84.3], [68.6, 85.6]],
       'spring-pass': [[43.5, 32.2], [46, 32], [50.3, 32], [53.1, 31.9], [55.9, 31.6], [59.5, 30.2], [63, 30], [67.3, 30.7], [71.5, 31.3], [75.1, 32.6], [77.4, 33.6], [80, 34], [82.9, 35.2], [84.3, 37.2], [85, 39.2], [84.7, 41.6], [84.9, 43.9], [84.7, 46.7], [82.9, 49.1], [80.8, 51.1], [79.3, 53.1], [79, 55.5], [79.7, 57.9], [82.2, 60.8], [83.9, 63.2], [84.7, 66], [83.6, 68.4], [80.8, 70.4], [78.6, 72.3], [77.2, 74.7], [76.5, 77.1], [75.4, 79.5], [73, 81.9], [70.5, 83.9], [68.6, 85.6]],
     },

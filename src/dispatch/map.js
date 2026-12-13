@@ -94,7 +94,7 @@ function atlas(state, forecast, selected, region = HOME, art = null) {
     )
     .join('');
   // Moving trucks run in their own drawing in true 9:16 units, so they turn without stretching.
-  const trucks = lanes.flatMap((l, i) => forecast.lanes[l.id].trucks.filter(t => t.loaded).map((t, j) => {
+  const trucks = lanes.flatMap((l, i) => forecast.lanes[l.id].trucks.filter(t => t.loaded && !t.backhauling).map((t, j) => {
     const offset = 2 + i * 1.7 + j * 1.8;
     const timing = `dur="${DAY_MS / 1000}s" begin="-${offset}s" repeatCount="indefinite"`;
     const route = track(l.id);
@@ -105,8 +105,9 @@ function atlas(state, forecast, selected, region = HOME, art = null) {
     const arrival = (arrivalMs % DAY_MS + DAY_MS) % DAY_MS;
     const cargo = CARGOS[l.cargo].unit ? unitWord(l.cargo, t.loaded) : CARGOS[l.cargo].noun;
     const returnLoad = t.returnLoad ?? 0;
-    const returnCargo = l.backhaul && CARGOS[l.backhaul.cargo].noun;
-    const returnEvent = returnLoad ? `<desc data-arrival="${(arrival + DAY_MS / 2) % DAY_MS}" data-to="${l.from}" data-cargo="${l.backhaul.cargo}" data-load="${returnLoad}" data-delivery="+${returnLoad} ${returnCargo}"></desc>` : '';
+    const returnId = t.returnCargo ?? l.backhaul?.cargo;
+    const returnCargo = CARGOS[returnId]?.noun;
+    const returnEvent = returnLoad ? `<desc data-arrival="${(arrival + DAY_MS / 2) % DAY_MS}" data-to="${l.from}" data-cargo="${returnId}" data-load="${returnLoad}" data-delivery="+${returnLoad} ${returnCargo}"></desc>` : '';
     return `<g class="moving-lorry" data-arrival="${arrival}" data-to="${l.to}" data-cargo="${l.cargo}" data-load="${t.loaded}" data-delivery="+${t.loaded} ${cargo}"><title>No. ${t.id} · ${t.type} · ${t.loaded}/${t.capacity} outbound · ${returnLoad ? returnLoad + ' ' + returnCargo + ' on return' : 'empty return'}</title>${returnEvent}
       <g><animate attributeName="opacity" values="0;0;1;1;0;0;1;1;0;0" keyTimes="0;.028;.035;.465;.472;.528;.535;.965;.972;1" ${timing}/>
         <animateMotion ${motion} rotate="auto"/>
@@ -193,7 +194,7 @@ function tidewayShare(state, forecast, id, cargo, ordered) {
 }
 
 export function stationNow(state, forecast, id) {
-  const cargos = isDepot(id) ? Object.keys(MAP.depots[id].limit) : !forecast.demand[id] && MAP.producers[id] ? [MAP.producers[id].cargo] : [];
+  const cargos = MAP.imports[id] ? [MAP.imports[id].cargo] : isDepot(id) ? Object.keys(MAP.depots[id].limit) : !forecast.demand[id] && MAP.producers[id] ? [MAP.producers[id].cargo] : [];
   if (!cargos.length) return '';
   return `<section class="station-now"><h3 class="sr-only">Current stock</h3><div class="silo-row" aria-label="Warehouse stock">${cargos.map(c => {
     const stock = state.nodes[id].stock[c], cap = warehouseCapacity(id,c);
@@ -339,6 +340,15 @@ export function stationDetails(state,forecast,id) {
   const receivingExtra = (node.terms === 'paused' ? '<strong>Orders paused</strong>' : '') +
     state.contracts.filter(c => c.nodeId === id && c.status === 'active').map(c => `<small>Booking due in ${c.dueDay - state.day} ${c.dueDay - state.day === 1 ? 'day' : 'days'}</small>`).join('');
 
-  return receivingBoxes + beams + receivingExtra;
+  const port = forecast.imports[id];
+  let importBox = '';
+  if (port) {
+    const rows = line => `<div class="formline part"><dt>${line[0]}</dt><dd>${pallets(line[1])}</dd></div>`;
+    const balance = [['Imported', port.imported], ['Used locally', port.used], ['Available for pickup', ready(port.cargo)]];
+    importBox = cargoBox(port.cargo, `<dl class="sum">${balance.map(rows).join('')}</dl>`
+      + (port.blocked ? '<p>River frozen · imports suspended</p>' : '')
+      + routeCaption(routeRows(outbound.filter(l => l.cargo === port.cargo), forecast, true)));
+  }
+  return importBox + receivingBoxes + beams + receivingExtra;
 }
 export { atlas, marker, shortageAlert };

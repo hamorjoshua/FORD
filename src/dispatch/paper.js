@@ -80,9 +80,10 @@ function wear(truck) {
 // (load, shop, or a suggestion) | wear in km over its bar. Wear turns amber at 15% risk, red at 35%.
 // A truck row. On route sheets (action 'unassign-truck') the row opens the fleet screen with this
 // truck marked, and 'To Reserve' is its own button; elsewhere the row runs the given action.
-function row(truck, state, action = 'truck', forecast, suggestion, cls = '') {
-  const routeRow = action === 'unassign-truck';
-  const lane = allLanes.find((l) => l.id === truckLane(state, truck.id));
+function row(truck, state, action = 'truck', forecast, suggestion, cls = '', displayedLane) {
+  const paired = action === 'remove-return';
+  const routeRow = paired || action === 'unassign-truck';
+  const lane = displayedLane ?? allLanes.find((l) => l.id === truckLane(state, truck.id));
   const load = lane && forecast?.lanes[lane.id]?.trucks.find(t=>t.id===truck.id);
   const km = wearKm(truck);
   const risk = km >= 7000 ? 'wear-high' : km >= WEAR_RISK ? 'wear-risk' : '';
@@ -92,7 +93,7 @@ function row(truck, state, action = 'truck', forecast, suggestion, cls = '') {
   const entry = button(
     routeRow ? 'fleet-truck' : action,
     `<span class="unit">${truckArt(truck.type)}<b>${no(truck.id)}</b></span>
-    <span class="assignment"><strong>${lane ? short[lane.from] + ' → ' + short[lane.to] : 'Reserve'}</strong><small>${TRUCK_TYPES[truck.type].label}${lane ? ' · ' + cargoName[lane.cargo] : ''}</small><span class="slot">${slot}</span></span>
+    <span class="assignment"><strong>${lane ? short[lane.from] + ' → ' + short[lane.to] : 'Reserve'}</strong><small>${TRUCK_TYPES[truck.type].label}${lane ? ' · ' + cargoName[lane.cargo] : ''}</small><span class="slot">${paired ? '<em class="tag hint">BACKHAULING</em>' : ''}${slot}</span></span>
     <span class="mileage ${risk}"><b>${number(km)} km</b><span class="wear-track"><i style="left:${Math.min(100,km/70)}%"></i></span></span>`,
     truck.id,
     'roster-row' + (cls ? ' ' + cls : ''),
@@ -100,7 +101,7 @@ function row(truck, state, action = 'truck', forecast, suggestion, cls = '') {
     `aria-label="Assign truck ${truck.id}, ${TRUCK_TYPES[truck.type].label}, ${lane ? laneLabel(lane) : 'idle'}, ${number(km)} kilometres, ${condition(truck)}"`,
   );
   return routeRow
-    ? `<div class="roster-item">${entry}${button('unassign-truck', 'To Reserve', truck.id, 'to-reserve', `aria-label="Remove No. ${no(truck.id)} from ${roadName(lane)} to Reserve"`)}</div>`
+    ? `<div class="roster-item">${entry}${button(action, paired ? 'Remove return' : 'To Reserve', paired ? truck.id + '/' + lane.id : truck.id, 'to-reserve', `aria-label="Remove No. ${no(truck.id)} from ${paired ? 'the return assignment' : roadName(lane) + ' to Reserve'}"`)}</div>`
     : entry;
 }
 function stamp(signed, day, disabled = false) {

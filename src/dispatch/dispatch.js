@@ -10,7 +10,7 @@ import {
   roster,
   truckLane,
   weatherOf, truckPayload,
-  moveTruck,
+  moveTruck, assignRoadTruck,
   forecastDay,
   signFairhaven,
   advanceDay,
@@ -149,15 +149,16 @@ function truckChips(lane) {
   const lanes = roadLanes(lane);
   const chip = t => {
     const home = truckLane(state, t.id);
-    const here = home === lane.id;
+    const paired = state.lanes[home]?.returns?.[t.id] === lane.id;
+    const here = home === lane.id || paired;
     const target = tapDestination(t,lane,lanes);
     const payload = truckPayload(t.type,target,weatherOf(forecast, target.from),state.loadingDock, t.chains);
     const unit = unitShort(target.cargo);
     const movable = !t.shopDays && lanes.some(l=>l.id!==home && truckPayload(t.type,l,weatherOf(forecast, l.from),state.loadingDock, t.chains));
-    const hint = t.shopDays ? 'In workshop' : target.id === home ? 'Already assigned' : 'Tap to assign to '+cargoName[target.cargo];
+    const hint = paired ? 'Tap to remove backhaul' : t.shopDays ? 'In workshop' : target.id === home ? 'Already assigned' : 'Tap to assign to '+cargoName[target.cargo];
     return `<button type="button" class="truck-chip cargo-${laneById(home)?.cargo ?? 'idle'}${here ? ' here' : ''}${!movable ? ' blocked' : ''}" data-truck="${t.id}" ${movable?'':'aria-disabled="true"'}
       aria-label="No. ${no(t.id)}, ${TRUCK_TYPES[t.type].label}, ${payload} ${unit}. ${hint}.">
-      ${mark(t.type)}<b>${no(t.id)}</b><small>${payload} ${unit}</small></button>`;
+      ${mark(t.type)}<b>${no(t.id)}</b><small>${paired ? 'BACKHAULING' : payload + ' ' + unit}</small></button>`;
   };
   const byLane = new Map();
   for (const t of state.fleet) {
@@ -187,8 +188,14 @@ function truckChips(lane) {
   return `<section class="truck-chips"><div class="chips-head"><span class="kicker">Fleet assignment</span><small>Tap or drag onto the forecast</small></div><div class="chip-grid">${reserveClump}${clumps.join('')}</div></section>`;
 }
 function routeRoster(lane) {
-  const trucks = state.fleet.filter(t => truckLane(state, t.id) === lane.id);
-  return trucks.length ? `<div class="roster route-roster">${trucks.map(t => row(t, state, 'unassign-truck', forecast)).join('')}</div>` : '';
+  const rows = state.fleet.map(truck => {
+    const home = truckLane(state, truck.id);
+    if (home === lane.id) return row(truck, state, 'unassign-truck', forecast);
+    if (state.lanes[home]?.returns?.[truck.id] === lane.id)
+      return row(truck, state, 'remove-return', forecast, null, '', lane);
+    return '';
+  }).join('');
+  return rows ? `<div class="roster route-roster">${rows}</div>` : '';
 }
 // Put a dragged truck on the open route, keeping the route popup open.
 function assignToRoute(id, targetLaneId = laneId) {
@@ -207,7 +214,7 @@ function assignToRoute(id, targetLaneId = laneId) {
   const body = () => document.querySelector('#panel .panel-body');
   const top = body()?.scrollTop ?? 0;
   laneId = details.key = details.lane = lane.id;
-  update(moveTruck(state, id, lane.id));
+  update(assignRoadTruck(state, id, lane.id));
   refreshPanel();
   if (body()) body().scrollTop = top;
   announce('No. ' + no(id) + ' → ' + roadName(lane)+' · '+cargoName[lane.cargo], 2400, .16);
@@ -278,7 +285,7 @@ function laneEarnings(lane) {
   const unit = unitShort(lane.cargo);
   const weather = weatherOf(forecast, lane.from);
   const rate = FUEL_RATE * (weather === 'fuel-spike' ? FUEL_SPIKE : CONDITIONS[weather].fuel ?? 1);
-  const trucks = run.dispatched;
+  const trucks = run.trucks.filter(t => t.loaded && !t.backhauling).length;
   const fuelWork = trucks ? `${trucks} ${trucks === 1 ? 'truck' : 'trucks'} × ${lane.km * 2} km round trip × $${rate.toFixed(2)}/km` :
     'No truck loads, so none drives';
   const depot = isDepot(lane.to);
@@ -791,12 +798,18 @@ function panelContent(kind, key) {
         rivalDispatch(forecast.rival),
     ];
   if (kind === 'route') {
-    const lane = laneById(key), lanes = roadLanes(lane);
-    const from = lane.from==='cedar'?'Cedar Farms':short[lane.from];
+    const lane = laneById(key);
+    const directions = activeLanes(state).filter(l => l.from === lane.from && l.to === lane.to || l.from === lane.to && l.to === lane.from);
+    const sections = [...new Set(directions.map(l => l.from))].map(origin => {
+      const first = directions.find(l => l.from === origin);
+      const lanes = roadLanes(first);
+      const from = first.from === 'cedar' ? 'Cedar Farms' : short[first.from];
+      return `<div class="route-kicker"><span class="route-endpoints">${button('town',from,first.from,'town-link')} <i aria-hidden="true">→</i> ${button('town',short[first.to],first.to,'town-link')}</span><span class="route-length">${first.km>=LONG_HAUL_KM?longPill():''}<small>${first.km} km</small></span></div>
+        ${roadForecast(lanes)}${routeMoney(lanes)}`;
+    }).join('');
     const url = routeBanners[`../art/banners/routes/${lane.from}-${lane.to}.webp`];
     const banner = sheetBanner(url ? bannerImage(url, roadName(lane)) : routeBanner(lane, roadName(lane)));
-    return [roadName(lane),`<div class="route-sheet">${banner}<div class="route-kicker"><span class="route-endpoints">${button('town',from,lane.from,'town-link')} <i aria-hidden="true">→</i> ${button('town',short[lane.to],lane.to,'town-link')}</span><span class="route-length">${lane.km>=LONG_HAUL_KM?longPill():''}<small>${lane.km} km</small></span></div>
-      ${roadForecast(lanes)}${routeMoney(lanes)}</div>`];
+    return [roadName(lane),`<div class="route-sheet">${banner}${sections}</div>`];
   }
   if (kind === 'town') {
     const rep = state.nodes[key].reputation;
@@ -1058,6 +1071,14 @@ function directFeedback(action,label,cost) {
   else announce(message);
 }
 function take(a, k) {
+  if (a === 'remove-return') {
+    const [id, target] = k.split('/');
+    if (state.lanes[truckLane(state, Number(id))]?.returns?.[id] === target) {
+      update(assignRoadTruck(state, Number(id), target));
+      refreshPanel();
+    }
+    return;
+  }
   if (a === 'backhaul') {
     const lane = state.lanes[k];
     if (!lane || !laneById(k)?.backhaul) return;
@@ -1078,7 +1099,8 @@ function take(a, k) {
   if (a === 'unassign-truck' && pending?.kind === 'route') {
     const id = Number(k);
     const lane = laneById(truckLane(state, id));
-    if (!lane || !roadLanes(laneById(pending.key)).some(l => l.id === lane.id)) return;
+    const open = laneById(pending.key);
+    if (!lane || !(lane.from === open.from && lane.to === open.to || lane.from === open.to && lane.to === open.from)) return;
     update(moveTruck(state, id, 'idle'));
     refreshPanel();
     dialog.querySelector(`[data-act="focus-cargo"][data-key="${lane.id}"]`)?.focus({ preventScroll: true });

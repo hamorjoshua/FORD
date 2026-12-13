@@ -79,6 +79,7 @@ const PRODUCERS = MAP.producers;
 // The most a stop's warehouse holds of a cargo: a depot's receiving limit, or a supplier's storage.
 export function warehouseCapacity(id, cargo) {
   if (isDepot(id)) return depotLimit(id, cargo);
+  if (MAP.imports[id]?.cargo === cargo) return MAP.imports[id].storage;
   return PRODUCERS[id]?.cargo === cargo ? PRODUCERS[id].storage : null;
 }
 const ORDERS = MAP.orders;
@@ -146,7 +147,7 @@ export function truckPayload(type, lane, weather, loadingDock, chains = false) {
 export function migrateFleet(previous) {
   // Backfill new suppliers and roads in saves that previewed the early region maps.
   for (const region of AWAY_REGIONS) {
-    if (region.nodes.some(n => previous.nodes[n.id]) && region.nodes.some(n => !previous.nodes[n.id]))
+    if (region.nodes.some(n => previous.nodes[n.id]))
       previous = openRegion(previous, region.id);
   }
   if (Object.values(previous.nodes).some(n => CARGO_IDS.some(id => n.stock[id] === undefined))) {
@@ -175,6 +176,20 @@ export function truckLane(state, id) {
   return Object.keys(state.lanes).find(lane => state.lanes[lane].ids.includes(id)) ?? 'idle';
 }
 
+// A return assignment belongs to a truck's primary lane and uses the same round trip.
+export function assignRoadTruck(state, id, target) {
+  const homeId = truckLane(state, id);
+  const home = allLanes.find(l => l.id === homeId);
+  const lane = allLanes.find(l => l.id === target);
+  if (!lane || !state.lanes[target]) return state;
+  if (home?.from !== lane.to || home.to !== lane.from) return moveTruck(state, id, target);
+  const assignment = state.lanes[homeId];
+  const returns = { ...assignment.returns };
+  if (returns[id] === target) delete returns[id];
+  else returns[id] = target;
+  return { ...state, lanes: { ...state.lanes, [homeId]: { ...assignment, returns } } };
+}
+
 export function moveTruck(state, id, to) {
   if (!state.fleet.some(t => t.id === id) || (to !== 'idle' && !state.lanes[to])) return state;
   const from = truckLane(state, id);
@@ -183,6 +198,10 @@ export function moveTruck(state, id, to) {
   for (const lane of [from, to].filter(k => k !== 'idle')) {
     const ids = lane === from ? lanes[lane].ids.filter(n => n !== id) : [...lanes[lane].ids, id];
     lanes[lane] = { ...lanes[lane], ids, trucks: ids.length };
+    if (lane === from && lanes[lane].returns?.[id]) {
+      lanes[lane].returns = { ...lanes[lane].returns };
+      delete lanes[lane].returns[id];
+    }
   }
   return { ...state, lanes };
 }
@@ -381,8 +400,19 @@ function readyOrders(state) {
       const usual = Math.max(4, seasonalChange(state.day, market, cargo) + standing + 3 * tier + baseline + localCycle + loyalCustomers + temperature);
       const demand = terms === 'paused' ? 0 : usual;
       state.report.withheld[market] += usual - demand;
-      destination.demand[cargo] = demand;
-      incoming[market][cargo] = demand;
+      let roadOrder = demand;
+      const port = MAP.imports[market];
+      if (port?.cargo === cargo) {
+        const blocked = weatherOf(state, market) === port.blockedBy;
+        const stored = destination.stock[cargo];
+        const imported = blocked ? 0 : Math.min(Math.max(port.daily, demand), port.storage - stored + demand);
+        const used = Math.min(demand, stored + imported);
+        destination.stock[cargo] += imported - used;
+        roadOrder -= used;
+        state.report.imports[market] = { cargo, imported, used, blocked };
+      }
+      destination.demand[cargo] = roadOrder;
+      incoming[market][cargo] = roadOrder;
     }
   }
   return incoming;
@@ -565,9 +595,50 @@ function dispatch(state, order, disruptions, breakdownRoll) {
     state.nodes[from].stock[source] -= quantity * units;
     distance += dispatched * km * 2;
     state.report.fuel += fuel;
-    state.report.shipments.push({ laneId: id, from, to, cargo, quantity, trucks: dispatched });
+    deliver(lane, quantity, dispatched);
+  }
 
-    if (beam) {
+  // Load shared trucks after primary departures, using the stock and orders still available.
+  const paired = new Map();
+  for (const home of lanes) {
+    for (const [id, target] of Object.entries(state.lanes[home.id].returns ?? {})) {
+      if (!paired.has(target)) paired.set(target, []);
+      paired.get(target).push({ homeId: home.id, id: Number(id) });
+    }
+  }
+  for (const lane of laneOrder) {
+    const { id, from, to, cargo } = lane;
+    const run = state.report.lanes[id];
+    for (const pair of paired.get(id) ?? []) {
+      const truck = state.fleet.find(t => t.id === pair.id);
+      const homeId = pair.homeId;
+      run.assigned++;
+      const outward = state.report.lanes[homeId].trucks.find(t => t.id === truck.id && t.loaded && !t.backhauling);
+      if (!outward || run.blocked === 'closed') continue;
+      const payload = truckPayload(truck.type, lane, weatherOf(state, from), state.loadingDock, truck.chains);
+      const room = loadingRoom[from] ?? Infinity;
+      const remaining = order[to]?.[cargo] ?? (depotLimit(to, cargo) - state.nodes[to].stock[cargo] - inbound[to][cargo]);
+      const loaded = Math.max(0, Math.min(payload, room, state.nodes[from].stock[cargo], remaining));
+      run.truckCapacity += payload;
+      run.capacity += Math.min(room, payload);
+      run.trucks.push({ id: truck.id, type: truck.type, capacity: payload, loaded, backhauling: true });
+      if (!loaded) continue;
+      outward.returnLoad = loaded;
+      outward.returnCargo = cargo;
+      run.blocked = null;
+      run.quantity += loaded;
+      run.dispatched++;
+      run.drivers.push(truck.id);
+      state.nodes[from].stock[cargo] -= loaded;
+      if (isDepot(from)) loadingRoom[from] -= loaded;
+      deliver(lane, loaded, 1);
+    }
+  }
+
+  function deliver({ id, from, to, cargo }, quantity, trucks) {
+    state.report.shipments.push({ laneId: id, from, to, cargo, quantity, trucks });
+
+    if (cargo === 'beams') {
       state.report.revenue += quantity * CARGOS.beams.rate;
     } else if (isDepot(to)) {
       inbound[to][cargo] += quantity;
@@ -775,7 +846,7 @@ export function advanceDay(previous, { depotFoodLossFactor = 1, projectedWeather
     revenue: 0, fuel: 0, service: DEPOT_PAYROLL + inService * SHOP_VISIT, contracts: 0, profit: 0,
     beams: Object.fromEntries((MAP.constructionMarkets ?? []).map(id => [id, constructionOrder(state, id)])),
     dockExtraPallets: 0,
-    produced: cargoCounts(), spoiled: cargoCounts(), delivered: cargoCounts(),
+    imports: {}, produced: cargoCounts(), spoiled: cargoCounts(), delivered: cargoCounts(),
     marketDeliveries: Object.fromEntries(marketsFor(state).map((id) => [id, cargoCounts()])), demand: {},
     lanes: {},
   };
@@ -895,7 +966,7 @@ export function openSite(state, id, truckId, first = false) {
 // opening stock and no trucks yet. Trucks move there from the shared fleet.
 export function openRegion(state, id) {
   const region = REGIONS.find(r => r.id === id);
-  if (!region || region.nodes.every(n => state.nodes[n.id])) return state;
+  if (!region || region.nodes.every(n => state.nodes[n.id]) && region.lanes.every(l => state.lanes[l.id])) return state;
   const nodes = { ...state.nodes }, lanes = { ...state.lanes };
   for (const node of region.nodes) {
     nodes[node.id] ??= { stock: { ...cargoCounts(), ...region.depots?.[node.id]?.opening },

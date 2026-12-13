@@ -1,7 +1,7 @@
 // The valley company opens the north: one cash balance, one fleet, two regions.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { newGame, advanceDay, openRegion, moveTruck, roster, forecastWeek, catchUp, AWAY_BLOCK_MS, REGIONS, regionOf } from '../src/sim.js';
+import { newGame, advanceDay, openRegion, moveTruck, assignRoadTruck, roster, forecastWeek, catchUp, AWAY_BLOCK_MS, REGIONS, regionOf } from '../src/sim.js';
 
 test('the valley is home and the north waits to be opened', () => {
   assert.deepEqual(REGIONS.map(r => r.id), ['valley', 'north', 'front']);
@@ -101,4 +101,46 @@ test('booked return loads use depot stock and earn freight on the existing round
     state.nodes[depot].stock[cargo] = 0;
     assert.equal(advanceDay(state, options).report.lanes[lane].backhaul.returned, 0);
   }
+});
+
+test('Frostport imports fuel, ships surplus and orders only uncovered fuel during a freeze', () => {
+  const outbound = 'frostport-summit-heatingFuel', inbound = 'summit-frostport-heatingFuel';
+  let state = openRegion(newGame(0), 'north');
+  delete state.lanes[outbound]; // A save from before the port shipped fuel.
+  state = advanceDay(state, { projectedRegionWeather: { north: 'deep-freeze' } });
+  state = moveTruck(moveTruck(state, 1, outbound), 2, inbound);
+  const day = weather => advanceDay(state, { projectedRegionWeather: { north: weather }, breakdownRoll: () => 1 });
+  const open = day('clear').report;
+  assert.ok(open.imports.frostport.imported > open.imports.frostport.used);
+  assert.equal(open.orders.frostport.heatingFuel, 0);
+  assert.ok(open.lanes[outbound].quantity > 0);
+  assert.equal(open.lanes[inbound].quantity, 0);
+  const frozen = day('deep-freeze').report;
+  assert.equal(frozen.imports.frostport.imported, 0);
+  assert.ok(frozen.lanes[inbound].quantity > 0);
+  state.nodes.frostport.stock.heatingFuel = 4;
+  const reserve = day('deep-freeze').report;
+  assert.equal(reserve.orders.frostport.heatingFuel, frozen.orders.frostport.heatingFuel - 4);
+  state = day('deep-freeze');
+  assert.equal(day('clear').report.orders.frostport.heatingFuel, 0);
+});
+
+test('one US 41 truck can serve both directions for one round trip', () => {
+  const outbound = 'summit-frostport-food', reverse = 'frostport-summit-heatingFuel';
+  const state = moveTruck(openRegion(newGame(0), 'north'), 1, outbound);
+  const options = { projectedRegionWeather: { north: 'clear' }, breakdownRoll: () => 1 };
+  const baseline = advanceDay(state, options);
+  const paired = assignRoadTruck(state, 1, reverse);
+  const day = advanceDay(paired, options);
+  const primary = day.report.lanes[outbound].trucks.find(t => t.id === 1);
+  const secondary = day.report.lanes[reverse].trucks.find(t => t.id === 1);
+  assert.ok(primary.loaded > 0 && secondary.loaded > 0);
+  assert.equal(secondary.backhauling, true);
+  assert.equal(primary.returnLoad, secondary.loaded);
+  assert.equal(day.report.fuel, baseline.report.fuel);
+  assert.equal(day.fleet[0].km, baseline.fleet[0].km);
+  assert.equal(day.nodes.summit.stock.heatingFuel - baseline.nodes.summit.stock.heatingFuel, secondary.loaded);
+  assert.equal(baseline.nodes.frostport.stock.heatingFuel - day.nodes.frostport.stock.heatingFuel, secondary.loaded);
+  assert.deepEqual(roster(assignRoadTruck(paired, 1, reverse), outbound).map(t => t.id), [1]);
+  assert.equal(advanceDay(moveTruck(paired, 1, 'idle'), options).report.lanes[reverse].assigned, 0);
 });

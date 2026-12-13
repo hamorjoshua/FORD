@@ -51,6 +51,7 @@ export const MAP = {
   producers: { ...merge('producers'), ...byExpansionNode('producer') },
   // Cargos a region adds beyond the base ones in sim.js (food, materials, beams).
   cargos: merge('cargos'),
+  imports: merge('imports'),
   orders: { ...merge('orders'), ...byExpansionNode('order') },
   depots: { ...merge('depots'), ...byExpansionNode('depot') },
   short: merge('short'),
