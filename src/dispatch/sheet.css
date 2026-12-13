@@ -882,11 +882,12 @@ dialog .panel-body:has(> .route-sheet) { padding-top: 0; }
 /* Pinch zoom: the map scales, the town tags keep their reading size. */
 .survey .station { transform: translate(-50%, -50%) scale(calc(1 / var(--zs, 1))); }
 
-/* Moving trucks: solid dark brown-charcoal, never faded, a little wider than the road at any zoom. */
+/* Map trucks use the dispatch counter’s ink, paper and ochre. */
 .lorries { pointer-events: none; }
-.lorries .moving-lorry { color: #3b3029; fill: currentColor; stroke: none; opacity: 1; }
+.lorries .moving-lorry { color: var(--chrome-900); fill: currentColor; stroke: none; opacity: 1; }
 .lorries .lorry-box { fill: currentColor; stroke: currentColor; stroke-width: 1.25; }
-.lorries .lorry-load { fill: #f1eadc; font: 700 11px var(--typewriter); }
+.lorries .lorry-cab { fill: var(--ochre); stroke: currentColor; stroke-width: 1; }
+.lorries .lorry-load { fill: var(--paper-050); font: 750 12px var(--sans); font-variant-numeric: tabular-nums; }
 .lorries .lorry-size { transform: scale(calc(var(--lorry-unit, 2.4) / var(--zs, 1))); }
 
 /* Route sheet: the load area is one tap target that opens the assignment popup. */
