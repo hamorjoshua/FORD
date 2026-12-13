@@ -69,7 +69,7 @@ function pathLength(lane, sx = 1, sy = 1) {
 // A truck stops this many screen pixels short of a town's junction, so it never covers the pin:
 // the cab's nose (18) plus the pin's radius (5) plus a little air. Trucks keep their screen size
 // at every zoom while the pin grows with it, so the unzoomed map is the tightest case.
-export const LORRY_CLEARANCE_PX = 28;
+export const LORRY_CLEARANCE_PX = 26;
 // keyPoints for a truck's day: parked at the origin, out to the stop short of the destination, held
 // there, then back to the stop short of the origin. clearance is in the lorry drawing's units.
 export function lorryKeyPoints(length, clearance) {
