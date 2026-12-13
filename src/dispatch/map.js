@@ -104,12 +104,15 @@ function atlas(state, forecast, selected, region = HOME, art = null) {
     const arrivalMs = Math.round(DAY_MS * ARRIVAL_PHASE - (offset + MAP_CLOCK_LEAD) * 1000);
     const arrival = (arrivalMs % DAY_MS + DAY_MS) % DAY_MS;
     const cargo = CARGOS[l.cargo].unit ? unitWord(l.cargo, t.loaded) : CARGOS[l.cargo].noun;
-    return `<g class="moving-lorry" data-arrival="${arrival}" data-to="${l.to}" data-delivery="+${t.loaded} ${cargo}"><title>No. ${t.id} · ${t.type} · ${t.loaded}/${t.capacity}</title>
+    return `<g class="moving-lorry" data-arrival="${arrival}" data-to="${l.to}" data-delivery="+${t.loaded} ${cargo}"><title>No. ${t.id} · ${t.type} · ${t.loaded}/${t.capacity} outbound · empty return</title>
       <g><animate attributeName="opacity" values="0;0;1;1;0;0;1;1;0;0" keyTimes="0;.028;.035;.465;.472;.528;.535;.965;.972;1" ${timing}/>
         <animateMotion ${motion} rotate="auto"/>
         <g class="lorry-size">
           <rect class="lorry-box" x="-10" y="-8" width="20" height="16" rx="1.5"/>
-          <text transform="rotate(${labelAngle})" class="lorry-load" text-anchor="middle" y="3.8">${t.loaded}</text>
+          <g transform="rotate(${labelAngle})" class="lorry-load" text-anchor="middle">
+            <text y="3.8">${t.loaded}<animate attributeName="visibility" values="visible;hidden" keyTimes="0;.5" calcMode="discrete" ${timing}/></text>
+            <text y="3.8" visibility="hidden">0<animate attributeName="visibility" values="hidden;visible" keyTimes="0;.5" calcMode="discrete" ${timing}/></text>
+          </g>
           <g><animateTransform attributeName="transform" type="rotate" values="0;180" keyTimes="0;.5" calcMode="discrete" ${timing}/>
             <rect x="11" y="-6" width="7" height="12" rx="2"/>
             <rect class="windscreen" x="15" y="-4" width="1.5" height="8" rx=".75"/>
