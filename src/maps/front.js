@@ -109,18 +109,20 @@ export default {
 
   atlas: {
     image: 'front.webp',
-    points: {
-      'convoy-yard': [18, 28],
-      'harlow-rail': [52, 28.5],
-      'stores': [80, 31.5],
-      'railhead': [57, 46],
-      'dispensary': [19.5, 54.5],
-      'dump-west': [20.5, 61.5],
-      'dump-east': [76, 57.5],
-      'ridge-dump': [51, 59],
-      'garrison': [77, 80.5],
-      'field-hospital': [53, 86],
-      'millbrook': [20, 84],
+    // Each place's tag sits off its junction by [dx, dy] (map %), clear of the painted place, with a
+    // leader back to a pin on the junction. See tagAt in src/dispatch/map.js.
+    labels: {
+      'convoy-yard': [0, 3],
+      'harlow-rail': [0, -6],
+      'stores': [-2, 1.6],
+      'railhead': [-3, -1.6],
+      'dispensary': [2, -2.5],
+      'dump-west': [-3, 1.5],
+      'dump-east': [3, -1.5],
+      'ridge-dump': [3, -3],
+      'garrison': [-8, -1.6],
+      'field-hospital': [-2, -3],
+      'millbrook': [0, -3],
     },
     // Every road into a place ends at that place's one junction point.
     hubs: {

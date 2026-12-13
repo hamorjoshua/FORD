@@ -91,7 +91,7 @@ Every piece of art is optional. Missing art falls back to a placeholder, so a re
   - Paint the land, the roads and every place. Leave space beside each town for the game's tag.
 - **Register it:** set `atlas.image: 'north.webp'` in the region file.
 - **Fill in three coordinate tables** in the region file's `atlas`. All values are **percentages** of the image (x from the left, y from the top). Copy the valley's shapes from `src/maps/valley.js`:
-  - `points[nodeId] = [x, y]`: where the town's tag sits, beside the painted town so the drawing still shows.
+  - `labels[nodeId] = [dx, dy]`: how far the town's tag sits from its hub, clear of the painted town so the drawing still shows. A leader joins the tag to a pin on the hub.
   - `hubs[nodeId] = [x, y]`: the single junction point where every road into that town ends.
   - `tracks[laneId] = [[x,y], ...]`: the road traced point by point along the painted road, starting at the `from` hub and ending at the `to` hub. Two lanes on the same road (food and materials) share one track constant.
   - Track endpoints snap to hubs automatically.

@@ -419,7 +419,15 @@ dialog .panel-body:has(> .route-sheet) { padding-top: 0; }
 .quiet-board .delivery-stack { display: none; }
 .map-page .station b { gap: 4px; font: 700 12.5px/16px var(--display); }
 .map-page .station .field-mark { width: 13px; height: 13px; --mark-cut: var(--paper-050); }
-.map-page .station strong { display: block; margin: 4px -7px -4px; padding: 0 7px; height: 16px; background: var(--status-red); color: #fff; font: 700 10px/16px var(--sans); white-space: nowrap; }
+.map-page .station .tag-rows { display: grid; margin: 4px -7px -4px; gap: 1px; }
+.map-page .station .tag-rows.paired { grid-template-columns: 1fr 1fr; }
+.map-page .station strong { display: block; padding: 0 6px; height: 15px; background: var(--status-red); color: #fff; font: 700 10px/15px var(--sans); white-space: nowrap; }
+/* Each tag points back to its place: a pin on the road junction and a thin leader to the tag. */
+.roads.leaders { pointer-events: none; }
+.roads.leaders line { stroke: var(--ink-900); stroke-width: 1.5px; vector-effect: non-scaling-stroke; }
+.node-pin { position: absolute; z-index: 1; width: 10px; height: 10px; margin: -5px 0 0 -5px; border: 2px solid var(--ink-900);
+  border-radius: 50%; background: var(--paper-050); pointer-events: none; }
+.node-pin.depot { background: var(--chrome-900); border-color: var(--paper-050); box-shadow: 0 0 0 1px var(--ink-900); }
 .map-page .station .depot-stock { background: #405967; color: #fff; font-variant-numeric: tabular-nums; }
 .map-page .station.depot { background: var(--chrome-900); border-color: var(--chrome-900); color: #fff; }
 .map-page .station.depot .field-mark { --mark-cut: var(--chrome-900); }

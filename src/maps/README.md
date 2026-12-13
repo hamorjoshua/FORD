@@ -24,8 +24,9 @@ the expansion sites, Tideway, its incidents and customer bookings) only runs on 
 
 All art is optional while a map is being built:
 
-- **Atlas:** `atlas.image` names a painting in `src/art/print/`. Without `atlas.points`, `hubs` and
-  `tracks`, places sit at their `x`/`y` and roads run straight between towns.
+- **Atlas:** `atlas.image` names a painting in `src/art/print/`. Without `atlas.hubs` and `tracks`,
+  places sit at their `x`/`y` and roads run straight between towns. `atlas.labels` moves each
+  place's tag off its junction (default: just below it).
 - **Banners:** `src/art/banners/locations/<place id>.webp` and `routes/<from>-<to>.webp`. Missing
   ones show a plain paper band (places) or a drawn scene (routes).
 - **Map marks:** a place without its own mark in `src/dispatch/marks.js` uses its kind's mark.

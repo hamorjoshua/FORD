@@ -60,7 +60,7 @@ export const MAP = {
     ...expansionList.filter(e => e.node?.kind === 'market').map(e => e.node.id)])],
   atlas: {
     ...HOME.atlas,
-    points: Object.assign({}, ...REGIONS.map(r => r.atlas?.points)),
+    labels: Object.assign({}, ...REGIONS.map(r => r.atlas?.labels)),
     hubs: Object.assign({}, ...REGIONS.map(r => r.atlas?.hubs)),
     tracks: Object.assign({}, ...REGIONS.map(r => r.atlas?.tracks)),
   },

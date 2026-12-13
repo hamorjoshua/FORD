@@ -16,7 +16,7 @@ function shortageAlert(total, name) {
 }
 // The map's painted atlas: town tag positions, the road traced over the art, and each town's one
 // junction point (percentages of the 9:16 painting; see src/maps).
-const { points, tracks, hubs } = MAP.atlas;
+const { labels, tracks, hubs } = MAP.atlas;
 // Every road into a town ends at that town's junction, so the lines meet exactly.
 for (const { id, from, to } of allLanes) {
   const p = tracks[id];
@@ -28,6 +28,14 @@ for (const { id, from, to } of allLanes) {
 // road without a tracing runs straight between its two towns.
 const place = id => { const n = allNodes.find(n => n.id === id); return [n.x, n.y]; };
 const junction = id => hubs[id] ?? place(id);
+// A place's tag sits off its junction by labels[id] = [dx, dy] (map %), joined to a pin by a leader,
+// so the painting shows. The tag's nearest edge or corner meets that point: it hangs right of it
+// when dx is positive, left when negative, and centres on it when dx is near zero; likewise for dy.
+const tagAt = id => {
+  const [hx, hy] = junction(id), [dx, dy] = labels[id] ?? [0, 3];
+  const side = d => d > 1.5 ? '0%' : d < -1.5 ? '-100%' : '-50%';
+  return { hub: [hx, hy], at: [hx + dx, hy + dy], shift: `translate(${side(dx)},${side(dy)})` };
+};
 const laneOf = Object.fromEntries(allLanes.map(l => [l.id, l]));
 const track = id => tracks[id] ?? [junction(laneOf[id].from), junction(laneOf[id].to)];
 const round = n => Math.round(n * 100) / 100;
@@ -124,8 +132,13 @@ function atlas(state, forecast, selected, region = HOME, art = null) {
         </g>
       </g></g>`;
   })).join('');
-  const nodes = allNodes.filter(n=>state.nodes[n.id] && here(n.id)).map(n => {
-    const [x,y] = points[n.id] ?? place(n.id);
+  const placed = allNodes.filter(n=>state.nodes[n.id] && here(n.id));
+  const leaders = placed.map(n => { const { hub, at } = tagAt(n.id);
+    return `<line x1="${hub[0]}" y1="${hub[1]}" x2="${at[0]}" y2="${at[1]}"/>`; }).join('');
+  const pins = placed.map(n => { const [x, y] = junction(n.id);
+    return `<span class="node-pin${isDepot(n.id) ? ' depot' : ''}" style="left:${x}%;top:${y}%" aria-hidden="true"></span>`; }).join('');
+  const nodes = placed.map(n => {
+    const { at: [x, y], shift } = tagAt(n.id);
     const orders = { ...forecast.orders[n.id] };
     if (forecast.beams[n.id]?.ordered) orders.beams = forecast.beams[n.id].ordered;
     const orderRows = Object.entries(orders).filter(([, quantity]) => quantity > 0).map(([cargo, quantity]) =>
@@ -133,15 +146,18 @@ function atlas(state, forecast, selected, region = HOME, art = null) {
     const stockRows = Object.keys(MAP.depots[n.id]?.limit ?? {}).map(cargo =>
       `<strong class="depot-stock">${state.nodes[n.id].stock[cargo] ?? 0} ${cargoWord(cargo)}<span class="sr-only"> in stock</span></strong>`).join('');
     const cls = ['station', isDepot(n.id) ? 'depot' : '',chosen?.to===n.id?'destination':''].join(' ');
-    return button('town',`<span class="delivery-stack" aria-hidden="true"></span><b>${mark(n.id)}${townName[n.id]}</b>${stockRows}${orderRows}`,n.id,cls,
-      `style="left:${x}%;top:${y}%"`);
+    const rows = stockRows + orderRows;
+    const count = (rows.match(/<strong/g) ?? []).length;
+    return button('town',`<span class="delivery-stack" aria-hidden="true"></span><b>${mark(n.id)}${townName[n.id]}</b>${rows ? `<span class="tag-rows${count > 3 ? ' paired' : ''}">${rows}</span>` : ''}`,n.id,cls,
+      `style="left:${x}%;top:${y}%;transform:${shift}"`);
   }).join('');
   const surface = art ? `style="--atlas-art:url('${art}')"` : '';
   const unpainted = art ? '' : region.theme === 'war' ? ' warzone' : region.theme === 'snow' ? ' snowfield' : ' unpainted';
   return `<div class="atlas region-${region.id}"><div class="survey"><div class="map-surface${unpainted}" ${surface}>
     <svg class="roads" viewBox="0 0 100 100" preserveAspectRatio="none" aria-label="Freight routes">${roads}</svg>
     <svg class="roads lorries" viewBox="0 0 900 1600" aria-hidden="true">${trucks}</svg>
-    <svg class="roads road-keys" viewBox="0 0 100 100" preserveAspectRatio="none">${keys}</svg>${nodes}</div>
+    <svg class="roads road-keys" viewBox="0 0 100 100" preserveAspectRatio="none">${keys}</svg>
+    <svg class="roads leaders" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">${leaders}</svg>${pins}${nodes}</div>
     </div></div>`;
 }
 

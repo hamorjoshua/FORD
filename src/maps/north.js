@@ -108,14 +108,16 @@ export default {
 
   atlas: {
     image: 'north.webp',
-    points: {
-      'oilworks': [46, 27],
-      'pinecrest': [16, 37],
-      'ridgemill': [70, 41],
-      'summit': [38.5, 54.5],
-      'hollow': [69.5, 64.5],
-      'frostport': [26, 82],
-      'alderfalls': [73, 88],
+    // Each place's tag sits off its junction by [dx, dy] (map %), clear of the painted place, with a
+    // leader back to a pin on the junction. See tagAt in src/dispatch/map.js.
+    labels: {
+      'oilworks': [3, -1],
+      'pinecrest': [0, -6],
+      'ridgemill': [3, 2],
+      'summit': [0, 3],
+      'hollow': [3, 2],
+      'frostport': [0, -4],
+      'alderfalls': [-5, -2.5],
     },
     // Every road into a place ends at that place's one junction point.
     hubs: {

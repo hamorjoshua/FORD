@@ -113,10 +113,11 @@ export default {
   // The painted atlas (1530 × 2720, 9:16). Positions are percentages of it.
   atlas: {
     image: 'atlas.webp',
-    // Town tags sit beside the painted town so the drawing still shows.
-    points: {
-      cedar: [25, 28.5], steelworks: [61, 27.8], crossroads: [37, 45.2], northmarket: [80, 57.7], bayport: [19, 71.6],
-      lakeside: [62, 81.3], quarry: [83, 81.3], fairhaven: [45, 31.3], westbank: [17, 45.2],
+    // Each place's tag sits off its junction by [dx, dy] (map %), clear of the painted place, with a
+    // leader back to a pin on the junction. See tagAt in src/dispatch/map.js.
+    labels: {
+      cedar: [3, 3], steelworks: [0, 3.5], crossroads: [-2, 3], northmarket: [0, 3], bayport: [3, 2],
+      lakeside: [3, -3], quarry: [-1, 3], fairhaven: [0, -2], westbank: [2, -2],
     },
     // Every road into a town ends at that town's one junction point.
     hubs: {
