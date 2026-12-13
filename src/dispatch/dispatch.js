@@ -288,7 +288,8 @@ function laneEarnings(lane) {
     regionOf(lane.to).tariff ? `${run.quantity} ${unit} × $${(CARGOS[lane.cargo].rate * premium).toFixed(2)} government rate` :
     premium === 1 ? `${run.quantity} ${unit} × $${CARGOS[lane.cargo].rate}` :
     `${run.quantity} ${unit} × $${(CARGOS[lane.cargo].rate * premium).toFixed(2)} · $${CARGOS[lane.cargo].rate} at ${short[lane.to]}’s confidence of ${state.nodes[lane.to].reputation}`;
-  return { revenue, fuel: run.fuel, work: `<p><b>${cargoName[lane.cargo]}</b> · ${payWork} = ${money(revenue)}<br>${fuelWork} = ${money(run.fuel)}</p>` };
+  const returnPay = run.backhaul?.revenue ?? 0;
+  return { revenue: revenue + returnPay, fuel: run.fuel, work: `<p><b>${cargoName[lane.cargo]}</b> · ${payWork} = ${money(revenue)}${returnPay ? ` + ${money(returnPay)} backhaul` : ''}<br>${fuelWork} = ${money(run.fuel)}</p>` };
 }
 function routeMoney(lanes) {
   const results = lanes.map(laneEarnings);
@@ -465,7 +466,7 @@ function render() {
     if (old && el.textContent !== old) el.classList.add('rolled');
   }
   const balances = new Map();
-  arrivals = Array.from(root.querySelectorAll('.moving-lorry[data-arrival]'))
+  arrivals = Array.from(root.querySelectorAll('.lorries [data-arrival]'))
     .sort((a, b) => Number(a.dataset.arrival) - Number(b.dataset.arrival))
     .map(truck => {
       const station = root.querySelector(`.station[data-key="${truck.dataset.to}"]`);
@@ -1057,6 +1058,13 @@ function directFeedback(action,label,cost) {
   else announce(message);
 }
 function take(a, k) {
+  if (a === 'backhaul') {
+    const lane = state.lanes[k];
+    if (!lane || !laneById(k)?.backhaul) return;
+    update({ ...state, lanes: { ...state.lanes, [k]: { ...lane, backhaul: !lane.backhaul } } });
+    refreshPanel();
+    return;
+  }
   if (['focus-cargo','dispatch-order'].includes(a) && details?.kind==='route') {
     laneId = details.key = details.lane = k;
     if (a==='focus-cargo') { refreshPanel(); return; }

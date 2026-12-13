@@ -28,7 +28,8 @@ export default {
   ],
   lanes: [
     { id: 'convoy-railhead', from: 'convoy-yard', to: 'railhead', cargo: 'food', km: 40 },
-    { id: 'harlow-railhead', from: 'harlow-rail', to: 'railhead', cargo: 'materials', km: 36 },
+    { id: 'harlow-railhead', from: 'harlow-rail', to: 'railhead', cargo: 'materials', km: 36,
+      backhaul: { cargo: 'food', daily: 8, rate: 20 } },
     { id: 'railhead-east-food', from: 'railhead', to: 'dump-east', cargo: 'food', km: 52 },
     { id: 'railhead-east-materials', from: 'railhead', to: 'dump-east', cargo: 'materials', km: 52 },
     { id: 'railhead-west-food', from: 'railhead', to: 'dump-west', cargo: 'food', km: 34 },
@@ -92,7 +93,20 @@ export default {
     'convoy-yard': 'Convoy Yard', 'harlow-rail': 'Harlow Rail', railhead: 'Railhead', 'dump-east': 'East Dump',
     'dump-west': 'West Dump', garrison: 'Fort Ash', 'field-hospital': 'Hospital', millbrook: 'Millbrook',
   },
-  roadNames: {},
+  roadNames: {
+    'convoy-yard-railhead': 'State Route 12',
+    'harlow-rail-railhead': 'State Route 26',
+    'stores-railhead': 'State Route 19',
+    'dispensary-railhead': 'County Road 6',
+    'railhead-dump-east': 'US 30',
+    'railhead-dump-west': 'US 50',
+    'dump-east-garrison': 'State Route 44',
+    'dump-east-field-hospital': 'County Road 15',
+    'dump-west-field-hospital': 'County Road 22',
+    'dump-west-millbrook': 'State Route 33',
+    'railhead-ridge-dump': 'County Road 46',
+    'ridge-dump-garrison': 'County Road 51',
+  },
 
   atlas: {
     image: 'front.webp',

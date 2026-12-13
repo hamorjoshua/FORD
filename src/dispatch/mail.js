@@ -183,8 +183,8 @@ export function correspondence(state, file, donor, first) {
     const front = id === 'front';
     body = letter(front ? 'Government requisition' : 'Territory invitation', name,
       front ? 'Office of Transport' : 'Summit Depot',
-      front ? '<p>Your company is requisitioned to move supplies from the rear railhead. Keep the forward dumps stocked for Fort Ash, the field hospital and Millbrook civilians. The Office pays a $150 allowance on delivery days plus 85% of the listed freight rate.</p>'
-        : '<p>Winter freight is piling up at Summit and Hollow. We invite your company to operate both depots and keep the northern towns supplied through the pass.</p>',
+      front ? '<p>Your company is requisitioned to move supplies from the rear railhead. Keep the forward dumps stocked for Fort Ash, the field hospital and Millbrook civilians. The Office pays a $150 allowance on delivery days plus 85% of the listed freight rate. Open the Harlow–Railhead materials route to bring food back for the rail crews.</p>'
+        : '<p>Winter freight is piling up at Summit and Hollow. We invite your company to operate both depots and keep the northern towns supplied through the pass. Book heating fuel for the return trip when Pinecrest delivers food to Summit or Ridge Mill delivers materials to Hollow. Both draw from the same depot stocks that heat the towns.</p>',
       line('Issued', 'Day ' + state.regionOffers[id]) + line('Opening cost', money(unlock.cost)),
       '<footer class="sign-actions">' + button('open-region', 'Open ' + name + ' · ' + money(unlock.cost), id, 'stamp', state.cash < unlock.cost ? 'disabled' : '') + '</footer>', file.id);
   }

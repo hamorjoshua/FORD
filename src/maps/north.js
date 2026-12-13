@@ -1,5 +1,7 @@
 import { day } from './offers.js';
 
+const heatingFuelBackhaul = { cargo: 'heatingFuel', daily: 10, rate: 12 };
+
 export default {
   id: 'north',
   name: 'The North',
@@ -22,8 +24,10 @@ export default {
     { id: 'alderfalls', name: 'Alder Falls', kind: 'market', x: 78, y: 82, icon: 'store' },
   ],
   lanes: [
-    { id: 'pinecrest-summit', from: 'pinecrest', to: 'summit', cargo: 'food', km: 58 },
-    { id: 'ridgemill-hollow', from: 'ridgemill', to: 'hollow', cargo: 'materials', km: 64 },
+    { id: 'pinecrest-summit', from: 'pinecrest', to: 'summit', cargo: 'food', km: 58,
+      backhaul: heatingFuelBackhaul },
+    { id: 'ridgemill-hollow', from: 'ridgemill', to: 'hollow', cargo: 'materials', km: 64,
+      backhaul: heatingFuelBackhaul },
     { id: 'summit-hollow-food', from: 'summit', to: 'hollow', cargo: 'food', km: 44 },
     { id: 'hollow-summit-materials', from: 'hollow', to: 'summit', cargo: 'materials', km: 44 },
     { id: 'summit-frostport-food', from: 'summit', to: 'frostport', cargo: 'food', km: 62 },
@@ -69,7 +73,16 @@ export default {
   },
 
   short: { pinecrest: 'Pinecrest', ridgemill: 'Ridge Mill', summit: 'Summit', hollow: 'Hollow', frostport: 'Frostport', alderfalls: 'Alder Falls' },
-  roadNames: {},
+  roadNames: {
+    'pinecrest-summit': 'State Route 16',
+    'ridgemill-hollow': 'State Route 28',
+    'summit-hollow': 'US 2',
+    'hollow-summit': 'US 2',
+    'summit-frostport': 'US 41',
+    'hollow-alderfalls': 'US 53',
+    'oilworks-summit': 'State Route 8',
+    'oilworks-alderfalls': 'County Road 32',
+  },
 
   atlas: {
     image: 'north.webp',

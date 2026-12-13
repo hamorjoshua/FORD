@@ -76,3 +76,29 @@ test('snow equipment, depot loading, closures and fuel costs follow the lane ori
   assert.ok(forecast('deep-freeze', 'clear').demand.frostport.heatingFuel > forecast('clear', 'clear').demand.frostport.heatingFuel);
   assert.equal(sim.truckPayload('standard', { from: 'dump-east', cargo: 'ammunition' }, 'clear', true), 0);
 });
+
+test('booked return loads use depot stock and earn freight on the existing round trip', () => {
+  const options = { breakdownRoll: () => 1, projectedRegionWeather: { north: 'clear', front: 'clear' } };
+  for (const [region, lane, depot, cargo] of [
+    ['north', 'pinecrest-summit', 'summit', 'heatingFuel'],
+    ['north', 'ridgemill-hollow', 'hollow', 'heatingFuel'],
+    ['front', 'harlow-railhead', 'railhead', 'food'],
+  ]) {
+    const state = moveTruck(openRegion(openRegion(newGame(0), 'north'), region), 1, lane);
+    state.nodes[depot].stock[cargo] = 3;
+    const unbooked = advanceDay(state, options);
+    state.lanes[lane].backhaul = true;
+    const booked = advanceDay(state, options);
+    const run = booked.report.lanes[lane];
+    assert.equal(run.trucks[0].returnLoad, 3);
+    assert.equal(booked.nodes[depot].stock[cargo], unbooked.nodes[depot].stock[cargo] - 3);
+    assert.equal(booked.cash - unbooked.cash, run.backhaul.revenue);
+    assert.equal(run.fuel, unbooked.report.lanes[lane].fuel);
+    if (cargo === 'heatingFuel') {
+      state.nodes[depot].stock[cargo] = 20;
+      assert.equal(advanceDay(state, options).report.lanes[lane].backhaul.returned, 8);
+    }
+    state.nodes[depot].stock[cargo] = 0;
+    assert.equal(advanceDay(state, options).report.lanes[lane].backhaul.returned, 0);
+  }
+});

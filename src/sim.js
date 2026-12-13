@@ -513,12 +513,23 @@ function dispatch(state, order, disruptions, breakdownRoll) {
     const crewLimited = !closed && quantity < Math.min(truckCapacity, stock, remaining) && quantity === room;
     if (isDepot(from)) loadingRoom[from] -= quantity;
     let left = quantity, dockExtra = 0;
+    const backhaulBooked = Boolean(lane.backhaul && state.lanes[id].backhaul);
+    const returnLane = backhaulBooked ? { from: to, to: from, cargo: lane.backhaul.cargo, km } : null;
+    let returnRoom = returnLane ? Math.min(lane.backhaul.daily, loadingRoom[to], state.nodes[to].stock[returnLane.cargo]) : 0;
+    let returned = 0;
     const drivers = [];
     const manifest = [];
     for (const { truck, payload } of loads) {
       const cargoLoaded = Math.min(left, payload);
-      manifest.push({ id: truck.id, type: truck.type, capacity: payload, loaded: cargoLoaded });
+      const entry = { id: truck.id, type: truck.type, capacity: payload, loaded: cargoLoaded };
+      manifest.push(entry);
       if (!cargoLoaded) continue;
+      if (returnRoom > 0) {
+        const returnLoad = Math.min(returnRoom, truckPayload(truck.type, returnLane, weather, state.loadingDock, truck.chains));
+        entry.returnLoad = returnLoad;
+        returned += returnLoad;
+        returnRoom -= returnLoad;
+      }
       drivers.push(truck.id);
       left -= cargoLoaded;
       recordWear(state, truck, km * 2, id, breakdownRoll);
@@ -533,6 +544,17 @@ function dispatch(state, order, disruptions, breakdownRoll) {
       longHaulIce: !condition.noIce && Boolean(CARGOS[cargo].chilled) && km >= LONG_HAUL_KM,
       coolingLoss: working[id].reduce((sum, t) => sum + iceSpaces(t.type, lane, weather), 0),
       trucks: manifest };
+    if (lane.backhaul) {
+      const revenue = returned * lane.backhaul.rate;
+      state.report.lanes[id].backhaul = { booked: backhaulBooked, returned, revenue };
+      if (returned) {
+        state.nodes[to].stock[lane.backhaul.cargo] -= returned;
+        state.report.shipments.push({ laneId: id, from: to, to: from, cargo: lane.backhaul.cargo, quantity: returned,
+          trucks: manifest.filter(t => t.returnLoad).length });
+      }
+      loadingRoom[to] -= returned;
+      state.report.revenue += revenue;
+    }
     state.report.dockExtraPallets += dockExtra;
     if (beam) {
       const reason = blocked === 'flatbed' && state.report.shop.some(t => t.type === 'flatbed' && t.home === id)
