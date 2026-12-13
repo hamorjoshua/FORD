@@ -104,7 +104,7 @@ function atlas(state, forecast, selected, region = HOME, art = null) {
     const arrivalMs = Math.round(DAY_MS * ARRIVAL_PHASE - (offset + MAP_CLOCK_LEAD) * 1000);
     const arrival = (arrivalMs % DAY_MS + DAY_MS) % DAY_MS;
     const cargo = CARGOS[l.cargo].unit ? unitWord(l.cargo, t.loaded) : CARGOS[l.cargo].noun;
-    return `<g class="moving-lorry" data-arrival="${arrival}" data-to="${l.to}" data-delivery="+${t.loaded} ${cargo}"><title>No. ${t.id} · ${t.type} · ${t.loaded}/${t.capacity} outbound · empty return</title>
+    return `<g class="moving-lorry" data-arrival="${arrival}" data-to="${l.to}" data-cargo="${l.cargo}" data-load="${t.loaded}" data-delivery="+${t.loaded} ${cargo}"><title>No. ${t.id} · ${t.type} · ${t.loaded}/${t.capacity} outbound · empty return</title>
       <g><animate attributeName="opacity" values="0;0;1;1;0;0;1;1;0;0" keyTimes="0;.028;.035;.465;.472;.528;.535;.965;.972;1" ${timing}/>
         <animateMotion ${motion} rotate="auto"/>
         <g class="lorry-size">
@@ -122,12 +122,12 @@ function atlas(state, forecast, selected, region = HOME, art = null) {
   })).join('');
   const nodes = allNodes.filter(n=>state.nodes[n.id] && here(n.id)).map(n => {
     const [x,y] = points[n.id] ?? place(n.id);
-    const gaps = forecast.shortage.filter(g => g.nodeId === n.id);
-    // One line per short cargo, so a town short of food and materials says both. It is demand
-    // still outstanding, so it reads as a plain amount in red, not a minus.
-    const pressure = gaps.map(g => `<strong>${g.quantity} ${cargoWord(g.cargo)}<span class="sr-only"> short</span></strong>`).join('');
+    const orders = { ...forecast.orders[n.id] };
+    if (forecast.beams[n.id]?.ordered) orders.beams = forecast.beams[n.id].ordered;
+    const orderRows = Object.entries(orders).filter(([, quantity]) => quantity > 0).map(([cargo, quantity]) =>
+      `<strong data-order="${cargo}" data-quantity="${quantity}"><span>${quantity}</span> ${cargoWord(cargo)}<span class="sr-only"> remaining</span></strong>`).join('');
     const cls = ['station', isDepot(n.id) ? 'depot' : '',chosen?.to===n.id?'destination':''].join(' ');
-    return button('town',`<span class="delivery-stack" aria-hidden="true"></span><b>${mark(n.id)}${townName[n.id]}</b>${pressure}`,n.id,cls,
+    return button('town',`<span class="delivery-stack" aria-hidden="true"></span><b>${mark(n.id)}${townName[n.id]}</b>${orderRows}`,n.id,cls,
       `style="left:${x}%;top:${y}%"`);
   }).join('');
   const surface = art ? `style="--atlas-art:url('${art}')"` : '';

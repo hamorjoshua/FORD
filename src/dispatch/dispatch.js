@@ -427,10 +427,17 @@ function samples() {
    <section><h2>Document entry</h2><dl class="terms">${line('Opening cost', money(FAIRHAVEN_COST))}${line('Nominated vehicle', button('donor', 'No. ' + no(donorId) + ' ' + icon('chevron-right'), '', 'entry-button'))}</dl></section></main>`;
 }
 let arrivals = [];
+function updateOrder(row, remaining) {
+  if (!row) return;
+  if (remaining === 0) row.remove();
+  else row.firstElementChild.textContent = remaining;
+}
 function showArrivals(from, to) {
-  if (state.quietBoard || from === to) return;
-  for (const { time, stack, message } of arrivals) {
+  if (from === to) return;
+  for (const { time, stack, message, row: orderRow, remaining } of arrivals) {
     if (time < from || time >= to || !stack) continue;
+    updateOrder(orderRow, remaining);
+    if (state.quietBoard) continue;
     const row = document.createElement('span');
     row.className = 'delivery-row';
     const label = document.createElement('span');
@@ -457,11 +464,21 @@ function render() {
     const el = root.querySelector(sel);
     if (old && el.textContent !== old) el.classList.add('rolled');
   }
-  arrivals = Array.from(root.querySelectorAll('.moving-lorry[data-arrival]'), truck => ({
-    time: Number(truck.dataset.arrival),
-    message: truck.dataset.delivery,
-    stack: root.querySelector(`.station[data-key="${truck.dataset.to}"] .delivery-stack`),
-  })).sort((a, b) => a.time - b.time);
+  const balances = new Map();
+  arrivals = Array.from(root.querySelectorAll('.moving-lorry[data-arrival]'))
+    .sort((a, b) => Number(a.dataset.arrival) - Number(b.dataset.arrival))
+    .map(truck => {
+      const station = root.querySelector(`.station[data-key="${truck.dataset.to}"]`);
+      const row = station?.querySelector(`[data-order="${truck.dataset.cargo}"]`);
+      const time = Number(truck.dataset.arrival);
+      let remaining;
+      if (row) {
+        remaining = Math.max(0, (balances.get(row) ?? Number(row.dataset.quantity)) - Number(truck.dataset.load));
+        balances.set(row, remaining);
+        if (time < state.elapsed) updateOrder(row, remaining);
+      }
+      return { time, row, remaining, message: truck.dataset.delivery, stack: station?.querySelector('.delivery-stack') };
+    });
   if (scroller) {
     const replacement = root.getElementsByClassName(scroller.className)[0];
     if (replacement) replacement.scrollTop = scroll;

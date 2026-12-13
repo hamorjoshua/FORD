@@ -779,6 +779,7 @@ export function advanceDay(previous, { depotFoodLossFactor = 1, projectedWeather
     }
     if (contract.kind === 'rush') market[contract.cargo] = Math.max(market[contract.cargo], contract.quantity);
   }
+  state.report.orders = structuredClone(order);
   pushSupply(state, Boolean(projectedWeather), disruptions);
   dispatch(state, order, disruptions, breakdownRoll);
   settleMarkets(state);
