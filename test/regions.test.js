@@ -85,21 +85,29 @@ test('booked return loads use depot stock and earn freight on the existing round
     ['front', 'harlow-railhead', 'railhead', 'food'],
   ]) {
     const state = moveTruck(openRegion(openRegion(newGame(0), 'north'), region), 1, lane);
-    state.nodes[depot].stock[cargo] = 3;
+    const heating = region === 'north' ? 2 : 0;
+    state.nodes[depot].stock[cargo] = 3 + heating;
     const unbooked = advanceDay(state, options);
     state.lanes[lane].backhaul = true;
     const booked = advanceDay(state, options);
     const run = booked.report.lanes[lane];
     assert.equal(run.trucks[0].returnLoad, 3);
     assert.equal(booked.nodes[depot].stock[cargo], unbooked.nodes[depot].stock[cargo] - 3);
-    assert.equal(booked.cash - unbooked.cash, run.backhaul.revenue);
+    if (region === 'front') assert.equal(booked.cash - unbooked.cash, run.backhaul.revenue);
+    else {
+      const town = lane === 'pinecrest-summit' ? 'pinecrest' : 'ridgemill';
+      assert.equal(booked.report.marketDeliveries[town].heatingFuel, 3);
+      assert.ok(booked.cash > unbooked.cash);
+    }
     assert.equal(run.fuel, unbooked.report.lanes[lane].fuel);
     if (cargo === 'heatingFuel') {
       state.nodes[depot].stock[cargo] = 20;
-      assert.equal(advanceDay(state, options).report.lanes[lane].backhaul.returned, 8);
+      const full = advanceDay(state, options).report;
+      const town = lane === 'pinecrest-summit' ? 'pinecrest' : 'ridgemill';
+      assert.equal(full.lanes[lane].trucks[0].returnLoad, Math.min(8, full.orders[town].heatingFuel));
     }
     state.nodes[depot].stock[cargo] = 0;
-    assert.equal(advanceDay(state, options).report.lanes[lane].backhaul.returned, 0);
+    assert.equal(advanceDay(state, options).report.lanes[lane].trucks[0].returnLoad ?? 0, 0);
   }
 });
 
@@ -143,4 +151,50 @@ test('one US 41 truck can serve both directions for one round trip', () => {
   assert.equal(baseline.nodes.frostport.stock.heatingFuel - day.nodes.frostport.stock.heatingFuel, secondary.loaded);
   assert.deepEqual(roster(assignRoadTruck(paired, 1, reverse), outbound).map(t => t.id), [1]);
   assert.equal(advanceDay(moveTruck(paired, 1, 'idle'), options).report.lanes[reverse].assigned, 0);
+});
+
+test('northern supply trucks can bring heating fuel back from the oilworks and Hollow', () => {
+  for (const [outbound, reverse, source] of [
+    ['summit-oilworks-food', 'oilworks-summit-heatingFuel', 'oilworks'],
+    ['summit-oilworks-materials', 'oilworks-summit-heatingFuel', 'oilworks'],
+    ['summit-hollow-food', 'hollow-summit-heatingFuel', 'hollow'],
+  ]) {
+    const state = moveTruck(openRegion(newGame(0), 'north'), 1, outbound);
+    const options = { projectedRegionWeather: { north: 'clear' }, breakdownRoll: () => 1 };
+    state.nodes.hollow.stock.heatingFuel = 10; // Two for the depot, eight available for hauling.
+    const unpaired = advanceDay(state, options);
+    const paired = advanceDay(assignRoadTruck(state, 1, reverse), options);
+    const outward = paired.report.lanes[outbound].trucks[0];
+    assert.ok(outward.loaded > 0);
+    assert.equal(outward.returnCargo, 'heatingFuel');
+    assert.equal(outward.returnLoad, 8);
+    assert.equal(paired.report.lanes[reverse].trucks[0].backhauling, true);
+    assert.equal(paired.nodes[source].stock.heatingFuel, unpaired.nodes[source].stock.heatingFuel - 8);
+    assert.equal(paired.nodes.summit.stock.heatingFuel, unpaired.nodes.summit.stock.heatingFuel + 8);
+    assert.equal(paired.report.fuel, unpaired.report.fuel);
+  }
+});
+
+test('operating fuel is required without bookings, and a return delivery fills the supplier order', () => {
+  const options = { projectedRegionWeather: { north: 'clear' }, breakdownRoll: () => 1 };
+  for (const [town, depot, outward] of [
+    ['pinecrest', 'summit', 'pinecrest-summit'],
+    ['ridgemill', 'hollow', 'ridgemill-hollow'],
+    ['oilworks', 'summit', 'oilworks-summit-heatingFuel'],
+  ]) {
+    const state = moveTruck(openRegion(newGame(0), 'north'), 1, outward);
+    const baseline = advanceDay(state, options);
+    const demand = baseline.report.orders[town].heatingFuel;
+    assert.ok(demand >= 4);
+    assert.equal(baseline.report.marketDeliveries[town].heatingFuel, 0);
+    const paired = assignRoadTruck(state, 1, depot + '-' + town + '-heatingFuel');
+    const day = advanceDay(paired, options);
+    assert.deepEqual(day.report.depotHeat[depot], { need: 2, used: 2 });
+    assert.equal(day.report.marketDeliveries[town].heatingFuel, demand);
+    assert.equal(day.report.lanes[outward].trucks[0].returnLoad, demand);
+    assert.equal(day.report.fuel, baseline.report.fuel);
+    assert.ok(!day.report.shortage.some(s => s.nodeId === town && s.cargo === 'heatingFuel'));
+    for (const t of paired.fleet) t.shopDays = 2;
+    assert.equal(advanceDay(paired, options).report.marketDeliveries[town].heatingFuel, 0);
+  }
 });

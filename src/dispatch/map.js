@@ -194,7 +194,7 @@ function tidewayShare(state, forecast, id, cargo, ordered) {
 }
 
 export function stationNow(state, forecast, id) {
-  const cargos = MAP.imports[id] ? [MAP.imports[id].cargo] : isDepot(id) ? Object.keys(MAP.depots[id].limit) : !forecast.demand[id] && MAP.producers[id] ? [MAP.producers[id].cargo] : [];
+  const cargos = MAP.imports[id] ? [MAP.imports[id].cargo] : isDepot(id) ? Object.keys(MAP.depots[id].limit) : MAP.producers[id] ? [MAP.producers[id].cargo] : [];
   if (!cargos.length) return '';
   return `<section class="station-now"><h3 class="sr-only">Current stock</h3><div class="silo-row" aria-label="Warehouse stock">${cargos.map(c => {
     const stock = state.nodes[id].stock[c], cap = warehouseCapacity(id,c);
@@ -266,8 +266,9 @@ function storedSum(forecast, id, cargo, received, shipped) {
   const stored = forecast.closingStock?.[id]?.[cargo];
   if (stored == null) return '';
   const left = (forecast.loadingStock?.[id]?.[cargo] ?? 0) - shipped;
-  const spoiled = left + received - stored;
-  const parts = [['Storage', left], ['Receiving', received], ['Spoiled', -spoiled]].filter(([, n], i) => n || i === 0);
+  const used = cargo === 'heatingFuel' ? forecast.depotHeat[id]?.used ?? 0 : 0;
+  const spoiled = left + received - used - stored;
+  const parts = [['Storage', left], ['Receiving', received], ['Used for heating', -used], ['Spoiled', -spoiled]].filter(([, n], i) => n || i === 0);
   return `<details class="sum expected-sum"><summary class="formline total"><span class="sum-label">Expected On-hand</span><b>${pallets(stored)}</b></summary><dl class="sum-parts">${parts.map(([label, n]) =>
     `<div class="formline part"><dt>${label}</dt><dd>${n < 0 ? '−' : '+'}&nbsp;${pallets(Math.abs(n))}</dd></div>`).join('')}</dl></details>`;
 }
@@ -282,7 +283,8 @@ export function depotNextDay(state, forecast, id) {
     const received = total(lanes.filter(l => l.to === id && l.cargo === c));
     const shipped = forecast.shipments.filter(s => s.from === id && s.cargo === c).reduce((sum, s) => sum + s.quantity, 0);
     const stored = forecast.closingStock?.[id]?.[c] ?? 0;
-    const demand = Math.ceil(next.depotDemand[id]?.[c] ?? 0);
+    const heating = c === 'heatingFuel' ? regionOf(id).operatingFuel?.[id] ?? 0 : 0;
+    const demand = Math.ceil(next.depotDemand[id]?.[c] ?? 0) + heating;
     const met = stored >= demand;
     const mark = met ? '<span class="order-mark ok" role="img" aria-label="Demand met">✓</span>'
       : '<span class="order-mark bad" role="img" aria-label="Demand short">✕</span>';
@@ -321,20 +323,27 @@ export function stationDetails(state,forecast,id) {
     return Object.keys(MAP.depots[id].limit).map(c => {
       const arrivals = inbound.filter(l => l.cargo === c), departures = outbound.filter(l => l.cargo === c);
       const total = routes => routes.reduce((n,l) => n+forecast.lanes[l.id].quantity,0);
-      return cargoBox(c, hubLeg(departures, forecast, true) + hubLeg(arrivals, forecast, false));
+      const heat = c === 'heatingFuel' && forecast.depotHeat[id];
+      const heating = heat ? `<p>Depot heating: ${heat.used} of ${pallets(heat.need)}</p>` : '';
+      return cargoBox(c, heating + hubLeg(departures, forecast, true) + hubLeg(arrivals, forecast, false));
     }).join('');
   }
 
   // Dispatch: stock that leaves here. Made cargos (beams) draw on their source, so they sit in its box.
-  if (!market) {
+  let supplyBox = '';
+  if (!market || MAP.producers[id]) {
     const cargo = MAP.producers[id]?.cargo ?? 'materials';
     const routes = outbound.filter(l => l.cargo === cargo || CARGOS[l.cargo].madeFrom === cargo);
-    return cargoBox(cargo, expectedSum(id, node.stock[cargo], ready(cargo)) +
+    supplyBox = cargoBox(cargo, expectedSum(id, node.stock[cargo], ready(cargo)) +
       routeCaption(routeRows(routes, forecast, true)));
   }
 
-  const receivingBoxes = Object.entries(forecast.demand[id]).filter(([, v]) => v).map(([c, v]) =>
-    marketCargo(c, v, inbound, forecast, tidewayShare(state, forecast, id, c, v))).join('');
+  if (!market) return supplyBox;
+  const receivingBoxes = Object.entries(forecast.demand[id]).filter(([, v]) => v).map(([c, v]) => {
+    const minimum = c === 'heatingFuel' && regionOf(id).operatingFuel?.[id];
+    const operating = minimum ? `<p>Daily operating fuel: at least ${pallets(minimum)}.</p>` : '';
+    return marketCargo(c, v, inbound, forecast, operating + tidewayShare(state, forecast, id, c, v));
+  }).join('');
   const beamOrder = forecast.beams[id]?.ordered;
   const beams = beamOrder ? marketCargo('beams', beamOrder, inbound, forecast) : '';
   const receivingExtra = (node.terms === 'paused' ? '<strong>Orders paused</strong>' : '') +
@@ -349,6 +358,6 @@ export function stationDetails(state,forecast,id) {
       + (port.blocked ? '<p>River frozen · imports suspended</p>' : '')
       + routeCaption(routeRows(outbound.filter(l => l.cargo === port.cargo), forecast, true)));
   }
-  return importBox + receivingBoxes + beams + receivingExtra;
+  return supplyBox + importBox + receivingBoxes + beams + receivingExtra;
 }
 export { atlas, marker, shortageAlert };

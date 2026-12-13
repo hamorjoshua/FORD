@@ -154,6 +154,13 @@ export function migrateFleet(previous) {
     previous = { ...previous, nodes: Object.fromEntries(Object.entries(previous.nodes).map(([id, n]) =>
       [id, { ...n, stock: { ...cargoCounts(), ...n.stock }, demand: { ...cargoCounts(), ...n.demand } }])) };
   }
+  for (const lane of allLanes) {
+    const old = previous.lanes[lane.id];
+    if (!lane.legacyFuelReturn || !old?.backhaul) continue;
+    const { backhaul, ...assignment } = old;
+    const returns = Object.fromEntries((old.ids ?? []).map(id => [id, lane.legacyFuelReturn]));
+    previous = { ...previous, lanes: { ...previous.lanes, [lane.id]: { ...assignment, returns: { ...returns, ...old.returns } } } };
+  }
   if (previous.fleet) return previous;
   const state = structuredClone(previous);
   state.fleet = Array.from({ length: state.trucks }, (_, i) => ({ id: i + 1, type: 'standard', km: 0 }));
@@ -398,7 +405,8 @@ function readyOrders(state) {
       const temperature = weatherOf(state, market) === 'heatwave' && cargo === 'food' ? 2 : 0;
       const standing = terms === 'expanded' && cargo === (market === 'westbank' ? 'materials' : 'food') ? 4 : 0;
       const usual = Math.max(4, seasonalChange(state.day, market, cargo) + standing + 3 * tier + baseline + localCycle + loyalCustomers + temperature);
-      const demand = terms === 'paused' ? 0 : usual;
+      const operating = cargo === 'heatingFuel' ? regionOf(market).operatingFuel?.[market] ?? 0 : 0;
+      const demand = Math.max(operating, terms === 'paused' ? 0 : usual);
       state.report.withheld[market] += usual - demand;
       let roadOrder = demand;
       const port = MAP.imports[market];
@@ -518,6 +526,15 @@ function dispatch(state, order, disruptions, breakdownRoll) {
   let distance = 0;
   const crewLimit = depot => Math.min(Infinity, ...disruptions.map(d => (d.depot ?? DEPOT_IDS[0]) === depot ? d.limit ?? Infinity : Infinity));
   const loadingRoom = Object.fromEntries(DEPOT_IDS.map(id => [id, Math.min(crewLimit(id), depotLoadingLimit(state, id))]));
+
+  for (const id of DEPOT_IDS) {
+    const need = regionOf(id).operatingFuel?.[id];
+    if (!need || !state.nodes[id]) continue;
+    const used = Math.min(need, state.nodes[id].stock.heatingFuel);
+    state.nodes[id].stock.heatingFuel -= used;
+    state.report.depotHeat[id] = { need, used };
+    state.report.orders[id] = { heatingFuel: need - used };
+  }
 
   for (const lane of laneOrder) {
     const { id, from, to, cargo, km } = lane;
@@ -657,6 +674,11 @@ function dispatch(state, order, disruptions, breakdownRoll) {
     event(state, 'shipment', region.name + ' · transport allowance', '$' + region.tariff.daily + ' paid for operating a customer delivery today.');
   }
   for (const id of DEPOT_IDS) if (state.nodes[id]) for (const cargo of CARGO_IDS) state.nodes[id].stock[cargo] += inbound[id][cargo];
+  for (const [id, heat] of Object.entries(state.report.depotHeat)) {
+    const additional = Math.min(heat.need - heat.used, state.nodes[id].stock.heatingFuel);
+    state.nodes[id].stock.heatingFuel -= additional;
+    heat.used += additional;
+  }
   state.odometer += distance;
   state.serviceDue = Math.min(state.trucks, Math.floor(state.odometer / SHOP_INTERVAL));
   state.odometer %= SHOP_INTERVAL;
@@ -846,7 +868,7 @@ export function advanceDay(previous, { depotFoodLossFactor = 1, projectedWeather
     revenue: 0, fuel: 0, service: DEPOT_PAYROLL + inService * SHOP_VISIT, contracts: 0, profit: 0,
     beams: Object.fromEntries((MAP.constructionMarkets ?? []).map(id => [id, constructionOrder(state, id)])),
     dockExtraPallets: 0,
-    imports: {}, produced: cargoCounts(), spoiled: cargoCounts(), delivered: cargoCounts(),
+    depotHeat: {}, imports: {}, produced: cargoCounts(), spoiled: cargoCounts(), delivered: cargoCounts(),
     marketDeliveries: Object.fromEntries(marketsFor(state).map((id) => [id, cargoCounts()])), demand: {},
     lanes: {},
   };
