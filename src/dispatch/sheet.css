@@ -2,10 +2,6 @@
    Structure comes from type scale, aligned columns, hairline rules and paper tints:
    one border per block, a 16px side margin everywhere, two type voices. Loaded after dispatch.css. */
 
-@font-face { font-family: 'Barlow UI'; font-weight: 400; src: url('../art/print/barlow-latin-400-normal.woff2'); }
-@font-face { font-family: 'Barlow UI'; font-weight: 500 600; src: url('../art/print/barlow-latin-600-normal.woff2'); }
-@font-face { font-family: 'Barlow UI'; font-weight: 700 800; src: url('../art/print/barlow-latin-700-normal.woff2'); }
-
 :root {
   --chrome-900: #243a34;
   --chrome-800: #344c43;
@@ -16,23 +12,23 @@
   --forecast-head: #d6c7a5;
   --inset-card: #fbf5e5;
   --ink-900: #232e28;
-  --ink-600: #576067;
-  --rule-soft: rgba(29, 35, 40, .14);
-  --rule-hard: rgba(29, 35, 40, .32);
+  --ink-600: #5d6053;
+  --rule-soft: #aa99704f;
+  --rule-hard: #8676518a;
   --cargo-food: #9a742b; --cargo-food-tint: #f6ebd0; --cargo-food-head: #ecdaae; --cargo-food-ink: #6b4c14;
-  --cargo-mat: #476275;  --cargo-mat-tint: #e8f0f5; --cargo-mat-head: #d6e4ee; --cargo-mat-ink: #2f4758;
-  --cargo-beam: #8f4a33; --cargo-beam-tint: #f5e6e0; --cargo-beam-head: #ebd3c9; --cargo-beam-ink: #6e3420;
-  --status-red: #b23a2e; --status-red-tint: #f8e8e6;
+  --cargo-mat: #476275;  --cargo-mat-tint: #e9ede5; --cargo-mat-head: #d4dfd6; --cargo-mat-ink: #2f4758;
+  --cargo-beam: #8f4a33; --cargo-beam-tint: #f4e7d7; --cargo-beam-head: #e7cdb6; --cargo-beam-ink: #6e3420;
+  --status-red: #983e2c; --status-red-tint: #f5e3d5;
   --status-amber: #bd7f1e; --status-amber-tint: #f7f0df;
   --status-green: #3d784b;
-  /* Two voices: a sans for everything, a typewriter only for documents written in the world. */
-  --display: Barlow, 'Arial Narrow', sans-serif;      /* condensed: titles, tags, tabs */
-  --sans: 'Barlow UI', 'Helvetica Neue', Arial, sans-serif;
-  --typewriter: Courier, 'Courier New', monospace;
   --label: var(--sans);
   --type: var(--sans);
   --ink: var(--ink-900);
   --gutter: 16px;
+  --ochre: #c49a55;
+  --clay: #884630;
+  --stock-grain: url('../art/print/stock.png');
+  --double-rule: 3px double var(--rule-hard);
   color: var(--ink-900);
   font-family: var(--sans);
   font-weight: 400;
@@ -41,34 +37,54 @@
 body { font-variant-numeric: tabular-nums; }
 
 /* ---------- Frame: two tight bars on top, the tab bar below ---------- */
-.console { background: var(--chrome-900); border: 0; }
-.console .rail { min-height: 40px; height: 40px; padding: 0 var(--gutter); background: var(--chrome-900); border-bottom: 0; gap: 10px; }
-.console .brand span { font: 700 italic 17px/1 var(--display); }
-.console .brand-emblem { height: 18px; width: auto; }
-.console .cash { margin-left: auto; height: 28px; min-height: 28px; align-self: center; padding: 0 10px; border: 1px solid #ffffff24; border-radius: 15px; background: #ffffff0d; font: 700 13px var(--sans); color: #fff6e2; }
-.console .cash svg { width: 14px; height: 14px; }
-.console .cash b { font: 700 13px var(--sans); }
-.console .cash .cash-delta { margin-left: 6px; font: 700 11.5px var(--sans); }
-.console .cash .cash-delta.up { color: #8fd39a; }
-.console .cash .cash-delta.down { color: #f2958a; }
-.console .day { min-height: 0; height: 20px; align-self: center; padding: 0 0 0 10px; border: 0; border-left: 1px solid #ffffff33; background: none; display: flex; align-items: baseline; gap: 4px;
-  font: 700 11px/20px var(--sans); letter-spacing: .08em; text-transform: uppercase; color: #e9dcc0; }
-.console .day span, .console .day b { font: inherit; color: inherit; }
-.console .clockrow { min-height: 36px; height: 36px; padding: 0 calc(var(--gutter) - 6px); background: var(--chrome-800); border: 0; }
-.console .speeds { gap: 0; border: 0; }
-.console .speed { min-width: 40px; height: 36px; min-height: 36px; padding: 0 8px; border: 0; background: none; color: #f3ead6b3; font: 700 13px var(--sans); box-shadow: none; }
-.console .speed::before, .console .speed::after { content: none !important; }
-.console .speed + .speed { border-left: 1px solid #ffffff1a; }
-.console .speed[aria-pressed='true'] { background: none; color: #e3b45f; box-shadow: inset 0 -2px 0 var(--cargo-food); }
-.console .speed svg { width: 15px; height: 15px; }
-.console .utilities { gap: 2px; }
-.console .rules, .console .sound { min-height: 36px; height: 36px; padding: 0 8px; border: 0; background: none; color: #f3ead6; font: 600 13px var(--sans); }
-.console .sound { width: 36px; padding: 0; justify-content: center; }
-.console .rules svg, .console .sound svg { width: 16px; height: 16px; }
+/* Printed masthead and dispatch counter. */
+.console { background: #ede2c6 url('../art/print/stock.png'); color: #243a34; }
+.console .rail {
+  min-height: 53px; padding: 3px clamp(8px, 3vw, 16px); gap: clamp(5px, 2vw, 12px);
+  background: transparent; border-bottom: 3px double #806e4c;
+}
+.console .brand span { font: 400 clamp(22px, 6vw, 30px)/1 var(--display); color: #243a34; }
+.console .cash {
+  align-self: center; display: grid; justify-items: end; gap: 1px; min-height: 44px;
+  padding: 2px 5px; background: transparent; color: #243a34; white-space: nowrap;
+}
+.console .cash b { font: 700 clamp(15px, 4.5vw, 20px)/1 var(--typewriter); }
+.console .cash-delta { font: 700 12px/1 var(--typewriter); }
+.console .cash-delta.up { color: #386046; }
+.console .cash-delta.down { color: #983a26; }
+.console .day {
+  display: grid; align-self: center; gap: 0; min-width: 35px; padding: 0;
+  border: 1px solid #88442f; background: #fbf1d9; text-align: center; justify-content: stretch;
+}
+.console .day span { background: #88442f; color: #fff1d8; font: 700 10px/13px var(--sans); letter-spacing: .1em; }
+.console .day b { padding: 1px 3px; color: #593b2f; font: 700 18px/18px var(--typewriter); }
+.console .clockrow {
+  min-height: 38px; padding: 0 clamp(6px, 2vw, 14px); gap: 6px;
+  background: #ddd0ac url('../art/print/stock.png'); border-bottom: 2px solid #514f3a;
+}
+.console .speeds, .console .utilities { gap: 2px; border: 0; }
+.console .speed, .console .rules, .console .sound {
+  height: 36px; min-height: 36px; min-width: clamp(34px, 9.9vw, 44px); padding: 0 5px;
+  background: transparent; color: #283d34; font: 600 14px/1 var(--sans);
+}
+.console .speed { isolation: isolate; }
+.console .speed::after, .console .speed[aria-pressed='true']::after { display: none; }
+.console .speed::before, .console .speed[aria-pressed='true']::before {
+  content: ''; position: absolute; z-index: -1; inset: 4px 0; border: 1px solid #908465;
+  border-bottom-width: 2px; background: #f0e5c9;
+}
+.console .speed:first-child::before { background: #e6b75e; }
+.console .speed[aria-pressed='true'] { color: #fff0cc; }
+.console .speed[aria-pressed='true']::before { background: #344a3f; border-color: #23372f; }
+.console .speed svg, .console .rules svg, .console .sound svg { width: 16px; height: 16px; }
+.console .sound { border-left: 1px solid #a99a76; min-width: 33px; }
+@media (min-width: 720px) and (max-height: 550px) {
+  .console .clockrow { align-items: center; }
+}
 
 .tabs { min-height: 54px; padding: 0 0 env(safe-area-inset-bottom); background: var(--chrome-900); border: 0; gap: 0; }
 .tabs .tab, .tabs .tab:last-child { position: relative; flex: 1; min-height: 54px; margin: 0; padding: 7px 0 6px; border: 0; border-radius: 0; background: none; box-shadow: none;
-  color: #f3ead68c; font: 700 11px/1 var(--display); letter-spacing: .08em; text-transform: uppercase; display: flex; flex-direction: column; align-items: center; gap: 5px; }
+  color: #f3ead68c; font: 700 11px/1 var(--sans); letter-spacing: .08em; text-transform: uppercase; display: flex; flex-direction: column; align-items: center; gap: 5px; }
 .tabs .tab::before, .tabs .tab::after { content: none !important; }
 .tabs .tab[aria-current='page'] { background: none; color: #fff; box-shadow: inset 0 2px 0 var(--cargo-food); }
 .tabs .tab .field-mark { width: 22px; height: 19px; --mark-cut: var(--chrome-900); opacity: .55; }
@@ -81,14 +97,14 @@ body { font-variant-numeric: tabular-nums; }
 .paper-title, .ledger-page > .paper-title, .fleet-mast .paper-title, .tray-head {
   background: var(--paper-100); color: var(--ink-900); border: 0; border-bottom: 1px solid var(--rule-hard); box-shadow: none; }
 .ledger-page > .paper-title::after, .fleet-mast::after { content: none !important; }
-.paper-title h1, .tray-head h1 { font: 700 18px/22px var(--display); color: var(--ink-900); letter-spacing: 0; }
+.paper-title h1, .tray-head h1 { font: 400 20px/23px var(--display); color: var(--ink-900); letter-spacing: 0; }
 
 /* ---------- Sheets (dialogs): one slate edge, a 44px header, an unboxed close ---------- */
 dialog { border: 1px solid var(--chrome-900); border-radius: 6px; background: var(--paper-100); color: var(--ink-900); overflow: hidden;
   box-shadow: 0 12px 32px #0f1a2059, 0 2px 6px #0f1a2033; width: min(calc(100vw - 16px), 490px); }
 dialog .modal-head { min-height: 44px; height: 44px; padding: 0 0 0 var(--gutter); background: var(--chrome-900); border: 0; color: #fff; }
 dialog .modal-head::after { content: none !important; }
-dialog .modal-head h2 { font: 700 17px/22px var(--display); color: #fff; letter-spacing: 0; }
+dialog .modal-head h2 { font: 400 19px/23px var(--display); color: #fff; letter-spacing: 0; }
 dialog .modal-head .close { width: 44px; height: 44px; min-height: 44px; padding: 0; border: 0; background: none; box-shadow: none; color: #f3ead6d9; display: grid; place-items: center; }
 dialog .modal-head .close::before, dialog .modal-head .close::after { content: none !important; }
 dialog .modal-head .close svg { width: 16px; height: 16px; }
@@ -417,7 +433,7 @@ dialog .panel-body:has(> .route-sheet) { padding-top: 0; }
   .delivery-row, .delivery-row > span { animation: none; }
 }
 .quiet-board .delivery-stack { display: none; }
-.map-page .station b { gap: 4px; font: 700 12.5px/16px var(--display); }
+.map-page .station b { gap: 4px; font: 400 13px/16px var(--display); }
 .map-page .station .field-mark { width: 13px; height: 13px; --mark-cut: var(--paper-050); }
 .map-page .station .tag-rows { display: grid; margin: 4px -7px -4px; gap: 1px; }
 .map-page .station .tag-rows.paired { grid-template-columns: 1fr 1fr; }
@@ -446,7 +462,9 @@ dialog .panel-body:has(> .route-sheet) { padding-top: 0; }
 .letter { margin: 12px; padding: 16px; border: 0; outline: 0; background: var(--paper-050); box-shadow: 0 1px 2px #0002, 0 4px 14px #0000001a; }
 .letter .letter-ref { padding-bottom: 6px; border-bottom: 1px solid var(--rule-soft); font: 700 10px var(--sans); letter-spacing: .08em; text-transform: uppercase; color: var(--ink-600); }
 .letter .letterhead { padding: 0; margin: 10px 0 12px; border: 0; }
-.letter p, .letter .salute { font: 400 13px/19.5px var(--typewriter); color: var(--ink-900); }
+.letter p { font: 400 16px/1.45 Georgia, serif; color: var(--ink-900); }
+.letter .salute { font: 400 12px/18px var(--typewriter); color: var(--ink-900); }
+.letter .letterhead h2 { font: 400 clamp(26px, 7vw, 34px)/1.1 var(--display); }
 .letter > p, .letter .letterhead + p { margin: 0 0 14px; }
 .letter .salute { display: flex; justify-content: space-between; margin: 0 0 8px; font-weight: 700; }
 .letter .forecast-note { margin: 0 0 12px; padding: 8px 10px; border-left: 3px solid var(--cargo-mat); background: var(--paper-200); font: 600 12.5px/16px var(--sans); }
@@ -472,7 +490,7 @@ dialog .panel-body:has(> .route-sheet) { padding-top: 0; }
 .letter .signatures { display: flex; align-items: flex-end; justify-content: space-between; gap: 10px; min-height: 0; margin-top: 16px; }
 .letter .signatures small { font: 400 11.5px var(--sans); color: var(--ink-600); }
 .letter .impression { transform: rotate(-2deg); border: 2px solid #a33a2b; color: #a33a2b; padding: 3px 10px; }
-.letter .impression b { font: 700 20px/1 var(--display); letter-spacing: .08em; }
+.letter .impression b { font: 400 20px/1 var(--display); letter-spacing: .08em; }
 .letter .impression span { font: 700 9.5px var(--sans); letter-spacing: .1em; }
 .letter .filed { justify-content: center; font: 600 11.5px var(--sans); color: var(--status-green); text-transform: uppercase; letter-spacing: .07em; }
 
@@ -512,7 +530,7 @@ dialog .panel-body:has(> .route-sheet) { padding-top: 0; }
 .fleet-page { display: block; overflow-y: auto; background: var(--paper-100); }
 .fleet-page .fleet-mast { position: relative; display: flex; justify-content: space-between; align-items: center; min-height: 0; padding: 8px 10px; background: var(--chrome-900); border: 0; border-bottom: 1px solid var(--rule-hard); }
 .fleet-page .fleet-mast .paper-title { position: static; padding: 3px 8px; border: 0; border-radius: 3px; background: rgba(31, 43, 52, .88); }
-.fleet-page .fleet-mast h1 { font: 700 15px/18px var(--display); color: #fff; }
+.fleet-page .fleet-mast h1 { font: 400 18px/21px var(--display); color: #fff; }
 .fleet-page .fleet-totals { position: static; margin: 0; padding: 3px 8px; border-radius: 3px; background: rgba(31, 43, 52, .88); color: #f3ead6;
   font: 600 11.5px/18px var(--sans); }
 .fleet-page .tools { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0; height: 40px; padding: 0; background: var(--paper-200); border-bottom: 1px solid var(--rule-hard); }
@@ -647,7 +665,7 @@ dialog .panel-body:has(> .route-sheet) { padding-top: 0; }
 .tideway-table th, .tideway-table td { padding: 7px 0; border-bottom: 1px solid var(--rule-soft); text-align: left; vertical-align: top; }
 .tideway-table thead th { padding-top: 0; font: 600 10.5px var(--sans); letter-spacing: .06em; text-transform: uppercase; color: var(--ink-600); }
 .tideway-table td, .tideway-table thead th:last-child { text-align: right; white-space: nowrap; padding-left: 10px; }
-.tideway-table td { font-weight: 700; }
+.tideway-table td { font: 700 12px/17px var(--typewriter); }
 .tideway-table tbody th { font-weight: 600; }
 .tideway-table th small { display: block; font-weight: 400; color: var(--ink-600); font-size: 11.5px; }
 .table-note { margin: 6px 0 0; font: 400 11.5px var(--sans); color: var(--ink-600); }
@@ -868,7 +886,7 @@ dialog .panel-body:has(> .route-sheet) { padding-top: 0; }
 .lorries { pointer-events: none; }
 .lorries .moving-lorry { color: #3b3029; fill: currentColor; stroke: none; opacity: 1; }
 .lorries .lorry-box { fill: currentColor; stroke: currentColor; stroke-width: 1.25; }
-.lorries .lorry-load { fill: #f1eadc; font: bold 11px sans-serif; }
+.lorries .lorry-load { fill: #f1eadc; font: 700 11px var(--typewriter); }
 .lorries .lorry-size { transform: scale(calc(var(--lorry-unit, 2.4) / var(--zs, 1))); }
 
 /* Route sheet: the load area is one tap target that opens the assignment popup. */
@@ -997,3 +1015,103 @@ dialog .route-sheet > .sheet-banner { margin-bottom: 6px; }
 
 .map-surface.warzone { background: linear-gradient(135deg, #d5ccb1, #ada98d); }
 
+
+/* Paper stock, ink rules and section titles shared by the dispatch documents. */
+dialog, .account-card, .buy-card, .week-card, .forecast-box.station-detail,
+.forecast-box .cargo-box, .truck-chips .chip-road { border-radius: 0; }
+dialog .panel-body, .fleet-page, .ledger-page, .letter, .contract-page .letter-well {
+  background-image: var(--stock-grain);
+}
+dialog .modal-head, .fleet-page .fleet-mast, .ledger-page > .paper-title {
+  background: var(--paper-200) var(--stock-grain);
+  color: var(--ink-900); border-bottom: var(--double-rule);
+}
+dialog .modal-head h2, dialog .modal-head .close, .fleet-page .fleet-mast h1 {
+  color: var(--ink-900);
+}
+dialog .modal-head .close { border-left: 1px solid var(--rule-soft); }
+dialog .panel-body > h3, .report-sec > .kicker, .board-section > h3,
+.section-head, .truck-chips .chips-head {
+  padding-block: 6px; border-bottom: var(--double-rule);
+}
+dialog .panel-body .rule-chapter summary {
+  color: var(--chrome-900); font: 400 17px/1.25 var(--display);
+}
+.panel-body .rule-chapter p, .board-section details p {
+  font: 400 15px/1.45 Georgia, serif !important;
+}
+.buy-card, .report-sec + .report-sec, .panel-body .truck-profile {
+  border-top: 2px solid var(--chrome-800);
+}
+.buy-card { border-inline: 0; }
+.truck-chips .chip-cargo, .truck-chips .truck-chip { border-radius: 1px; }
+
+.tabs { background: #ded2b1 var(--stock-grain); border-top: var(--double-rule); }
+.tabs .tab, .tabs .tab:last-child { color: #435549; }
+.tabs .tab + .tab { border-left: 1px solid var(--rule-soft); }
+.tabs .tab .field-mark { opacity: 1; --mark-cut: #ded2b1; }
+.tabs .tab[aria-current='page'] {
+  color: var(--paper-050); background: var(--chrome-900); box-shadow: inset 0 3px var(--ochre);
+}
+.tabs .tab[aria-current='page'] .field-mark { --mark-cut: var(--chrome-900); }
+
+.map-page .atlas-pill, .map-page .atlas-title .frame-button {
+  border: 1px solid #736b52; border-radius: 1px;
+  background: #f6ecd4 var(--stock-grain); color: var(--chrome-900);
+  box-shadow: 1px 2px 0 #423c2b55;
+}
+.map-page .atlas-pill .atlas-date { color: var(--ink-900); }
+.map-page .atlas-title .debug-button { background: var(--paper-200) !important; color: var(--clay) !important; }
+.map-page .station .depot-stock { background: #445f54; }
+
+/* The road name identifies the sheet. The linked endpoints headline each leg. */
+dialog:has(.route-sheet) .modal-head h2 {
+  font: 700 12px/1.3 var(--sans); text-transform: uppercase; letter-spacing: .1em;
+}
+.route-sheet .route-kicker {
+  margin: 4px 0 12px; padding: 6px 0 9px; border-bottom: var(--double-rule);
+  align-items: baseline; flex-wrap: wrap;
+}
+.route-sheet .route-endpoints { font: 400 clamp(18px, 5vw, 24px)/1.25 var(--display); }
+.route-sheet .route-kicker .town-link { margin: 0; min-height: 32px; padding: 3px 0; }
+.route-sheet .route-length { margin-left: auto; }
+.forecast-box.station-detail { background: var(--paper-050); border-block: 1px solid var(--rule-hard); }
+.forecast-box.station-detail > h3 {
+  background: var(--chrome-800); color: var(--paper-050); padding-block: 7px;
+}
+.forecast-box .cargo-box { border-left: 3px solid var(--cargo-edge); }
+.forecast-box .cargo-box > h4:first-child { border-bottom: 1px solid var(--rule-soft); }
+.route-sheet .priority-link { border-radius: 2px; }
+
+/* Correspondence sits on a separate leaf, with sender, message and terms in reading order. */
+.contract-page .tray-head { border-bottom: var(--double-rule); }
+.contract-page .letter-nav .tray-button { border-radius: 1px; border-style: dashed; }
+.letter { border-top: 3px solid var(--clay); }
+.letter .letter-ref { font: 400 10px/1.5 var(--typewriter); }
+.letter .letterhead { margin: 15px 0 12px; padding-bottom: 12px; border-bottom: var(--double-rule); }
+.letter .terms { border-top: var(--double-rule); }
+.letter .sign-actions .stamp, .letter .sign-actions .quiet { border-radius: 1px; }
+
+/* The roster groups trucks in ruled lists. The ledger gives totals their own line. */
+.fleet-page .fleet-mast, .ledger-page > .paper-title { padding: 12px var(--gutter); }
+.fleet-page .fleet-mast .paper-title, .fleet-page .fleet-totals {
+  padding: 0; background: transparent; color: var(--ink-900);
+}
+.fleet-page .fleet-mast h1, .ledger-page > .paper-title h1 { font: 400 23px/1.1 var(--display); }
+.fleet-page .fleet-totals { font: 400 11px var(--typewriter); }
+.fleet-page .tools { background: var(--paper-050); }
+.fleet-page .roster .group-head {
+  padding-block: 5px; border-bottom: var(--double-rule); color: var(--chrome-900);
+  font: 400 17px/1.2 var(--display); text-transform: none; letter-spacing: 0;
+}
+.account-card { border-inline: 0; border-top: 2px solid var(--chrome-800); }
+.account-card header { padding-bottom: 8px; border-bottom: 1px solid var(--rule-soft); }
+.account-card h2 { font: 400 19px/1.2 var(--display); }
+.account-card dd, .account-profit b, .account-cash b { font-family: var(--typewriter); }
+.account-profit { border-top: var(--double-rule); }
+.report-grid { gap: 0 14px; border-block: var(--double-rule); }
+.report-grid .report-tile {
+  border: 0; border-bottom: 1px solid var(--rule-soft); border-radius: 0; background: transparent;
+}
+.report-grid .report-tile:active { background: var(--paper-200); }
+.week-card { border-top: 3px solid var(--ochre); }

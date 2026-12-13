@@ -3,7 +3,6 @@ import { condition, wearKm, WEAR_RISK, WEAR_WARNING } from '../upkeep.js';
 import { icon } from '../icons.js';
 import { mark } from './marks.js';
 import { engraving } from '../art.js';
-import emblem from '../art/print/dispatch-emblem.svg';
 import volume from 'lucide-static/icons/volume-2.svg?raw';
 import mute from 'lucide-static/icons/volume-x.svg?raw';
 
@@ -42,9 +41,9 @@ function cashDelta(profit) {
   return `<small class="cash-delta ${n < 0 ? 'down' : 'up'}">${n < 0 ? '−' : '+'}$${number(Math.abs(n))}</small>`;
 }
 function header(state, sound, forecast) {
-  return `<header class="console"><div class="rail"><div class="brand"><img class="brand-emblem" src="${emblem}" alt=""><span>Trucks <i>&amp;</i> Stuff</span></div>
-  ${button('cash', icon('coins') + `<b>${money(state.cash)}</b>` + cashDelta(forecast?.profit), '', 'cash', `aria-label="Cash ${money(state.cash)}${forecast ? ', tomorrow ' + (forecast.profit < 0 ? 'minus ' : 'plus ') + money(Math.abs(Math.round(forecast.profit))) : ''}. Daily accounts"`)}
-  <div class="day" aria-label="Operating day ${state.day}"><span>Day</span><b>${state.day}</b></div></div>
+  return `<header class="console"><div class="rail"><div class="brand"><span>Trucks &amp; Stuff</span></div>
+  ${button('cash', `<b>${money(state.cash)}</b>` + cashDelta(forecast?.profit), '', 'cash', `aria-label="Cash ${money(state.cash)}${forecast ? ', tomorrow ' + (forecast.profit < 0 ? 'minus ' : 'plus ') + money(Math.abs(Math.round(forecast.profit))) : ''}. Daily accounts"`)}
+  <div class="day" aria-label="Operating day ${state.day}"><span>Day</span><b>${String(state.day).padStart(2, '0')}</b></div></div>
   <div class="clockrow">${speeds(state.speed)}<div class="utilities">${button('rules', icon('notebook-pen') + ' Rules', '', 'rules')}${button('sound', (sound ? volume : mute).replace('<svg', '<svg aria-hidden="true"'), '', 'sound', `aria-label="Sound" aria-pressed="${sound}"`)}</div></div></header>`;
 }
 function nav(view,state,contracts,letters) {

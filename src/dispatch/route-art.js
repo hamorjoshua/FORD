@@ -62,10 +62,10 @@ function town(x, p, spire) {
 // The road's sign: a US shield, a state route circle, or a county pentagon.
 function shield(name, x, y) {
   const number = (name.match(/\d+/) ?? [''])[0];
-  const label = `<text x="${x}" y="${y + 4}" text-anchor="middle" font-family="Barlow, Arial Narrow, sans-serif" font-weight="700" font-size="11" fill="${INK}">${number}</text>`;
+  const label = `<text x="${x}" y="${y + 4}" text-anchor="middle" style="font-family:var(--sans)" font-weight="700" font-size="11" fill="${INK}">${number}</text>`;
   if (name.startsWith('US')) {
     return `<path d="M${x - 11} ${y - 11} h22 q0 4 -1 6 q3 8 -1 13 q-5 5 -9 6 q-4 -1 -9 -6 q-4 -5 -1 -13 q-1 -2 -1 -6 Z" fill="${PAPER}" stroke="${INK}" stroke-width="1.4"/>` +
-      `<text x="${x}" y="${y - 4}" text-anchor="middle" font-family="Barlow, Arial Narrow, sans-serif" font-weight="700" font-size="5" fill="${INK}">US</text>` +
+      `<text x="${x}" y="${y - 4}" text-anchor="middle" style="font-family:var(--sans)" font-weight="700" font-size="5" fill="${INK}">US</text>` +
       label.replace(`y="${y + 4}"`, `y="${y + 7}"`);
   }
   if (name.startsWith('State')) {
