@@ -63,7 +63,7 @@ import {
   rivalDispatch,
 } from './reports.js';
 import fleetPoster from '../art/print/fleet-poster.webp';
-import { atlas, MAP_CLOCK_LEAD, stationDetails, depotNextDay, stationNow, forecastBox, routeLoadCargo, marker, shortageAlert } from './map.js';
+import { atlas, MAP_CLOCK_LEAD, LORRY_CLEARANCE_PX, lorryKeyPoints, stationDetails, depotNextDay, stationNow, forecastBox, routeLoadCargo, marker, shortageAlert } from './map.js';
 import { mail, correspondence, line } from './mail.js';
 import {
   number,
@@ -1343,7 +1343,15 @@ function applyMapView() {
   survey.style.setProperty('--zy', mapView.y + 'px');
   survey.classList.toggle('zoomed', mapView.s > 1.01);
   const surface = survey.querySelector('.map-surface');
-  if (surface?.offsetWidth) survey.style.setProperty('--lorry-unit', 900 / surface.offsetWidth);
+  if (!surface?.offsetWidth) return;
+  const unit = 900 / surface.offsetWidth;
+  survey.style.setProperty('--lorry-unit', unit);
+  // Stop each truck short of the town pins at this map size (see LORRY_CLEARANCE_PX).
+  for (const motion of survey.querySelectorAll('.lorry-motion')) {
+    if (motion.dataset.unit === String(unit)) continue;
+    motion.dataset.unit = unit;
+    motion.setAttribute('keyPoints', lorryKeyPoints(Number(motion.dataset.length), LORRY_CLEARANCE_PX * unit));
+  }
 }
 // Scale by factor f about a screen point, keeping that point of the map under it.
 function zoomMapAt(f, cx, cy) {

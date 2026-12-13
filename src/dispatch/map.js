@@ -49,6 +49,33 @@ function path(lane, sx = 1, sy = 1) {
   }
   return d;
 }
+// The length of path(lane, sx, sy), measured along the same curve.
+function pathLength(lane, sx = 1, sy = 1) {
+  const p = track(lane.id).map(([x, y]) => [x * sx, y * sy]);
+  let length = 0;
+  for (let i = 0; i < p.length - 1; i++) {
+    const a = p[Math.max(0, i - 1)], b = p[i], c = p[i + 1], e = p[Math.min(p.length - 1, i + 2)];
+    const q = [b, [b[0] + (c[0] - a[0]) / 6, b[1] + (c[1] - a[1]) / 6], [c[0] - (e[0] - b[0]) / 6, c[1] - (e[1] - b[1]) / 6], c];
+    let prev = b;
+    for (let k = 1; k <= 24; k++) {
+      const t = k / 24, u = 1 - t;
+      const pt = [0, 1].map(j => u*u*u*q[0][j] + 3*u*u*t*q[1][j] + 3*u*t*t*q[2][j] + t*t*t*q[3][j]);
+      length += Math.hypot(pt[0] - prev[0], pt[1] - prev[1]);
+      prev = pt;
+    }
+  }
+  return length;
+}
+// A truck stops this many screen pixels short of a town's junction, so it never covers the pin:
+// the cab's nose (18) plus the pin's radius (5) plus a little air. Trucks keep their screen size
+// at every zoom while the pin grows with it, so the unzoomed map is the tightest case.
+export const LORRY_CLEARANCE_PX = 28;
+// keyPoints for a truck's day: parked at the origin, out to the stop short of the destination, held
+// there, then back to the stop short of the origin. clearance is in the lorry drawing's units.
+export function lorryKeyPoints(length, clearance) {
+  const a = round(Math.min(.45, clearance / Math.max(length, 1e-6) || 0)), b = round(1 - a);
+  return `${a};${a};${b};${b};${a};${a}`;
+}
 
 // The priority flag sits part way along the road itself.
 function tokenAnchor(lane) {
@@ -108,7 +135,8 @@ function atlas(state, forecast, selected, region = HOME, art = null) {
     const route = track(l.id);
     // Keep the digits aligned with the road and reading the same way on both legs.
     const labelAngle = route.at(-1)[0] < route[0][0] ? 180 : 0;
-    const motion = `${timing} keyPoints="0;0;1;1;0;0" keyTimes="0;.035;${ARRIVAL_PHASE};.535;.965;1" calcMode="linear" path="${path(l, 9, 16)}"`;
+    const length = round(pathLength(l, 9, 16));
+    const motion = `${timing} data-length="${length}" keyPoints="${lorryKeyPoints(length, LORRY_CLEARANCE_PX * 2.4)}" keyTimes="0;.035;${ARRIVAL_PHASE};.535;.965;1" calcMode="linear" path="${path(l, 9, 16)}"`;
     const arrivalMs = Math.round(DAY_MS * ARRIVAL_PHASE - (offset + MAP_CLOCK_LEAD) * 1000);
     const arrival = (arrivalMs % DAY_MS + DAY_MS) % DAY_MS;
     const cargo = CARGOS[l.cargo].unit ? unitWord(l.cargo, t.loaded) : CARGOS[l.cargo].noun;
@@ -117,8 +145,8 @@ function atlas(state, forecast, selected, region = HOME, art = null) {
     const returnCargo = CARGOS[returnId]?.noun;
     const returnEvent = returnLoad ? `<desc data-arrival="${(arrival + DAY_MS / 2) % DAY_MS}" data-to="${l.from}" data-cargo="${returnId}" data-load="${returnLoad}" data-delivery="+${returnLoad} ${returnCargo}"></desc>` : '';
     return `<g class="moving-lorry" data-arrival="${arrival}" data-to="${l.to}" data-cargo="${l.cargo}" data-load="${t.loaded}" data-delivery="+${t.loaded} ${cargo}"><title>No. ${t.id} · ${t.type} · ${t.loaded}/${t.capacity} outbound · ${returnLoad ? returnLoad + ' ' + returnCargo + ' on return' : 'empty return'}</title>${returnEvent}
-      <g><animate attributeName="opacity" values="0;0;1;1;0;0;1;1;0;0" keyTimes="0;.028;.035;.465;.472;.528;.535;.965;.972;1" ${timing}/>
-        <animateMotion ${motion} rotate="auto"/>
+      <g><animate attributeName="opacity" values="0;0;1;1;0;0;1;1;0;0" keyTimes="0;.035;.042;.458;${ARRIVAL_PHASE};.535;.542;.958;.965;1" ${timing}/>
+        <animateMotion class="lorry-motion" ${motion} rotate="auto"/>
         <g class="lorry-size">
           <rect class="lorry-box" x="-10" y="-8" width="20" height="16" rx="1.5"/>
           <g transform="rotate(${labelAngle})" class="lorry-load" text-anchor="middle">
