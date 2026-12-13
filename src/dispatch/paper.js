@@ -30,8 +30,10 @@ function button(action, content, key = '', cls = '', attrs = '') {
 }
 const closeButton = (action = 'close') =>
   button(action, icon('x'), '', 'square close', 'aria-label="Close panel"');
+// The first button toggles: pause while the clock runs, play (resume the last speed) while it is stopped.
 function speeds(rate) {
-  return `<div class="speeds" role="group" aria-label="Operating speed">${[0, 1, 4, 10].map((s) => button('speed', s ? s + '×' : icon('pause'), s, 'speed', `aria-label="${s ? 'Run at ' + s + '×' : 'Pause'}" aria-pressed="${rate === s}"`)).join('')}${button('step', icon('skip-forward'), '', 'speed', 'aria-label="Advance one day"')}</div>`;
+  const toggle = button('speed', icon(rate ? 'pause' : 'play'), 0, 'speed', `aria-label="${rate ? 'Pause' : 'Resume'}" aria-pressed="false"`);
+  return `<div class="speeds" role="group" aria-label="Operating speed">${toggle}${[1, 4, 10].map((s) => button('speed', s + '×', s, 'speed', `aria-label="Run at ${s}×" aria-pressed="${rate === s}"`)).join('')}${button('step', icon('skip-forward'), '', 'speed', 'aria-label="Advance one day"')}</div>`;
 }
 // Tomorrow's forecast profit sits beside the cash: green with + for a gain, red with − for a loss.
 function cashDelta(profit) {

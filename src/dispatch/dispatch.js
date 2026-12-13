@@ -1289,10 +1289,13 @@ function take(a, k) {
     case 'alerts':
       openShortage(gapKey(nextGap(forecast, alertKey)));
       break;
-    case 'speed':
-      announce(Number(k)?'Clock running at '+k+'×':'Clock paused');
-      update({ ...state, stopCard:null, speed: Number(k), liveRate: Number(k) || state.liveRate });
+    case 'speed': {
+      // Pressing pause while the clock is already stopped resumes at the last running speed.
+      const rate = Number(k) || (state.speed ? 0 : state.liveRate || 1);
+      announce(rate?'Clock running at '+rate+'×':'Clock paused');
+      update({ ...state, stopCard:null, speed: rate, liveRate: rate || state.liveRate });
       break;
+    }
     case 'step':
       showArrivals(state.elapsed, DAY_MS);
       update(advanceDay({ ...state, elapsed: 0,stopCard:null }));
