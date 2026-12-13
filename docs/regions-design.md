@@ -114,11 +114,6 @@ Every piece of art is optional. Missing art falls back to a placeholder, so a re
 - **Composition:** the road between the two places, seen from the cab or the roadside. One image serves both the food and the materials lane on the same pair.
 - **Fallback:** the generated `routeBanner()` drawing in `src/dispatch/route-art.js`.
 
-**Letter billboards** (letterhead art on customer letters)
-- **File:** `src/art/billboards/<id>.webp`, **768 × 341 px**. Make one for each customer that sends letters, plus one for each region's unlock letter (e.g. `region-north.webp`, `region-front.webp`).
-- **Tagline:** add each billboard's tagline to `headlines` in `src/dispatch/mail.js`.
-- **Front unlock letter:** should look like a government requisition notice or wartime poster.
-
 **Plates** (small engraved vignettes)
 - **File:** `src/art/plates/<nodeId>.webp`, about **290 × 290 px**. Optional, used by the print compositions.
 
@@ -136,7 +131,6 @@ Every piece of art is optional. Missing art falls back to a placeholder, so a re
 - 1 atlas
 - 1 location banner per node: North 6, Front 8
 - 1 route banner per from-to pair: North 6, Front 7
-- billboards for letter senders
 - optional plates
 - optional new marks and icons
 

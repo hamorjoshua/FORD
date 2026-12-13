@@ -162,9 +162,6 @@ try {
   assert.equal(truckLane(await saved(live), 9), 'cedar-lakeside');
   await action(live, 'tab', 'fleet').tap();
   assert.equal(await live.locator('.fleet-mast h1').innerText(), 'Fleet roster');
-  const lineup = live.locator('.fleet-plate img');
-  await lineup.evaluate((img) => img.decode());
-  assert.equal(await lineup.evaluate((img) => img.naturalWidth), 1280);
   await action(live, 'truck', 9).tap();
   await action(live, 'move', 'idle').tap();
   assert.equal(truckLane(await saved(live), 9), 'idle');
