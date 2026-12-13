@@ -91,14 +91,25 @@ function atlas(state, forecast, selected, region = HOME, art = null) {
     )
     .join('');
   // Moving trucks run in their own drawing in true 9:16 units, so they turn without stretching.
-  // Each is a solid black silhouette sized in screen pixels (a touch wider than the road) by CSS.
-  const lorry = '<rect x="-7" y="-3.4" width="9.2" height="6.8" rx="1"/><rect x="2.7" y="-3" width="3.9" height="6" rx="1.3"/>';
-  const trucks = lanes.flatMap((l, i) => forecast.lanes[l.id].trucks.filter(t => t.loaded).map((t, j) =>
-    `<g class="moving-lorry"><title>No. ${t.id} · ${t.type} · ${t.loaded}/${t.capacity}</title>
-      <animateMotion dur="18s" begin="-${2 + i * 1.7 + j * 1.8}s" repeatCount="indefinite" keyPoints="0;1;1;0" keyTimes="0;.47;.53;1" calcMode="linear" rotate="auto" path="${path(l, 9, 16)}"/>
-      <g class="lorry-size"><g>
-        <animateTransform attributeName="transform" type="rotate" values="0;180" keyTimes="0;.53" calcMode="discrete" dur="18s" begin="-${2 + i * 1.7 + j * 1.8}s" repeatCount="indefinite"/>
-        ${lorry}</g></g></g>`)).join('');
+  const trucks = lanes.flatMap((l, i) => forecast.lanes[l.id].trucks.filter(t => t.loaded).map((t, j) => {
+    const timing = `dur="18s" begin="-${2 + i * 1.7 + j * 1.8}s" repeatCount="indefinite"`;
+    const route = track(l.id);
+    // Keep the digits aligned with the road and reading the same way on both legs.
+    const labelAngle = route.at(-1)[0] < route[0][0] ? 180 : 0;
+    const motion = `${timing} keyPoints="0;0;1;1;0;0" keyTimes="0;.035;.465;.535;.965;1" calcMode="linear" path="${path(l, 9, 16)}"`;
+    return `<g class="moving-lorry"><title>No. ${t.id} · ${t.type} · ${t.loaded}/${t.capacity}</title>
+      <g><animate attributeName="opacity" values="0;0;1;1;0;0;1;1;0;0" keyTimes="0;.028;.035;.465;.472;.528;.535;.965;.972;1" ${timing}/>
+        <animateMotion ${motion} rotate="auto"/>
+        <g class="lorry-size">
+          <rect class="lorry-box" x="-10" y="-8" width="20" height="16" rx="1.5"/>
+          <text transform="rotate(${labelAngle})" class="lorry-load" text-anchor="middle" y="3.8">${t.loaded}</text>
+          <g><animateTransform attributeName="transform" type="rotate" values="0;180" keyTimes="0;.5" calcMode="discrete" ${timing}/>
+            <rect x="11" y="-6" width="7" height="12" rx="2"/>
+            <rect class="windscreen" x="15" y="-4" width="1.5" height="8" rx=".75"/>
+          </g>
+        </g>
+      </g></g>`;
+  })).join('');
   const nodes = allNodes.filter(n=>state.nodes[n.id] && here(n.id)).map(n => {
     const [x,y] = points[n.id] ?? place(n.id);
     const gaps = forecast.shortage.filter(g => g.nodeId === n.id);

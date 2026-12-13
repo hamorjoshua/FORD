@@ -847,7 +847,9 @@ dialog .panel-body:has(> .route-sheet) { padding-top: 0; }
 
 /* Moving trucks: solid dark brown-charcoal, never faded, a little wider than the road at any zoom. */
 .lorries { pointer-events: none; }
-.lorries .moving-lorry { fill: #3b3029; stroke: none; opacity: 1; }
+.lorries .moving-lorry { color: #3b3029; fill: currentColor; stroke: none; opacity: 1; }
+.lorries .lorry-box { fill: #f1eadc; stroke: currentColor; stroke-width: 1.25; }
+.lorries .lorry-load { fill: currentColor; font: bold 11px sans-serif; }
 .lorries .lorry-size { transform: scale(calc(var(--lorry-unit, 2.4) / var(--zs, 1))); }
 
 /* Route sheet: the load area is one tap target that opens the assignment popup. */
