@@ -295,8 +295,7 @@ function laneEarnings(lane) {
     regionOf(lane.to).tariff ? `${run.quantity} ${unit} × $${(CARGOS[lane.cargo].rate * premium).toFixed(2)} government rate` :
     premium === 1 ? `${run.quantity} ${unit} × $${CARGOS[lane.cargo].rate}` :
     `${run.quantity} ${unit} × $${(CARGOS[lane.cargo].rate * premium).toFixed(2)} · $${CARGOS[lane.cargo].rate} at ${short[lane.to]}’s confidence of ${state.nodes[lane.to].reputation}`;
-  const returnPay = run.backhaul?.revenue ?? 0;
-  return { revenue: revenue + returnPay, fuel: run.fuel, work: `<p><b>${cargoName[lane.cargo]}</b> · ${payWork} = ${money(revenue)}${returnPay ? ` + ${money(returnPay)} backhaul` : ''}<br>${fuelWork} = ${money(run.fuel)}</p>` };
+  return { revenue, fuel: run.fuel, work: `<p><b>${cargoName[lane.cargo]}</b> · ${payWork} = ${money(revenue)}<br>${fuelWork} = ${money(run.fuel)}</p>` };
 }
 function routeMoney(lanes) {
   const results = lanes.map(laneEarnings);
@@ -1077,13 +1076,6 @@ function take(a, k) {
       update(assignRoadTruck(state, Number(id), target));
       refreshPanel();
     }
-    return;
-  }
-  if (a === 'backhaul') {
-    const lane = state.lanes[k];
-    if (!lane || !laneById(k)?.backhaul) return;
-    update({ ...state, lanes: { ...state.lanes, [k]: { ...lane, backhaul: !lane.backhaul } } });
-    refreshPanel();
     return;
   }
   if (['focus-cargo','dispatch-order'].includes(a) && details?.kind==='route') {

@@ -61,7 +61,7 @@ export default {
     pinecrest: { cargo: 'food', amount: 24, storage: 60 },
     ridgemill: { cargo: 'materials', amount: 26, storage: 70 },
   },
-  operatingFuel: { pinecrest: 4, ridgemill: 4, oilworks: 4, summit: 2, hollow: 2, frostport: 4, alderfalls: 4 },
+  operatingFuel: { pinecrest: 4, ridgemill: 4, oilworks: 4, frostport: 4, alderfalls: 4 },
   markets: ['frostport', 'alderfalls', 'oilworks', 'pinecrest', 'ridgemill'],
   orders: {
     pinecrest: { heatingFuel: 4 },

@@ -105,7 +105,7 @@ function atlas(state, forecast, selected, region = HOME, art = null) {
     const arrival = (arrivalMs % DAY_MS + DAY_MS) % DAY_MS;
     const cargo = CARGOS[l.cargo].unit ? unitWord(l.cargo, t.loaded) : CARGOS[l.cargo].noun;
     const returnLoad = t.returnLoad ?? 0;
-    const returnId = t.returnCargo ?? l.backhaul?.cargo;
+    const returnId = t.returnCargo;
     const returnCargo = CARGOS[returnId]?.noun;
     const returnEvent = returnLoad ? `<desc data-arrival="${(arrival + DAY_MS / 2) % DAY_MS}" data-to="${l.from}" data-cargo="${returnId}" data-load="${returnLoad}" data-delivery="+${returnLoad} ${returnCargo}"></desc>` : '';
     return `<g class="moving-lorry" data-arrival="${arrival}" data-to="${l.to}" data-cargo="${l.cargo}" data-load="${t.loaded}" data-delivery="+${t.loaded} ${cargo}"><title>No. ${t.id} · ${t.type} · ${t.loaded}/${t.capacity} outbound · ${returnLoad ? returnLoad + ' ' + returnCargo + ' on return' : 'empty return'}</title>${returnEvent}
@@ -128,11 +128,6 @@ function atlas(state, forecast, selected, region = HOME, art = null) {
     const [x,y] = points[n.id] ?? place(n.id);
     const orders = { ...forecast.orders[n.id] };
     if (forecast.beams[n.id]?.ordered) orders.beams = forecast.beams[n.id].ordered;
-    for (const lane of lanes) {
-      if (lane.from !== n.id || !forecast.lanes[lane.id].backhaul?.booked) continue;
-      const cargo = lane.backhaul.cargo;
-      orders[cargo] = (orders[cargo] ?? 0) + lane.backhaul.daily;
-    }
     const orderRows = Object.entries(orders).filter(([, quantity]) => quantity > 0).map(([cargo, quantity]) =>
       `<strong data-order="${cargo}" data-quantity="${quantity}"><span>${quantity}</span> ${cargoWord(cargo)}<span class="sr-only"> remaining</span></strong>`).join('');
     const stockRows = Object.keys(MAP.depots[n.id]?.limit ?? {}).map(cargo =>
@@ -231,14 +226,7 @@ export function routeLoadCargo(lane, forecast, { focused, priority, content = ''
   const body = sheet
     ? `<div class="load-open" data-act="assign" data-key="${lane.id}" role="button" tabindex="0" aria-label="Assign trucks to ${bandName[lane.cargo]}">${load}</div>`
     : load;
-  let returnJob = '';
-  if (lane.backhaul) {
-    const { cargo, daily, rate } = lane.backhaul;
-    const { booked, returned } = run.backhaul;
-    const control = sheet ? button('backhaul', booked ? 'Cancel backhaul' : 'Book backhaul', lane.id, 'control') : '';
-    returnJob = `<div class="backhaul-offer"><b>Backhaul to ${townName[lane.from]}</b><p>${townName[lane.from]} orders up to ${daily} pallets of ${CARGOS[cargo].noun} a day at $${rate} per pallet. Returning trucks load from stock at ${townName[lane.to]}.</p>${booked ? `<p>Scheduled return: ${pallets(returned)}</p>` : ''}${control}</div>`;
-  }
-  return `<section class="cargo-box cargo-${lane.cargo}${sheet ? '' : ' route-drop'}${focused?' focused':''}" data-lane="${lane.id}"><h4>${focus}${first}</h4>${content}${body}${returnJob}</section>`;
+  return `<section class="cargo-box cargo-${lane.cargo}${sheet ? '' : ' route-drop'}${focused?' focused':''}" data-lane="${lane.id}"><h4>${focus}${first}</h4>${content}${body}</section>`;
 }
 export function forecastBox(day,content,cls='',direction='') {
   return `<section class="forecast-box station-detail ${cls}"><h3>Day ${day}${direction ? ' '+direction : ''} forecast</h3>${content}</section>`;
@@ -268,9 +256,8 @@ function storedSum(forecast, id, cargo, received, shipped) {
   const stored = forecast.closingStock?.[id]?.[cargo];
   if (stored == null) return '';
   const left = (forecast.loadingStock?.[id]?.[cargo] ?? 0) - shipped;
-  const used = cargo === 'heatingFuel' ? forecast.depotHeat[id]?.used ?? 0 : 0;
-  const spoiled = left + received - used - stored;
-  const parts = [['Storage', left], ['Receiving', received], ['Used for heating', -used], ['Spoiled', -spoiled]].filter(([, n], i) => n || i === 0);
+  const spoiled = left + received - stored;
+  const parts = [['Storage', left], ['Receiving', received], ['Spoiled', -spoiled]].filter(([, n], i) => n || i === 0);
   return `<details class="sum expected-sum"><summary class="formline total"><span class="sum-label">Expected On-hand</span><b>${pallets(stored)}</b></summary><dl class="sum-parts">${parts.map(([label, n]) =>
     `<div class="formline part"><dt>${label}</dt><dd>${n < 0 ? '−' : '+'}&nbsp;${pallets(Math.abs(n))}</dd></div>`).join('')}</dl></details>`;
 }
@@ -285,8 +272,7 @@ export function depotNextDay(state, forecast, id) {
     const received = total(lanes.filter(l => l.to === id && l.cargo === c));
     const shipped = forecast.shipments.filter(s => s.from === id && s.cargo === c).reduce((sum, s) => sum + s.quantity, 0);
     const stored = forecast.closingStock?.[id]?.[c] ?? 0;
-    const heating = c === 'heatingFuel' ? regionOf(id).operatingFuel?.[id] ?? 0 : 0;
-    const demand = Math.ceil(next.depotDemand[id]?.[c] ?? 0) + heating;
+    const demand = Math.ceil(next.depotDemand[id]?.[c] ?? 0);
     const met = stored >= demand;
     const mark = met ? '<span class="order-mark ok" role="img" aria-label="Demand met">✓</span>'
       : '<span class="order-mark bad" role="img" aria-label="Demand short">✕</span>';
@@ -325,9 +311,7 @@ export function stationDetails(state,forecast,id) {
     return Object.keys(MAP.depots[id].limit).map(c => {
       const arrivals = inbound.filter(l => l.cargo === c), departures = outbound.filter(l => l.cargo === c);
       const total = routes => routes.reduce((n,l) => n+forecast.lanes[l.id].quantity,0);
-      const heat = c === 'heatingFuel' && forecast.depotHeat[id];
-      const heating = heat ? `<p>Depot heating: ${heat.used} of ${pallets(heat.need)}</p>` : '';
-      return cargoBox(c, heating + hubLeg(departures, forecast, true) + hubLeg(arrivals, forecast, false));
+      return cargoBox(c, hubLeg(departures, forecast, true) + hubLeg(arrivals, forecast, false));
     }).join('');
   }
 
