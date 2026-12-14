@@ -103,6 +103,7 @@ function bannerImage(src, label) {
 let state, forecast, current, laneId, donorId, session;
 let alertKey;
 let activeLetter, awayReport, details;
+let panelHistory = [];
 let firstDispatch = false;
 let letterPolicy = {};
 let policyDraft = {};
@@ -1030,6 +1031,8 @@ window.addEventListener('resize', syncDialogBounds);
 function openPanel(kind, key) {
   closeAssign(false);
   syncDialogBounds();
+  if (dialog.open && details && (details.kind !== kind || details.key !== key))
+    panelHistory.push(details);
   details = { kind, key, lane:laneId, day:state.day };
   refreshPanel(true);
   if (!dialog.open) dialog.showModal();
@@ -1041,7 +1044,10 @@ function refreshPanel(reset = false) {
   const focused = document.activeElement?.closest('[data-act]');
   let [heading, body] = panelContent(kind, key);
   if(kind==='rules') body=pick('clock-settings','','Clock and board','Settings')+'<details><summary>Office memos</summary>'+memos.filter(([id])=>state.readMemos?.includes(id)).map(([,name,copy])=>'<h3>'+name+'</h3><p>'+copy+'</p>').join('')+'</details>'+body;
-  dialog.innerHTML = `<div class="modal-head"><h2 id="panel-title">${heading}</h2>${closeButton()}</div><div class="panel-status" role="status" aria-live="polite"></div><div class="panel-body">${body}</div>`;
+  const back = panelHistory.length
+    ? button('panel-back', icon('arrow-left'), '', 'square panel-back', 'aria-label="Back"')
+    : '';
+  dialog.innerHTML = `<div class="modal-head"><h2 id="panel-title">${heading}</h2>${back}${closeButton()}</div><div class="panel-status" role="status" aria-live="polite"></div><div class="panel-body">${body}</div>`;
   for (const el of dialog.querySelectorAll('details'))
     if (opened.includes(el.querySelector('summary').textContent)) el.open = true;
   if (focused)
@@ -1055,6 +1061,7 @@ function close() {
   closeAssign(false);
   if (dialog.open) dialog.close();
   details = null;
+  panelHistory = [];
   if (routeView) {
     routeView = false;
     laneId = null;
@@ -1084,6 +1091,8 @@ function noise(frequency = 1100, volume = 0.55) {
 }
 function restoreSpendingOrigin(quote) {
   if (!quote.origin) { close(); return; }
+  // Returning from a quote must not put the dismissed confirmation in history.
+  details = panelHistory.pop();
   openPanel(quote.origin.kind,quote.origin.key);
   dialog.querySelector('.panel-body').scrollTop = quote.scroll;
   dialog.querySelector(`[data-act="${quote.action}"][data-key="${CSS.escape(String(quote.actionKey))}"]`)?.focus({preventScroll:true});
@@ -1099,6 +1108,20 @@ function directFeedback(action,label,cost) {
   else announce(message);
 }
 function take(a, k) {
+  if (a === 'panel-back') {
+    const prev = panelHistory.pop();
+    if (!prev) return;
+    details = prev;
+    const route = prev.kind === 'route';
+    const lane = route ? prev.key : prev.lane;
+    if (routeView !== route || laneId !== lane) {
+      routeView = route;
+      laneId = lane;
+      render();
+    }
+    refreshPanel(true);
+    return;
+  }
   if (a === 'remove-return') {
     const [id, target] = k.split('/');
     if (state.lanes[truckLane(state, Number(id))]?.returns?.[id] === target) {
@@ -1139,6 +1162,7 @@ function take(a, k) {
     }
     if (quote.action==='sign') activeLetter='fairhaven';
     update(next);
+    details = null; // Skip the completed quote when navigating to a new panel.
     if (quote.action === 'open-region') {
       regionIndex = openRegions().findIndex(r => r.id === quote.actionKey);
       Object.assign(mapView, { s: 1, x: 0, y: 0 });

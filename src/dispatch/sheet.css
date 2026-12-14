@@ -105,9 +105,9 @@ dialog { border: 1px solid var(--chrome-900); border-radius: 6px; background: va
 dialog .modal-head { min-height: 44px; height: 44px; padding: 0 0 0 var(--gutter); background: var(--chrome-900); border: 0; color: #fff; }
 dialog .modal-head::after { content: none !important; }
 dialog .modal-head h2 { font: 400 19px/23px var(--display); color: #fff; letter-spacing: 0; }
-dialog .modal-head .close { width: 44px; height: 44px; min-height: 44px; padding: 0; border: 0; background: none; box-shadow: none; color: #f3ead6d9; display: grid; place-items: center; }
-dialog .modal-head .close::before, dialog .modal-head .close::after { content: none !important; }
-dialog .modal-head .close svg { width: 16px; height: 16px; }
+dialog .modal-head :is(.close, .panel-back) { flex: 0 0 44px; width: 44px; height: 44px; min-height: 44px; padding: 0; border: 0; background: none; box-shadow: none; color: #f3ead6d9; display: grid; place-items: center; }
+dialog .modal-head :is(.close, .panel-back)::before, dialog .modal-head :is(.close, .panel-back)::after { content: none !important; }
+dialog .modal-head :is(.close, .panel-back) svg { width: 16px; height: 16px; }
 dialog[open] {
   inset:
     calc(var(--map-top, 112px) + 8px)
@@ -1028,10 +1028,10 @@ dialog .modal-head, .fleet-page .fleet-mast, .ledger-page > .paper-title {
   background: var(--paper-200) var(--stock-grain);
   color: var(--ink-900); border-bottom: var(--double-rule);
 }
-dialog .modal-head h2, dialog .modal-head .close, .fleet-page .fleet-mast h1 {
+dialog .modal-head h2, dialog .modal-head :is(.close, .panel-back), .fleet-page .fleet-mast h1 {
   color: var(--ink-900);
 }
-dialog .modal-head .close { border-left: 1px solid var(--rule-soft); }
+dialog .modal-head h2 + :is(.close, .panel-back) { margin-left: auto; border-left: 1px solid var(--rule-soft); }
 dialog .panel-body > h3, .report-sec > .kicker, .board-section > h3,
 .section-head, .truck-chips .chips-head {
   padding-block: 6px; border-bottom: var(--double-rule);

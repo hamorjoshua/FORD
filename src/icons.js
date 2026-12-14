@@ -1,6 +1,7 @@
 import info from 'lucide-static/icons/info.svg?raw';
 import snowflake from 'lucide-static/icons/snowflake.svg?raw';
 import anchor from 'lucide-static/icons/anchor.svg?raw';
+import arrowLeft from 'lucide-static/icons/arrow-left.svg?raw';
 import arrowRight from 'lucide-static/icons/arrow-right.svg?raw';
 import arrowUpRight from 'lucide-static/icons/arrow-up-right.svg?raw';
 import boxes from 'lucide-static/icons/boxes.svg?raw';
@@ -48,6 +49,7 @@ const beam = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-
 
 const icons = { info, snowflake, flatbed, beam,
   'anchor': anchor,
+  'arrow-left': arrowLeft,
   'arrow-right': arrowRight,
   'arrow-up-right': arrowUpRight,
   'boxes': boxes,
