@@ -272,8 +272,11 @@ function routeConditions(lane, run) {
   if (state.loadingDock && isDepot(lane.from) && CARGOS[lane.cargo].stocked)
     add('warehouse', 'Loading dock', `+${LOADING_DOCK_PALLETS} plt/truck`, 'good');
   if (w === 'fuel-spike') add('fuel', 'Fuel spike', '+35% fuel');
-  const crew = notices.find(n => DISRUPTIONS[n.kind].limit);
-  if (crew && lane.from === DEPOT_IDS[0]) add('boxes', 'Loading crew short', `${short[lane.from]} loads ${DISRUPTIONS[crew.kind].limit} plt/day in all`);
+  const crew = notices.find(n => {
+    const d = DISRUPTIONS[n.kind];
+    return d.limit && (d.depot ?? DEPOT_IDS[0]) === lane.from;
+  });
+  if (crew) add('boxes', 'Loading crew short', `${short[lane.from]} loads ${depotLoadingLimit(forecast, lane.from)} plt/day in all`);
   if (w === 'heatwave' && lane.from === 'cedar') add('thermometer', 'Heatwave', 'Cedar Farms −8 plt/day');
   if (w === 'port-backlog' && lane.from === 'bayport') add('anchor', 'Port backlog', 'Bayport −8 plt/day');
   const rival = forecast.rival?.routes.find(r => r.lane === lane.id);
@@ -300,6 +303,9 @@ function townPills(id) {
     pills.push(condPill('HEAT', 'Heatwave: Cedar packs 8 fewer food pallets (−8 plt/day), and food spoils faster in storage.'));
   for (const n of networkNotices(state).filter(n => n.start <= day && n.end >= day)) {
     const d = DISRUPTIONS[n.kind];
+    if (d.region && (d.supplier === id || d.closedDepot === id || d.depot === id ||
+        d.closes?.some(key => laneById(key).from === id)))
+      pills.push(condPill('NOTICE', d.detail + ' Through day ' + n.end + '.'));
     if (d.supplier !== id || !d.loss) continue;
     if (n.kind === 'harvest') pills.push(condPill('CREW SHORTAGE', `Harvest crew shortage: Cedar packs ${d.loss} fewer food pallets a day (−${d.loss} plt/day) through day ${n.end}.`));
     else if (n.kind === 'port') pills.push(condPill('STRIKE', `Dock strike: Bayport receives ${d.loss} fewer materials pallets a day (−${d.loss} plt/day) through day ${n.end}.`));
@@ -429,7 +435,7 @@ function ledger() {
   const entries=[...state.history,...(state.awayEntry?[state.awayEntry]:[])].sort((a,b)=>b.day-a.day || Number(b===state.awayEntry)-Number(a===state.awayEntry)).slice(0,8);
   // The account as a ledger card: lines, a strong rule, operating profit with its trend, cash as the footer.
   const account = `<article class="account-card"><header><h2>Operating account</h2><b>Day ${state.day}</b></header>
-    <dl>${line('Freight revenue', money(report.revenue))}${line('Fuel', money(-report.fuel))}${line('Depot & service', money(-report.service))}${line('Contract balance', money(report.contracts))}</dl>
+    <dl>${line('Freight revenue', money(report.revenue - (report.retainer?.paid ?? 0)))}${report.retainer ? line('Front retainer · '+report.retainer.met+'/'+report.retainer.orders.length, money(report.retainer.paid)) : ''}${line('Fuel', money(-report.fuel))}${line('Depot & service', money(-report.service))}${line('Contract balance', money(report.contracts))}</dl>
     <div class="account-profit"><span>Operating profit</span>${sparkline((state.dispatchHistory??[]).map(d=>d.profit),'Daily profit')}<b class="${report.profit<0?'neg':''}">${money(report.profit)}</b></div>
     <div class="account-cash"><span>Cash on hand</span><b>${money(state.cash)}</b></div></article>`;
   const tiles = [
@@ -669,7 +675,7 @@ function lensRow(before, after) {
 function depotOps(id) {
   const outbound=activeLanes(state).filter(l=>l.from===id);
   const loaded=outbound.reduce((v,l)=>v+forecast.lanes[l.id].quantity,0);
-  const limit = Math.min(depotLoadingLimit(forecast, id), id === DEPOT_IDS[0] ? forecast.disruptions.map(d => DISRUPTIONS[d.kind].limit).find(Boolean) ?? Infinity : Infinity);
+  const limit = depotLoadingLimit(forecast, id);
   const fact=(label,value)=>`<div class="pick fact"><span>${label}</span><b>${value}</b></div>`;
   return '<section class="depot-ops"><h3>Depot operations</h3>'+
     fact('Shop',forecast.shop.length?forecast.shop.map(t=>'No. '+t.id).join(', '):'None')+
@@ -722,8 +728,14 @@ function panelContent(kind, key) {
       return status ? button('town', status, id, 'infrastructure-link') : '';
     }).join('');
     const threat = currentThreat(state);
+    const retainer = forecast.retainer;
+    const earnings = retainer ? '<dl>' + retainer.orders.map(o =>
+      line(short[o.id] + ' · ' + cargoName[o.cargo], o.delivered + '/' + o.ordered + ' plt')
+    ).join('') + line('Fully supplied · ' + retainer.met + '/' + retainer.orders.length,
+      money(retainer.paid) + ' of ' + money(retainer.daily)) + '</dl>' : '';
     return ['Dispatch board',
-      section('Front requisition', threat ? button('town', threatNote(threat.node), threat.node, 'infrastructure-link') : ''),
+      section('Front requisition', threat ? button('town', threatNote(threat.node), threat.node, 'infrastructure-link') : '')+
+      section('Day ' + forecast.day + ' Front retainer', earnings)+
       section('Needs attention',stops+(notices?pick('incidents','','Road notices',notices):''))+
       section('Day '+forecast.day+' infrastructure',warnings)+
       section('Commitments & openings',commitments(state)||pick('goals','','Expansion goals','View'))+

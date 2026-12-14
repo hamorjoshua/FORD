@@ -295,7 +295,7 @@ function event(state, type, title, detail, nodeId, laneId) {
   state.report.events.push({ day: state.day, type, title, detail, nodeId, laneId });
 }
 
-// Network incidents are written for the valley; other maps bring their own later.
+// Valley notices use a separate pool from the regional schedules below.
 export const DISRUPTIONS = !MAP.story ? {} : {
   bridge: { name: 'Lakeside food bridge repairs', detail: 'The Crossroads food lane to Lakeside closes. The Cedar bypass stays open.', lane: 'crossroads-lakeside-food' },
   harvest: { name: 'Cedar harvest crew shortage', detail: 'Cedar packs 14 fewer food pallets per day. Review its pickup order or price a daily wholesale food lot at Crossroads in Letters.', supplier: 'cedar', loss: 14 },
@@ -333,10 +333,35 @@ if (MAP.story) DISRUPTIONS['beam-limit'] = { name: 'Northmarket bridge weight li
   detail: 'Loaded steel beams cannot reach Northmarket. Flatbeds may still carry ordinary materials or deliver beams to Lakeside.' };
 const incidentPool = Object.keys(DISRUPTIONS).filter(kind => !['bridge', 'port'].includes(kind));
 
-if (REGIONS.some(r => r.id === 'front')) DISRUPTIONS['front-shift'] = {
-  name: 'The Front · West Dump relocation', closedDepot: 'dump-west',
-  detail: 'West Dump is packing for relocation. All arrivals and departures stop for two days.',
-};
+// Each open region has its own schedule. Draw every incident once before
+// refilling the pool, without consuming the Valley or raid random streams.
+for (const region of AWAY_REGIONS) {
+  for (const [kind, info] of Object.entries(region.incidents ?? {})) {
+    DISRUPTIONS[kind] = { ...info, region: region.id, name: region.name + ' · ' + info.name };
+  }
+}
+
+function regionalNotices(state, notices) {
+  for (const [index, region] of AWAY_REGIONS.entries()) {
+    if (!region.incidents || !state.nodes[region.nodes[0].id]) continue;
+    const schedules = state.regionalIncidents ??= {};
+    const schedule = schedules[region.id] ??= {
+      seed: regionalSeed(state.day, index + 10), next: state.day + 5 + 2 * index, pool: [],
+    };
+    if (state.day < schedule.next || notices.some(n => DISRUPTIONS[n.kind].region === region.id)) continue;
+    if (!schedule.pool.length) schedule.pool = Object.keys(region.incidents);
+    const choices = schedule.pool.filter(kind => kind !== schedule.last);
+    const kind = choices[Math.floor(random(schedule) * choices.length)] ?? schedule.pool[0];
+    schedule.pool = schedule.pool.filter(k => k !== kind);
+    schedule.last = kind;
+    const info = DISRUPTIONS[kind];
+    const start = state.day + 2;
+    const end = start + info.days - 1;
+    notices.push({ kind, announced: state.day, start, end });
+    schedule.next = end + 5 + Math.floor(random(schedule) * 5);
+    event(state, 'operations', info.name, `Days ${start}–${end}. ${info.detail}`);
+  }
+}
 
 export function networkNotices(record) {
   return record.disruptions ?? (record.disruption ? [record.disruption] : []);
@@ -346,7 +371,7 @@ function updateDisruptions(state, announce) {
   const notices = networkNotices(state).filter(n => n.end >= state.day);
   delete state.disruption;
   const earliest = state.nextNotice ?? 10;
-  if (announce && state.day >= earliest && notices.filter(n => n.kind !== 'front-shift').length < 2) {
+  if (announce && state.day >= earliest && notices.filter(n => !DISRUPTIONS[n.kind].region).length < 2) {
     // Use a separate stream so changing fleet decisions cannot change the incident draw.
     const rng = { seed: state.incidentSeed ?? state.seed };
     const pick = n => Math.floor(random(rng) * n);
@@ -362,10 +387,7 @@ function updateDisruptions(state, announce) {
     const info = DISRUPTIONS[kind];
     event(state, 'operations', info.name, `Days ${start}–${end}. ${info.detail}`);
   }
-  if (state.nodes.railhead && state.day % 19 === 0) {
-    notices.push({ kind: 'front-shift', announced: state.day, start: state.day + 1, end: state.day + 2 });
-    event(state, 'operations', DISRUPTIONS['front-shift'].name, DISRUPTIONS['front-shift'].detail);
-  }
+  if (announce) regionalNotices(state, notices);
   state.disruptions = notices;
   state.report.disruptions = notices.filter(n => n.start <= state.day);
   return state.report.disruptions.map(n => DISRUPTIONS[n.kind]);
@@ -601,7 +623,14 @@ function liveBreakdownRoll(state) {
 export function depotLoadingLimit(state, id) {
   const factor = CONDITIONS[weatherOf(state, id)]?.loadingRoom;
   const room = MAP.depots[id]?.dailyLoading;
-  return room ? Math.floor(room * (factor ?? 1)) : Infinity;
+  let limit = room ? Math.floor(room * (factor ?? 1)) : Infinity;
+  for (const notice of networkNotices(state)) {
+    if (notice.start > state.day || notice.end < state.day) continue;
+    const d = DISRUPTIONS[notice.kind];
+    if (d.closedDepot === id) return 0;
+    if (d.limit && (d.depot ?? DEPOT_IDS[0]) === id) limit = Math.min(limit, d.limit);
+  }
+  return limit;
 }
 
 function dispatch(state, order, disruptions, breakdownRoll) {
@@ -629,12 +658,18 @@ function dispatch(state, order, disruptions, breakdownRoll) {
   // Each depot unloads its own arrivals and has its own loading crew.
   const inbound = Object.fromEntries(DEPOT_IDS.map(id => [id, cargoCounts()]));
   let distance = 0;
-  const crewLimit = depot => Math.min(Infinity, ...disruptions.map(d => (d.depot ?? DEPOT_IDS[0]) === depot ? d.limit ?? Infinity : Infinity));
-  const loadingRoom = Object.fromEntries(DEPOT_IDS.map(id => [id, Math.min(crewLimit(id), depotLoadingLimit(state, id))]));
+  const loadingRoom = Object.fromEntries(DEPOT_IDS.map(id => [id, depotLoadingLimit(state, id)]));
+  for (const d of disruptions) {
+    if (!d.closes && !d.closedDepot) continue;
+    for (const lane of lanes) {
+      if (d.closes?.includes(lane.id) || d.closedDepot === lane.from || d.closedDepot === lane.to)
+        state.report.closedRoads[lane.id] = d.detail;
+    }
+  }
 
   function closedForDispatch(lane) {
     return Boolean(state.report.closedRoads[lane.id]) || CONDITIONS[weatherOf(state, lane.from)].closes?.includes(lane.id) ||
-      disruptions.some(d => d.lane === lane.id || d.closedDepot === lane.from || d.closedDepot === lane.to);
+      disruptions.some(d => d.lane === lane.id);
   }
 
   const paired = new Map();
@@ -835,10 +870,24 @@ function dispatch(state, order, disruptions, breakdownRoll) {
     }
   }
 
+  // One equal share per critical destination and cargo, including temporary
+  // requisitions. Use the original orders, since dispatch consumes the working copy.
   for (const region of AWAY_REGIONS) {
-    if (!region.tariff || !marketsFor(state).some(id => regionOf(id) === region && sumCargos(state.report.marketDeliveries[id]) > 0)) continue;
-    state.report.revenue += region.tariff.daily;
-    event(state, 'shipment', region.name + ' · transport allowance', '$' + region.tariff.daily + ' paid for operating a customer delivery today.');
+    if (!region.tariff || !state.nodes[region.nodes[0].id]) continue;
+    const { daily, critical } = region.tariff;
+    const orders = [];
+    for (const [id, demand] of Object.entries(state.report.orders)) {
+      if (regionOf(id) !== region) continue;
+      for (const cargo of critical) {
+        if (demand[cargo] > 0) orders.push({ id, cargo, ordered: demand[cargo], delivered: state.report.marketDeliveries[id][cargo] });
+      }
+    }
+    const met = orders.filter(o => o.delivered >= o.ordered).length;
+    const paid = orders.length ? Math.round(daily * met / orders.length) : 0;
+    state.report.retainer = { daily, paid, met, orders };
+    state.report.revenue += paid;
+    event(state, 'shipment', region.name + ' · daily retainer',
+      `$${paid} of $${daily} earned. ${met} of ${orders.length} critical orders filled.`);
   }
   for (const id of DEPOT_IDS) if (state.nodes[id]) for (const cargo of CARGO_IDS) state.nodes[id].stock[cargo] += inbound[id][cargo];
   state.odometer += distance;

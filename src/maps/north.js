@@ -61,6 +61,24 @@ export default {
     pinecrest: { cargo: 'food', amount: 24, storage: 60 },
     ridgemill: { cargo: 'materials', amount: 26, storage: 70 },
   },
+  incidents: {
+    'north-repairs': {
+      name: 'Oilworks maintenance', supplier: 'oilworks', loss: 10, days: 3,
+      detail: 'Pass Oilworks produces 10 fewer fuel pallets per day during pump repairs.',
+      advice: 'Bring fuel from Frostport while US 41 is open. Check the port’s reserve before a freeze.',
+    },
+    'north-crew': {
+      name: 'Summit loading shortage', depot: 'summit', limit: 24, days: 2,
+      detail: 'Summit can load only 24 pallets per day while its night shift clears snow.',
+      advice: 'Check the Hollow shuttle and operating fuel deliveries before assigning more trucks.',
+    },
+    'north-slip': {
+      name: 'US 2 rockslide', depot: 'hollow', days: 2,
+      closes: ['summit-hollow-food', 'summit-hollow-heatingFuel', 'hollow-summit-heatingFuel', 'hollow-summit-materials'],
+      detail: 'All freight between Summit and Hollow stops in both directions.',
+      advice: 'Use local depot stocks. Spring Pass can supply Alder Falls directly if the road is open.',
+    },
+  },
   operatingFuel: { pinecrest: 4, ridgemill: 4, oilworks: 4, frostport: 4, alderfalls: 4 },
   dependencies: {
     pinecrest: { needs: ['heatingFuel'], grace: 2, recovery: 2, output: 0.5, effect: 'Food output halved',

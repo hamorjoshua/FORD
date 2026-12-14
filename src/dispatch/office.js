@@ -64,7 +64,10 @@ export const memos = [
 ];
 export function interruption(state,f) {
   const breakdown=state.report.events.find(e=>e.title.includes('broke down'));
-  const closure=networkNotices(state).find(n=>n.start===state.day+1 && DISRUPTIONS[n.kind].lane);
+  const closure=networkNotices(state).find(n=>{
+    const d=DISRUPTIONS[n.kind];
+    return n.start===state.day+1 && (d.lane || d.closes || d.closedDepot);
+  });
   const miss=contracts(state).find(c=>c.outlook==='Will miss');
   const transfer=f.events.find(e=>/to Tideway/i.test(e.title));
   const stop=breakdown?.title || (closure&&DISRUPTIONS[closure.kind].name+' starts tomorrow') || (miss&&short[miss.nodeId]+' booking will miss tomorrow') || transfer?.title;

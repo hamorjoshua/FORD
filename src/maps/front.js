@@ -11,7 +11,24 @@ const front = {
   id: 'front',
   name: 'The Front',
   story: false,
-  tariff: { daily: 150, multiplier: 0.85 },
+  tariff: { daily: 150, multiplier: 0.85, critical: ['ammunition', 'medicine'] },
+  incidents: {
+    'front-shift': {
+      name: 'West Dump relocation', closedDepot: 'dump-west', days: 2,
+      detail: 'West Dump is moving. All arrivals and departures stop for two days.',
+      advice: 'Stage medicine at Railhead for reopening. East Dump can still deliver food to the hospital.',
+    },
+    'front-crew': {
+      name: 'Railhead loading shortage', depot: 'railhead', limit: 32, days: 3,
+      detail: 'Track repairs limit Railhead departures to 32 pallets per day.',
+      advice: 'Check the forward dumps’ stocks and the next day’s critical orders before dispatch.',
+    },
+    'front-clinic': {
+      name: 'Dispensary refrigeration failure', supplier: 'dispensary', loss: 6, days: 2,
+      detail: 'The Dispensary packs six fewer medicine pallets per day during repairs.',
+      advice: 'Check medical stocks at Railhead and West Dump. A refrigerated truck carries 14 medicine pallets in clear weather.',
+    },
+  },
   theme: 'war',
 
   // Offered by letter once cash first reaches `cash` (after the North is open); opening costs `cost`.

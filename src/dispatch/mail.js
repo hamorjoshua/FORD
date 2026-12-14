@@ -1,7 +1,7 @@
 import { currentThreat } from '../threats.js';
 import { decisionLens } from './planning.js';
 import {
-  REGIONS,
+  REGIONS, DISRUPTIONS, networkNotices,
   FAIRHAVEN_COST,
   FAIRHAVEN_DAY,
   TRUCK_TYPES,
@@ -36,6 +36,13 @@ export function mail(state) {
   }));
   const files = REGIONS.filter(r => state.regionOffers?.[r.id] && !state.nodes[r.nodes[0].id])
     .map(region => ({ id: 'region-' + region.id, title: region.name, note: 'Territory invitation', region }));
+  for (const notice of networkNotices(state)) {
+    const info = DISRUPTIONS[notice.kind];
+    if (info.region) files.push({
+      id: notice.kind + '-' + notice.announced, title: info.name, notice,
+      note: state.day < notice.start ? 'Advance notice' : 'Active disruption',
+    });
+  }
   const threat = currentThreat(state);
   if (threat) files.unshift({
     id: threat.id + '-' + threat.issued, title: names[threat.node], threat,
@@ -165,6 +172,15 @@ export function correspondence(state, file, donor, first) {
   let body =
     '<div class="empty-mail"><h2>Tray empty</h2><p>New customer offers arrive as operating days pass.</p></div>';
   if (file?.order) body = booking(state, file.order);
+  else if (file?.notice) {
+    const { kind, announced, start, end } = file.notice;
+    const info = DISRUPTIONS[kind];
+    const id = info.supplier ?? info.closedDepot ?? info.depot;
+    body = letter(file.note, file.title, 'Regional dispatch',
+      '<p>' + info.detail + '</p><p>' + info.advice + '</p>',
+      line('Issued', 'Day ' + announced) + line('In effect', 'Days ' + start + '–' + end),
+      button('town', 'Open ' + short[id], id, 'control'));
+  }
   else if (file?.threat) {
     const t = file.threat;
     const route = t.outbreak ? 'Stage medicine at West Dump from Railhead, then deliver to Millbrook.'
@@ -183,7 +199,7 @@ export function correspondence(state, file, donor, first) {
     const front = id === 'front';
     body = letter(front ? 'Government requisition' : 'Territory invitation', name,
       front ? 'Office of Transport' : 'Summit Depot',
-      front ? '<p>Your company is requisitioned to move supplies from the rear railhead. Keep the forward dumps stocked for Fort Ash, the field hospital and Millbrook civilians. The Office pays a $150 allowance on delivery days plus 85% of the listed freight rate.</p>'
+      front ? '<p>Your company is requisitioned to move supplies from the rear railhead. Keep the forward dumps stocked for Fort Ash, the field hospital and Millbrook civilians. The Office pays 85% of the listed freight rate. Each day we split the $150 retainer equally among ammunition and medicine orders, including temporary requisitions. Fill an order in full to earn its share.</p>'
         : '<p>Winter freight is piling up at Summit and Hollow. We invite your company to operate both depots and keep the northern towns supplied through the pass. Every northern town and supplier needs heating fuel each day. Load it for the return trip after Pinecrest delivers food to Summit or Ridge Mill delivers materials to Hollow. On State Route 8, take food for the crews or materials for repairs to Pass Oilworks and bring heating fuel back to Summit. On US 2, trucks delivering food to Hollow can collect fuel there for Summit. Assign the same truck in both directions on the road sheet.</p>',
       line('Issued', 'Day ' + state.regionOffers[id]) + line('Opening cost', money(unlock.cost)),
       '<footer class="sign-actions">' + button('open-region', 'Open ' + name + ' · ' + money(unlock.cost), id, 'stamp', state.cash < unlock.cost ? 'disabled' : '') + '</footer>');
