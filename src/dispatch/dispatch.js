@@ -117,11 +117,10 @@ const views = ['map', 'contract', 'fleet', 'ledger'];
 let context;
 const root = document.querySelector('#dispatch');
 const dialog = document.querySelector('#panel');
-const assignDialog = document.querySelector('#assign');
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 const laneById = (id) => allLanes.find((l) => l.id === id);
 const truckById = (id) => state.fleet.find((t) => t.id === Number(id));
-const currentLane = () => laneById(laneId);
+
 const ctl = (action, label, glyph, key, cls = '') => button(action, icon(glyph) + label, key, 'control ' + cls);
 const currentFile = () => {
   const files = mail(state);
@@ -137,26 +136,19 @@ function roadLanes(lane) {
   return activeLanes(state).filter(l=>l.from===lane.from && l.to===lane.to)
     .sort((a,b)=>cargoOrder.indexOf(a.cargo)-cargoOrder.indexOf(b.cargo));
 }
-function tapDestination(truck, lane, lanes) {
-  if (truckLane(state,truck.id) !== lane.id) return lane;
-  return lanes.find(l=>l.id!==lane.id && truckPayload(truck.type,l,weatherOf(forecast, l.from),state.loadingDock, truck.chains)) ?? lane;
-}
-
 // Every truck as a small chip: body silhouette, number, and what it would carry on this route.
 // Group each physical road once, with a separate tray for each commodity.
 // Each chip carries a stripe in the colour of the cargo it is on now, so a lifted chip still says
 // what it leaves behind. Trucks that cannot work this route stay visible but faded.
 function truckChips(lane) {
-  const lanes = roadLanes(lane);
   const chip = t => {
     const home = truckLane(state, t.id);
     const paired = state.lanes[home]?.returns?.[t.id] === lane.id;
     const here = home === lane.id || paired;
-    const target = tapDestination(t,lane,lanes);
-    const payload = truckPayload(t.type,target,weatherOf(forecast, target.from),state.loadingDock, t.chains);
-    const unit = unitShort(target.cargo);
-    const movable = !t.shopDays && lanes.some(l=>l.id!==home && truckPayload(t.type,l,weatherOf(forecast, l.from),state.loadingDock, t.chains));
-    const hint = paired ? 'Tap to remove backhaul' : t.shopDays ? 'In workshop' : target.id === home ? 'Already assigned' : 'Tap to assign to '+cargoName[target.cargo];
+    const payload = truckPayload(t.type, lane, weatherOf(forecast, lane.from), state.loadingDock, t.chains);
+    const unit = unitShort(lane.cargo);
+    const movable = !t.shopDays && (here || payload > 0);
+    const hint = t.shopDays ? 'In workshop' : paired ? 'Tap to remove backhaul' : here ? 'Tap to send to Reserve' : 'Tap to assign to '+cargoName[lane.cargo];
     return `<button type="button" class="truck-chip cargo-${laneById(home)?.cargo ?? 'idle'}${here ? ' here' : ''}${!movable ? ' blocked' : ''}" data-truck="${t.id}" ${movable?'':'aria-disabled="true"'}
       aria-label="No. ${no(t.id)}, ${TRUCK_TYPES[t.type].label}, ${payload} ${unit}. ${hint}.">
       ${mark(t.type)}<b>${no(t.id)}</b><small>${paired ? 'BACKHAULING' : payload + ' ' + unit}</small></button>`;
@@ -198,26 +190,18 @@ function routeRoster(lane) {
   }).join('');
   return rows ? `<div class="roster route-roster">${rows}</div>` : '';
 }
-// Put a dragged truck on the open route, keeping the route popup open.
-function assignToRoute(id, targetLaneId = laneId) {
-  const truck = truckById(id), lane = laneById(targetLaneId);
+// Taps, keyboard activation and drops on the pinned load all toggle the same job.
+function tapAssign(id) {
+  if (details?.kind !== 'assign') return;
+  const truck = truckById(id), lane = laneById(details.key);
   if (!truck || !lane || !state.lanes[lane.id]) return;
-  if (truckLane(state, id) === lane.id) {
-    if (laneId !== lane.id) take('focus-cargo',lane.id);
-    announce('No. ' + no(id) + ' is already on this route.');
-    return;
-  }
+  if (truckLane(state, id) === details.key) { take('unassign-truck', String(id)); return; }
   if (truck.shopDays) { announce('No. ' + no(id) + ' is in the workshop.'); return; }
   if (!truckPayload(truck.type, lane, weatherOf(forecast, lane.from), state.loadingDock, truck.chains)) {
     announce('No. ' + no(id) + ' cannot carry ' + cargoName[lane.cargo].toLowerCase() + '.'); return;
   }
-  // Keep the trucks where they were on screen, so several can be tapped in a row.
-  const body = () => document.querySelector('#panel .panel-body');
-  const top = body()?.scrollTop ?? 0;
-  laneId = details.key = details.lane = lane.id;
   update(assignRoadTruck(state, id, lane.id));
   refreshPanel();
-  if (body()) body().scrollTop = top;
   announce('No. ' + no(id) + ' → ' + roadName(lane)+' · '+cargoName[lane.cargo], 2400, .16);
 }
 // What changes this route tomorrow, as a bar at the top of its screen: weather and ice that
@@ -582,7 +566,7 @@ function announce(message, frequency = 1400, volume = .08) {
   const notice = document.querySelector('#notice');
   notice.classList.remove('visible');
   notice.tabIndex = -1;
-  const panelStatus = (assignDialog.open && assignDialog.querySelector('.panel-status')) || (dialog.open && dialog.querySelector('.panel-status'));
+  const panelStatus = dialog.open && dialog.querySelector('.panel-status');
   const target = panelStatus || notice;
   target.textContent = message;
   if (!panelStatus) {
@@ -661,11 +645,16 @@ function nearestRoad(hit, x, y) {
   return best;
 }
 let receiptTimer;
-// True while a route popup is open: the route stays highlighted on the map without its docket.
+const isRoadPanel = kind => ['route', 'assign'].includes(kind);
 let routeView = false;
-// Whether the route popup holds its forecast at the top; kept from one route to the next.
-// The assignment popup over a route sheet: one commodity's forecast pinned on top, the fleet's chips below.
-let assignLane = null;
+function syncRoadHighlight(kind, key) {
+  const route = isRoadPanel(kind);
+  const lane = route ? key : null;
+  if (routeView === route && laneId === lane) return;
+  routeView = route;
+  laneId = lane;
+  render();
+}
 const delta = n => (n > 0 ? '+' : '') + number(n);
 function lensRow(before, after) {
   return '<small>' + delta(after.pallets-before.pallets) + ' pallets · ' + money(after.profit-before.profit) + ' profit</small>';
@@ -765,7 +754,7 @@ function panelContent(kind, key) {
         })
         .join('') || '<p>No active road notices.</p>',
     ];
-  if (kind === 'dispatch-order') return ['Dispatch priority', '<b>Next two days</b>'+lensRow(decisionLens(state),decisionLens(setPriority(state,currentLane().id)))+priorityReport(state, currentLane(), forecast)];
+  if (kind === 'dispatch-order') return ['Dispatch priority', '<b>Next two days</b>'+lensRow(decisionLens(state),decisionLens(setPriority(state,key)))+priorityReport(state, laneById(key), forecast)];
   if (kind === 'lane-results') {
     const days = state.dispatchHistory ?? [];
     const headers = days.map(d => '<span>'+d.day+'</span>').join('');
@@ -883,6 +872,11 @@ function panelContent(kind, key) {
           .join('') + '</section>' +
         rivalDispatch(forecast.rival),
     ];
+  if (kind === 'assign') {
+    const lane = laneById(key);
+    if (!lane || !state.lanes[lane.id]) return null;
+    return [roadName(lane) + ' · ' + cargoName[lane.cargo], truckChips(lane)];
+  }
   if (kind === 'route') {
     const lane = laneById(key);
     const directions = activeLanes(state).filter(l => l.from === lane.from && l.to === lane.to || l.from === lane.to && l.to === lane.from);
@@ -1040,9 +1034,6 @@ function panelContent(kind, key) {
 function showRoute(id, shortage = null) {
   if (!state.lanes[id]) { announce('This route is no longer active.'); return; }
   alertKey = shortage;
-  laneId = id;
-  routeView = true;
-  render();
   openPanel('route', id);
 }
 // A shortage opens on the route that causes it.
@@ -1062,73 +1053,48 @@ function syncDialogBounds() {
   // On the atlas, popups start just below the floating forecast bar; elsewhere at the top of the page.
   const bar = root.querySelector('.map-page .atlas-title')?.getBoundingClientRect();
   dialog.style.setProperty('--sheet-top', (bar ? bar.bottom : stage.top) + 'px');
-  for (const v of ['--map-top', '--map-bottom', '--map-left', '--map-right', '--sheet-top']) assignDialog?.style.setProperty(v, dialog.style.getPropertyValue(v));
-}
-function openAssign(id) {
-  if (!state.lanes[id]) { refreshPanel(); return; }
-  assignLane = laneId = id;
-  if (details) details.key = details.lane = id;
-  syncDialogBounds();
-  refreshAssign(true);
-  if (!assignDialog.open) assignDialog.showModal();
-}
-function refreshAssign(reset = false) {
-  if (!assignLane) return;
-  const lane = laneById(assignLane);
-  if (!lane || !state.lanes[lane.id]) { closeAssign(); return; }
-  const scroll = reset ? 0 : (assignDialog.querySelector('.panel-body')?.scrollTop ?? 0);
-  assignDialog.innerHTML = `<div class="modal-head"><h2 id="assign-title">${roadName(lane)} · ${cargoName[lane.cargo]}</h2>${closeButton('close-assign')}</div>
-    <div class="panel-status" role="status" aria-live="polite"></div>
-    <div class="assign-pinned"><div class="station-detail">${routeLoadCargo(lane, forecast, { focused: true, sheet: false })}</div></div>
-    <div class="panel-body">${truckChips(lane)}</div>`;
-  assignDialog.querySelector('.panel-body').scrollTop = scroll;
-}
-function closeAssign(refresh = true) {
-  if (!assignLane) return;
-  assignLane = null;
-  if (assignDialog.open) assignDialog.close();
-  if (refresh && details && dialog.open) refreshPanel();
 }
 window.addEventListener('resize', syncDialogBounds);
 function openPanel(kind, key) {
-  closeAssign(false);
   syncDialogBounds();
   if (dialog.open && details && (details.kind !== kind || details.key !== key))
     panelHistory.push(details);
-  details = { kind, key, lane:laneId, day:state.day };
+  details = { kind, key, day:state.day };
   refreshPanel(true);
-  if (!dialog.open) dialog.showModal();
+  if (details && !dialog.open) dialog.showModal();
 }
 function refreshPanel(reset = false) {
   const { kind, key } = details;
   const scroll = reset ? 0 : (dialog.querySelector('.panel-body')?.scrollTop ?? 0);
   const opened = reset ? [] : [...dialog.querySelectorAll('details[open] summary')].map((el) => el.textContent);
   const focused = document.activeElement?.closest('[data-act]');
-  let [heading, body] = panelContent(kind, key);
+  const chip = !reset && document.activeElement?.dataset.truck;
+  syncRoadHighlight(kind, key);
+  const content = panelContent(kind, key);
+  if (!content) return close();
+  let [heading, body] = content;
+  const pinned = kind === 'assign'
+    ? `<div class="assign-pinned"><div class="station-detail">${routeLoadCargo(laneById(key), forecast, { focused: true, sheet: false })}</div></div>`
+    : '';
   if(kind==='rules') body=pick('clock-settings','','Clock and board','Settings')+'<details><summary>Office memos</summary>'+memos.filter(([id])=>state.readMemos?.includes(id)).map(([,name,copy])=>'<h3>'+name+'</h3><p>'+copy+'</p>').join('')+'</details>'+body;
   const back = panelHistory.length
     ? button('panel-back', icon('arrow-left'), '', 'square panel-back', 'aria-label="Back"')
     : '';
-  dialog.innerHTML = `<div class="modal-head"><h2 id="panel-title">${heading}</h2>${back}${closeButton()}</div><div class="panel-status" role="status" aria-live="polite"></div><div class="panel-body">${body}</div>`;
+  dialog.innerHTML = `<div class="modal-head"><h2 id="panel-title">${heading}</h2>${back}${closeButton()}</div><div class="panel-status" role="status" aria-live="polite"></div>${pinned}<div class="panel-body">${body}</div>`;
   for (const el of dialog.querySelectorAll('details'))
     if (opened.includes(el.querySelector('summary').textContent)) el.open = true;
   if (focused)
     [...dialog.querySelectorAll('button')]
       .find((el) => el.dataset.act === focused.dataset.act && el.dataset.key === focused.dataset.key)
       ?.focus({ preventScroll: true });
+  if (chip) dialog.querySelector(`[data-truck="${chip}"]`)?.focus({ preventScroll: true });
   dialog.querySelector('.panel-body').scrollTop = scroll;
-  refreshAssign();
 }
 function close() {
-  closeAssign(false);
   if (dialog.open) dialog.close();
   details = null;
   panelHistory = [];
-  if (routeView) {
-    routeView = false;
-    laneId = null;
-    render();
-  }
+  syncRoadHighlight(null);
 }
 function noise(frequency = 1100, volume = 0.55) {
   if (!sound) return;
@@ -1174,13 +1140,6 @@ function take(a, k) {
     const prev = panelHistory.pop();
     if (!prev) return;
     details = prev;
-    const route = prev.kind === 'route';
-    const lane = route ? prev.key : prev.lane;
-    if (routeView !== route || laneId !== lane) {
-      routeView = route;
-      laneId = lane;
-      render();
-    }
     refreshPanel(true);
     return;
   }
@@ -1203,16 +1162,13 @@ function take(a, k) {
     return;
   }
   if (['focus-cargo','dispatch-order'].includes(a) && details?.kind==='route') {
-    laneId = details.key = details.lane = k;
+    details.key = k;
     if (a==='focus-cargo') { refreshPanel(); return; }
   }
-  if (a === 'assign' && details?.kind === 'route') { openAssign(k); return; }
-  // From a town's route list: the route screen, with truck assignment open over it.
-  if (a === 'assign-lane') { showRoute(k); openAssign(k); return; }
-  if (a === 'close-assign') { closeAssign(); return; }
+  if (a === 'assign' || a === 'assign-lane') { openPanel('assign', k); return; }
   if (a === 'fleet-truck') { showInFleet(k); return; }
   const pending = details;
-  if (a === 'unassign-truck' && pending?.kind === 'route') {
+  if (a === 'unassign-truck' && isRoadPanel(pending?.kind)) {
     const id = Number(k);
     const lane = laneById(truckLane(state, id));
     const open = laneById(pending.key);
@@ -1586,17 +1542,7 @@ function endChipDrag(e) {
   drag.target?.classList.remove('drop-ready');
   // A tap assigns straight away; a drag assigns only if it ends on the forecast.
   if (e.type !== 'pointerup') return;
-  if (!drag.badge) tapAssign(drag.id);
-  else {
-    const target = chipTarget(e);
-    if (target) assignToRoute(drag.id,target.dataset.lane);
-  }
-}
-function tapAssign(id) {
-  const lane = currentLane();
-  if (assignLane && truckLane(state, id) === assignLane) { take('unassign-truck', String(id)); return; }
-  const target = tapDestination(truckById(id),lane,roadLanes(lane));
-  assignToRoute(id,target.id);
+  if (!drag.badge || chipTarget(e)?.dataset.lane === details?.key) tapAssign(drag.id);
 }
 document.addEventListener('pointerup', endChipDrag);
 document.addEventListener('pointercancel', endChipDrag);
@@ -1677,9 +1623,6 @@ document.addEventListener('keydown', (e) => {
 dialog.addEventListener('click', (e) => {
   if (e.target === dialog) take('close');
 });
-assignDialog.addEventListener('click', e => { if (e.target === assignDialog) closeAssign(); });
-assignDialog.addEventListener('cancel', e => { e.preventDefault(); closeAssign(); });
-assignDialog.addEventListener('close', closeCargoPeek);
 dialog.addEventListener('cancel', e => {
   // All dismissals go through take(). Changing the presentation can safely
   // close and reopen the native dialog safely.
@@ -1722,7 +1665,7 @@ function tick(now) {
   if (advanced) {
     forecast = forecastDay(state);
     // Expired return jobs must not be reopened from a stale assignment or Back.
-    panelHistory = panelHistory.filter(p => p.kind !== 'route' || state.lanes[p.key]);
+    panelHistory = panelHistory.filter(p => !isRoadPanel(p.kind) || state.lanes[p.key]);
     if (routeView && !state.lanes[laneId]) close();
     render();
     showArrivals(0, state.elapsed);

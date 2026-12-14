@@ -896,12 +896,11 @@ dialog .panel-body:has(> .route-sheet) { padding-top: 0; }
 .load-open:active .haul-slots, .load-open:focus-visible .haul-slots { border-radius: 5px; background: rgba(29, 35, 40, .1); box-shadow: 0 0 0 4px rgba(29, 35, 40, .1); }
 
 /* Assignment popup: the commodity forecast pinned on top, the truck chips scroll beneath. */
-#assign[open] { z-index: 2; }
-#assign .assign-pinned { flex: none; padding: 12px var(--gutter); background: var(--paper-050); border-bottom: 1px solid var(--rule-hard); box-shadow: 0 6px 12px -8px rgba(29, 34, 38, .35); position: relative; z-index: 1; }
-#assign .assign-pinned .station-detail { margin: 0; }
-#assign .assign-pinned .cargo-box { margin: 0; }
-#assign .panel-body { padding-top: 12px; }
-#assign .truck-chips { margin-top: 0; }
+dialog .assign-pinned { flex: none; padding: 12px var(--gutter); background: var(--paper-050); border-bottom: 1px solid var(--rule-hard); box-shadow: 0 6px 12px -8px rgba(29, 34, 38, .35); position: relative; z-index: 1; }
+dialog .assign-pinned .station-detail { margin: 0; }
+dialog .assign-pinned .cargo-box { margin: 0; }
+dialog .assign-pinned + .panel-body { padding-top: 12px; }
+dialog .assign-pinned + .panel-body .truck-chips { margin-top: 0; }
 
 /* Expected On-hand: the total is the tap target; its parts open beneath it, above the closing rule. */
 .station-detail .expected-sum { margin: 0 0 4px; border-bottom: 1.5px solid var(--rule-hard); }
@@ -927,8 +926,8 @@ dialog .panel-body:has(> .route-sheet) { padding-top: 0; }
 .route-sheet .station-detail .cargo-box > h4 { margin-bottom: 2px; }
 .route-sheet .cargo-box .load-open { padding: 4px 8px 2px; }
 .route-sheet .cargo-box .load-head { padding-top: 0; }
-#assign .assign-pinned .station-detail .cargo-box > h4 { margin-bottom: 2px; }
-#assign .assign-pinned .load-head { padding-top: 4px; }
+dialog .assign-pinned .station-detail .cargo-box > h4 { margin-bottom: 2px; }
+dialog .assign-pinned .load-head { padding-top: 4px; }
 
 /* Route-sheet truck rows: the row opens the fleet; 'To Reserve' is its own button at the right. */
 .roster-item { position: relative; border-bottom: 1px solid var(--rule-soft); }

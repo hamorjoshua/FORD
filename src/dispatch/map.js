@@ -259,7 +259,7 @@ function routeRow(lane, forecast, outbound) {
   if (idleRun(run)) {
     return button('route', `<span class="route-head"><b>${label}</b><small>Idle</small></span>`, lane.id, 'route-row idle');
   }
-  // The name opens the route; the trucks line opens truck assignment over that route.
+  // The name opens the route; the trucks line opens truck assignment directly.
   return `<div class="route-row"><div class="route-head">${button('route', `<b>${label}</b>`, lane.id, 'route-link')}<span class="sr-only">Ordered &amp; On-hand</span>${routeTarget(lane, run)}</div><div class="load-open" data-act="assign-lane" data-key="${lane.id}" role="button" tabindex="0" aria-label="Assign trucks to ${label}, ${bandName[lane.cargo]}">${carryBar(run,lane)}</div></div>`;
 }
 
