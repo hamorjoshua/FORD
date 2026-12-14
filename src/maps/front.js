@@ -39,11 +39,11 @@ export default {
     { id: 'west-hospital-materials', from: 'dump-west', to: 'field-hospital', cargo: 'materials', km: 32 },
     { id: 'west-millbrook-food', from: 'dump-west', to: 'millbrook', cargo: 'food', km: 26 },
     { id: 'stores-railhead-ammunition', from: 'stores', to: 'railhead', cargo: 'ammunition', km: 34 },
-    { id: 'railhead-dump-east-ammunition', from: 'railhead', to: 'dump-east', cargo: 'ammunition', km: 34 },
-    { id: 'dump-east-garrison-ammunition', from: 'dump-east', to: 'garrison', cargo: 'ammunition', km: 34 },
+    { id: 'railhead-dump-east-ammunition', from: 'railhead', to: 'dump-east', cargo: 'ammunition', km: 52 },
+    { id: 'dump-east-garrison-ammunition', from: 'dump-east', to: 'garrison', cargo: 'ammunition', km: 30 },
     { id: 'dispensary-railhead-medicine', from: 'dispensary', to: 'railhead', cargo: 'medicine', km: 34 },
     { id: 'railhead-dump-west-medicine', from: 'railhead', to: 'dump-west', cargo: 'medicine', km: 34 },
-    { id: 'dump-west-field-hospital-medicine', from: 'dump-west', to: 'field-hospital', cargo: 'medicine', km: 34 },
+    { id: 'dump-west-field-hospital-medicine', from: 'dump-west', to: 'field-hospital', cargo: 'medicine', km: 32 },
   ],
   startingAssignments: [],
   serviceLane: 'convoy-railhead',
@@ -89,6 +89,7 @@ export default {
   },
 
   short: {
+    stores: 'Stores', dispensary: 'Dispensary', 'ridge-dump': 'Ridge Dump',
     'convoy-yard': 'Convoy Yard', 'harlow-rail': 'Harlow Rail', railhead: 'Railhead', 'dump-east': 'East Dump',
     'dump-west': 'West Dump', garrison: 'Fort Ash', 'field-hospital': 'Hospital', millbrook: 'Millbrook',
   },

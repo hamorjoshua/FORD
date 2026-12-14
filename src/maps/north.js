@@ -47,10 +47,10 @@ export default {
     { id: 'summit-oilworks-food', from: 'summit', to: 'oilworks', cargo: 'food', km: 48 },
     { id: 'summit-oilworks-materials', from: 'summit', to: 'oilworks', cargo: 'materials', km: 48 },
     { id: 'oilworks-summit-heatingFuel', from: 'oilworks', to: 'summit', cargo: 'heatingFuel', km: 48 },
-    { id: 'summit-hollow-heatingFuel', from: 'summit', to: 'hollow', cargo: 'heatingFuel', km: 48 },
-    { id: 'frostport-summit-heatingFuel', from: 'frostport', to: 'summit', cargo: 'heatingFuel', km: 48 },
-    { id: 'summit-frostport-heatingFuel', from: 'summit', to: 'frostport', cargo: 'heatingFuel', km: 48 },
-    { id: 'hollow-alderfalls-heatingFuel', from: 'hollow', to: 'alderfalls', cargo: 'heatingFuel', km: 48 },
+    { id: 'summit-hollow-heatingFuel', from: 'summit', to: 'hollow', cargo: 'heatingFuel', km: 44 },
+    { id: 'frostport-summit-heatingFuel', from: 'frostport', to: 'summit', cargo: 'heatingFuel', km: 62 },
+    { id: 'summit-frostport-heatingFuel', from: 'summit', to: 'frostport', cargo: 'heatingFuel', km: 62 },
+    { id: 'hollow-alderfalls-heatingFuel', from: 'hollow', to: 'alderfalls', cargo: 'heatingFuel', km: 55 },
   ],
   startingAssignments: [],
   serviceLane: 'pinecrest-summit',
@@ -90,7 +90,7 @@ export default {
     },
   },
 
-  short: { pinecrest: 'Pinecrest', ridgemill: 'Ridge Mill', summit: 'Summit', hollow: 'Hollow', frostport: 'Frostport', alderfalls: 'Alder Falls' },
+  short: { oilworks: 'Oilworks', pinecrest: 'Pinecrest', ridgemill: 'Ridge Mill', summit: 'Summit', hollow: 'Hollow', frostport: 'Frostport', alderfalls: 'Alder Falls' },
   roadNames: {
     'pinecrest-summit': 'State Route 16',
     'summit-pinecrest': 'State Route 16',

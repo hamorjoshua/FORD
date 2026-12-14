@@ -2,6 +2,8 @@
 // The map is handed in before the game loads, as a save naming it would.
 import test from 'node:test';
 import assert from 'node:assert/strict';
+// Load the default regions separately so the custom map below still controls sim.js.
+import { REGIONS, EXPANSIONS } from '../src/maps/index.js?default';
 
 const north = {
   id: 'test-north', name: 'Test North', story: false,
@@ -86,4 +88,27 @@ test('away work fills each depot from its own supply roads', () => {
   assert.ok(after.nodes.eastyard.stock.food >= state.nodes.eastyard.stock.food);
   assert.ok(after.nodes.westyard.stock.materials >= state.nodes.westyard.stock.materials);
   assert.ok(after.nodes.westyard.stock.materials <= 80);
+});
+
+const expansionsFor = region => Object.values(EXPANSIONS).filter(e => e.region === region.id);
+
+test('lanes sharing a corridor have the same distance in either direction', () => {
+  for (const region of REGIONS) {
+    const corridors = new Map();
+    const lanes = [...region.lanes, ...expansionsFor(region).flatMap(e => e.lanes)];
+    for (const lane of lanes) {
+      const pair = [lane.from, lane.to].sort().join('/');
+      const first = corridors.get(pair);
+      if (first) assert.equal(lane.km, first.km, `${region.id}: ${lane.id} and ${first.id} disagree on km`);
+      else corridors.set(pair, lane);
+    }
+  }
+});
+
+test('every regional and expansion node has a non-empty short name', () => {
+  for (const region of REGIONS) {
+    const nodes = [...region.nodes, ...expansionsFor(region).flatMap(e => e.node ? [e.node] : [])];
+    for (const { id } of nodes)
+      assert.ok(region.short[id]?.trim(), `${region.id}: missing short name for ${id}`);
+  }
 });
