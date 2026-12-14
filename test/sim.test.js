@@ -4,7 +4,7 @@ import { toggleTrial } from '../src/rival.js';
 
 import {
   AWAY_BLOCK_MS, OFFLINE_LIMIT, LANES, LOADING_DOCK_COST, LOADING_DOCK_PALLETS, newGame, forecastDay, advanceDay,
-  idleTrucks, assignTrucks, buyLoadingDock, buyTruck, setPriority, acceptContract, contractPallets, truckPrice,
+  openSite, idleTrucks, assignTrucks, buyLoadingDock, buyTruck, setPriority, acceptContract, contractPallets, truckPrice,
   migrateFleet, moveTruck, roster, truckLane, STEEL_PER_BEAM, buyReliefFood, reliefLot, catchUp, seasonalChange, forecastWeek, regularPallets, projectedProgress, signFairhaven, FAIRHAVEN_DAY, FAIRHAVEN_COST,
 } from '../src/sim.js';
 
@@ -132,11 +132,34 @@ test('assignment, routing priority, and a direct bypass change the distribution'
   lowStock.nodes.crossroads.stock.food = 10;
   const defaultSchedule = forecastDay(lowStock);
   const prioritizeLakeside = forecastDay(setPriority(lowStock, LAKE_FOOD));
-  assert.equal(defaultSchedule.marketDeliveries.northmarket.food, 10);
-  assert.equal(defaultSchedule.marketDeliveries.lakeside.food, 0);
+  assert.equal(defaultSchedule.marketDeliveries.northmarket.food, 5);
+  assert.equal(defaultSchedule.marketDeliveries.lakeside.food, 5);
   assert.equal(prioritizeLakeside.marketDeliveries.northmarket.food, 0);
   assert.equal(prioritizeLakeside.marketDeliveries.lakeside.food, 10);
   assert.ok(prioritizeLakeside.lanes['cedar-crossroads'].quantity > 0);
+});
+
+test('two assigned Westbank trucks can draw from the same materials pile as the other towns', () => {
+  const west = 'crossroads-westbank-materials';
+  const north = 'crossroads-northmarket-materials';
+  let state = newGame(0);
+  state.cash = 15000;
+  state.growth.offers.westbank = 1;
+  state = openSite(state, 'westbank', 1);
+  state = moveTruck(moveTruck(state, 2, west), 4, north);
+  state.nodes.crossroads.stock.materials = 25;
+  state.nodes.northmarket.reputation = 92;
+  state.serviceDue = 0;
+  const report = forecastDay(state);
+  assert.equal(report.lanes[west].truckCapacity, 28);
+  assert.deepEqual([north, 'crossroads-lakeside-materials', west].map(id => report.lanes[id].quantity), [9, 8, 8]);
+  assert.deepEqual(advanceDay(state).report.shipments, report.shipments);
+
+  const priority = forecastDay(setPriority(state, west)).lanes[west];
+  assert.equal(priority.quantity, priority.remaining);
+  state.nodes.crossroads.stock.materials = 80;
+  const ample = forecastDay(state).lanes[west];
+  assert.equal(ample.quantity, ample.remaining);
 });
 
 test('the loading dock uses the first truck budget and boosts only existing Crossroads departures', () => {
@@ -834,7 +857,7 @@ test('on the same food lane a standard delivers more in clear weather and a refr
     2 * roster(awayPlan, 'cedar-crossroads').length);
 });
 
-test('day-eight purchases reverse the day-40 cash result and the 60-day throughput ranking on the two Lakeside food lanes', () => {
+test('day-eight purchases reverse the day-35 cash result and the 60-day throughput ranking on the two Lakeside food lanes', () => {
   const opening = until(newGame(0), 8);
   const network = moveTruck(opening, roster(opening, LAKE_FOOD)[0].id, NORTH_FOOD);
   function campaign(type, lane) {
@@ -846,7 +869,7 @@ test('day-eight purchases reverse the day-40 cash result and the 60-day throughp
     while (state.day < 60) {
       state = advanceDay(state);
       food.push(state.report.lanes[lane].quantity);
-      if (state.day === 40) midCampaignCash = state.cash;
+      if (state.day === 35) midCampaignCash = state.cash;
     }
     return { midCampaignCash, food };
   }

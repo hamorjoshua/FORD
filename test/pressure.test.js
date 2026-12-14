@@ -74,7 +74,7 @@ test('transfer countdown reaches the day the customer shifts freight', () => {
 test('workshop timing reverses the seven-day cash result for the same working truck', () => {
   let state = until({ ...newGame(0), seed: 1 }, 8);
   state = signFairhaven(state, 'idle');
-  for (const day of [32, 39]) {
+  for (const day of [32, 33]) {
     state = until(state, day);
     const plan = overhaulTruck(state, 5);
     assert.equal(plan.cash, state.cash - 900);

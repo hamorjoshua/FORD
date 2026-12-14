@@ -501,6 +501,22 @@ export function depotLoadingLimit(state, id) {
   return room ? Math.floor(room * (factor ?? 1)) : Infinity;
 }
 
+// Give each eligible route a pallet per round, up to its order and truck space.
+// Dispatch order breaks ties when there are too few pallets for a complete round.
+function firstShare(available, claims) {
+  const loads = claims.map(() => 0);
+  let left = Math.min(available, claims.reduce((total, claim) => total + claim, 0));
+  while (left > 0) {
+    for (let i = 0; i < claims.length && left > 0; i++) {
+      if (loads[i] < claims[i]) {
+        loads[i]++;
+        left--;
+      }
+    }
+  }
+  return loads[0];
+}
+
 function dispatch(state, order, disruptions, breakdownRoll) {
   // Stock at each stop once production is in and before the first truck loads.
   state.report.loadingStock = Object.fromEntries(Object.entries(state.nodes)
@@ -527,6 +543,25 @@ function dispatch(state, order, disruptions, breakdownRoll) {
   const crewLimit = depot => Math.min(Infinity, ...disruptions.map(d => (d.depot ?? DEPOT_IDS[0]) === depot ? d.limit ?? Infinity : Infinity));
   const loadingRoom = Object.fromEntries(DEPOT_IDS.map(id => [id, Math.min(crewLimit(id), depotLoadingLimit(state, id))]));
 
+  function closedForDispatch(lane) {
+    return CONDITIONS[weatherOf(state, lane.from)].closes?.includes(lane.id) ||
+      disruptions.some(d => d.lane === lane.id || d.closedDepot === lane.from || d.closedDepot === lane.to);
+  }
+
+  // Share a depot's scarce stock among staffed customer runs. Cap each claim by what
+  // can actually be carried and ordered. A nominated priority run still draws first.
+  const depotQueues = new Map();
+  const sharing = new Set();
+  for (const lane of laneOrder) {
+    if (!isDepot(lane.from) || isDepot(lane.to) || !working[lane.id].length || closedForDispatch(lane)) continue;
+    const key = lane.from + '/' + lane.cargo;
+    if (!depotQueues.has(key)) depotQueues.set(key, []);
+    const weather = weatherOf(state, lane.from);
+    const capacity = working[lane.id].reduce((n, truck) =>
+      n + truckPayload(truck.type, lane, weather, state.loadingDock, truck.chains), 0);
+    depotQueues.get(key).push({ lane, capacity });
+  }
+
   for (const lane of laneOrder) {
     const { id, from, to, cargo, km } = lane;
     const assigned = state.lanes[id].trucks;
@@ -544,10 +579,24 @@ function dispatch(state, order, disruptions, breakdownRoll) {
     const stock = Math.floor(state.nodes[from].stock[source] / units);
     const remaining = beam ? state.report.beams[to].ordered : order[to]?.[cargo] ??
       Math.max(0, depotLimit(to, cargo) - state.nodes[to].stock[cargo] - inbound[to][cargo]);
-    const closed = condition.closes?.includes(id) || disruptions.some(d => d.lane === id || d.closedDepot === from || d.closedDepot === to);
+    const closed = closedForDispatch(lane);
     const room = isDepot(from) ? loadingRoom[from] : Infinity;
     const capacity = closed ? 0 : Math.min(truckCapacity, room);
-    const quantity = Math.min(capacity, stock, remaining);
+    let quantity = Math.min(capacity, stock, remaining);
+    const queue = depotQueues.get(from + '/' + cargo);
+    if (queue?.[0]?.lane.id === id) {
+      queue.shift();
+      if (id !== state.priority && quantity > 0 && queue.length) {
+        const claims = queue.map(({ lane, capacity }) => Math.min(capacity, order[lane.to]?.[cargo] ?? 0));
+        const available = Math.min(stock, room);
+        const waiting = claims.filter(n => n > 0);
+        // Preserve the normal queue unless it would exhaust the pool before
+        // the last staffed customer. Then share through the rest of this queue.
+        const aheadOfLast = waiting.slice(0, -1).reduce((sum, n) => sum + n, quantity);
+        if (waiting.length && aheadOfLast >= available) sharing.add(queue);
+        if (sharing.has(queue)) quantity = firstShare(available, [quantity, ...waiting]);
+      }
+    }
     const crewLimited = !closed && quantity < Math.min(truckCapacity, stock, remaining) && quantity === room;
     if (isDepot(from)) loadingRoom[from] -= quantity;
     let left = quantity, dockExtra = 0;
