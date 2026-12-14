@@ -1,3 +1,4 @@
+import { activeThreat, prepareRaid, reviewThreats, startCampaign } from './threats.js';
 import { allocateStock, redistributeReturns } from './allocation.js';
 import { recordWear, wearKm, WEAR_WARNING, REPAIR_COST } from './upkeep.js';
 import { SITES, reviewGrowth, reviewExpansions, siteOpen } from './growth.js';
@@ -73,7 +74,7 @@ export const allLanes = [...LANES, ...(MAP.story ? [FAIRHAVEN_ROUTE] : []), ...S
 // A road runs once both its ends are in the game. An expansion's road also waits until the
 // expansion opens, since it may join two places that are already there.
 const SITE_LANES = new Set(SITE_LIST.flatMap(s => s.lanes.map(l => l.id)));
-export const activeLanes = state => allLanes.filter(l => state.nodes[l.from] && state.nodes[l.to] && (!SITE_LANES.has(l.id) || state.lanes[l.id]));
+export const activeLanes = state => allLanes.filter(l => state.nodes[l.from] && state.nodes[l.to] && (!(l.temporary || SITE_LANES.has(l.id)) || state.lanes[l.id]));
 
 const PRODUCERS = MAP.producers;
 
@@ -92,7 +93,12 @@ const SHOP_INTERVAL = 2600;
 const DEPOT_PAYROLL = 64;
 const SHOP_VISIT = 145;
 const MARKETS = MAP.markets ?? allNodes.filter(n => n.kind === 'market').map(n => n.id);
-const marketsFor = (state) => MARKETS.filter(id => state.nodes[id]);
+const marketsFor = state => {
+  const markets = MARKETS.filter(id => state.nodes[id]);
+  const need = activeThreat(state);
+  if (need && !markets.includes(need.node)) markets.push(need.node);
+  return markets;
+};
 const AWAY_LANES = allLanes.filter(({ to }) => isDepot(to));
 const AWAY_PALLETS_PER_TRUCK = 2;
 
@@ -445,6 +451,11 @@ function readyOrders(state) {
       destination.demand[cargo] = roadOrder;
       incoming[market][cargo] = roadOrder;
     }
+  }
+  const need = activeThreat(state);
+  if (need) {
+    incoming[need.node][need.cargo] = need.daily;
+    state.nodes[need.node].demand[need.cargo] = need.daily;
   }
   return incoming;
 }
@@ -825,7 +836,7 @@ function dispatch(state, order, disruptions, breakdownRoll) {
   }
 
   for (const region of AWAY_REGIONS) {
-    if (!region.tariff || !region.markets.some(id => sumCargos(state.report.marketDeliveries[id]) > 0)) continue;
+    if (!region.tariff || !marketsFor(state).some(id => regionOf(id) === region && sumCargos(state.report.marketDeliveries[id]) > 0)) continue;
     state.report.revenue += region.tariff.daily;
     event(state, 'shipment', region.name + ' · transport allowance', '$' + region.tariff.daily + ' paid for operating a customer delivery today.');
   }
@@ -1047,6 +1058,7 @@ export function advanceDay(previous, { depotFoodLossFactor = 1, projectedWeather
   }
   state.report.orders = structuredClone(order);
   applyInfrastructure(state);
+  prepareRaid(state, event);
   pushSupply(state, Boolean(projectedWeather), disruptions);
   dispatch(state, order, disruptions, breakdownRoll);
   reviewInfrastructure(state);
@@ -1079,6 +1091,7 @@ export function advanceDay(previous, { depotFoodLossFactor = 1, projectedWeather
   state.dispatchHistory = [...(state.dispatchHistory ?? []).slice(-6), {
     day: state.day, shop: state.report.shop, beams: state.report.beams, lanes: state.report.lanes, disruptions: state.report.disruptions,
   }];
+  reviewThreats(state, event);
   closeDay(state, depotFoodLossFactor);
   for (const region of AWAY_REGIONS) {
     const offer = region.unlock;
@@ -1141,13 +1154,16 @@ export function openSite(state, id, truckId, first = false) {
 // opening stock and no trucks yet. Trucks move there from the shared fleet.
 export function openRegion(state, id) {
   const region = REGIONS.find(r => r.id === id);
-  if (!region || region.nodes.every(n => state.nodes[n.id]) && region.lanes.every(l => state.lanes[l.id])) return state;
+  if (!region) return state;
+  if (region.threats && !state.frontCampaign)
+    state = { ...state, frontCampaign: startCampaign(state.day, state.seed) };
+  if (region.nodes.every(n => state.nodes[n.id]) && region.lanes.every(l => l.temporary || state.lanes[l.id])) return state;
   const nodes = { ...state.nodes }, lanes = { ...state.lanes };
   for (const node of region.nodes) {
     nodes[node.id] ??= { stock: { ...cargoCounts(), ...region.depots?.[node.id]?.opening },
       demand: { ...cargoCounts(), ...region.orders?.[node.id] }, reputation: 60 };
   }
-  for (const lane of region.lanes) lanes[lane.id] ??= { trucks: 0, ids: [] };
+  for (const lane of region.lanes) if (!lane.temporary) lanes[lane.id] ??= { trucks: 0, ids: [] };
   return { ...state, nodes, lanes };
 }
 
@@ -1228,11 +1244,13 @@ function weatherSamples(day, region = HOME, index = 0) {
 function summarizeForecast(states, opening) {
   const first = states[0];
   const mean = fn => states.reduce((sum, state) => sum + fn(state), 0) / states.length;
-  const markets = Object.fromEntries(marketsFor(first).map(id => [id, {
-    delivered: mean(s => regularPallets(s.report, id)),
-    ordered: mean(s => sumCargos(s.report.demand[id])),
+  // A temporary requisition may start on different days across projected paths.
+  const marketIds = new Set(states.flatMap(s => Object.keys(s.report.demand)));
+  const markets = Object.fromEntries([...marketIds].map(id => [id, {
+    delivered: mean(s => s.report.demand[id] ? regularPallets(s.report, id) : 0),
+    ordered: mean(s => s.report.demand[id] ? sumCargos(s.report.demand[id]) : 0),
     confidence: mean(s => s.nodes[id].reputation),
-    withheld: mean(s => s.report.withheld[id]),
+    withheld: mean(s => s.report.withheld[id] ?? 0),
   }]));
   const pickups = Object.fromEntries(CEDAR_ORDER.map(id => [id, mean(s => s.report.lanes[id]?.quantity ?? 0)]));
   const shop = {};
@@ -1258,13 +1276,15 @@ function summarizeForecast(states, opening) {
     }
     return [id, { ordered: mean(s => s.report.beams[id].ordered), delivered: mean(s => s.report.beams[id].delivered), reasons }];
   }));
-  const laneLoads = Object.fromEntries(Object.keys(first.report.lanes).map(id =>
-    [id, mean(s => s.report.lanes[id].quantity)]));
+  const laneIds = new Set(states.flatMap(s => Object.keys(s.report.lanes)));
+  const laneLoads = Object.fromEntries([...laneIds].map(id =>
+    [id, mean(s => s.report.lanes[id]?.quantity ?? 0)]));
   // Remaining orders when each depot lane loads, before truck and stock limits, per depot.
   const depotDemand = Object.fromEntries(DEPOT_IDS.map(id => [id, cargoCounts()]));
-  for (const lane of activeLanes(first)) {
+  for (const lane of allLanes) {
+    if (!laneIds.has(lane.id)) continue;
     if (isDepot(lane.from) && lane.cargo in depotDemand[lane.from])
-      depotDemand[lane.from][lane.cargo] += mean(s => s.report.lanes[lane.id].remaining);
+      depotDemand[lane.from][lane.cargo] += mean(s => s.report.lanes[lane.id]?.remaining ?? 0);
   }
   const breakdownRisks = {};
   for (const { report } of states) {

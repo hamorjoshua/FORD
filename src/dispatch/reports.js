@@ -79,7 +79,7 @@ function laneResult(id, run) {
 }
 
 function weekSummary(current, proposed, signing) {
-  const ids = Object.keys(proposed[0].markets);
+  const ids = [...new Set(proposed.flatMap(day => Object.keys(day.markets)))];
   const plans = [current, proposed];
   let changed = false;
   const row = (label, fn) => {
@@ -96,12 +96,12 @@ function weekSummary(current, proposed, signing) {
       .map(
         (id) =>
           row(NODE_NAMES[id].name + ' · regular pallets', (days) =>
-            days[0].markets[id]
-              ? sum(days, (d) => d.markets[id].delivered) + ' / ' + sum(days, (d) => d.markets[id].ordered)
+            days.some(d => d.markets[id])
+              ? sum(days, (d) => d.markets[id]?.delivered ?? 0) + ' / ' + sum(days, (d) => d.markets[id]?.ordered ?? 0)
               : '—',
           ) +
           row('Closing confidence', (days) =>
-            days[0].markets[id] ? Math.round(days.at(-1).markets[id].confidence) : '—',
+            days.some(d => d.markets[id]) ? Math.round(days.findLast(d => d.markets[id]).markets[id].confidence) : '—',
           ),
       )
       .join('')}

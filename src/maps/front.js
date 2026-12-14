@@ -7,7 +7,7 @@ const allocation = [
   { name: 'Civilians', nodes: ['millbrook'] },
 ];
 
-export default {
+const front = {
   id: 'front',
   name: 'The Front',
   story: false,
@@ -51,6 +51,21 @@ export default {
     { id: 'dispensary-railhead-medicine', from: 'dispensary', to: 'railhead', cargo: 'medicine', km: 34 },
     { id: 'railhead-dump-west-medicine', from: 'railhead', to: 'dump-west', cargo: 'medicine', km: 34 },
     { id: 'dump-west-field-hospital-medicine', from: 'dump-west', to: 'field-hospital', cargo: 'medicine', km: 32 },
+  ],
+  // One temporary requisition at a time. The first five use an existing pickup road in reverse.
+  threats: [
+    { id: 'harlow-raids', node: 'harlow-rail', cargo: 'ammunition', daily: 6, escalated: 10,
+      road: 'harlow-railhead', lane: 'railhead-harlow-ammunition', truck: 'Flatbed' },
+    { id: 'convoy-casualties', node: 'convoy-yard', cargo: 'medicine', daily: 6, escalated: 10,
+      road: 'convoy-railhead', lane: 'railhead-convoy-medicine', truck: 'Refrigerated', output: 0.5 },
+    { id: 'convoy-raids', node: 'convoy-yard', cargo: 'ammunition', daily: 6, escalated: 10,
+      road: 'convoy-railhead', lane: 'railhead-convoy-ammunition', truck: 'Flatbed' },
+    { id: 'stores-shelled', node: 'stores', cargo: 'materials', daily: 6, escalated: 10,
+      road: 'stores-railhead-ammunition', lane: 'railhead-stores-materials', truck: 'Flatbed', output: 0.5 },
+    { id: 'dispensary-raids', node: 'dispensary', cargo: 'ammunition', daily: 6, escalated: 10,
+      road: 'dispensary-railhead-medicine', lane: 'railhead-dispensary-ammunition', truck: 'Flatbed', output: 0.5 },
+    { id: 'millbrook-outbreak', node: 'millbrook', cargo: 'medicine', daily: 5, escalated: 8,
+      road: 'west-millbrook-food', lane: 'west-millbrook-medicine', truck: 'Refrigerated', outbreak: true },
   ],
   startingAssignments: [],
   serviceLane: 'convoy-railhead',
@@ -176,3 +191,17 @@ export default {
     },
   },
 };
+
+// Both jobs follow the same painted road, including its distance and name.
+for (const need of front.threats) {
+  const road = front.lanes.find(l => l.id === need.road);
+  const from = need.outbreak ? road.from : road.to;
+  const to = need.node;
+  front.lanes.push({ id: need.lane, from, to, cargo: need.cargo, km: road.km, temporary: true });
+  need.roadName = front.roadNames[road.from + '-' + road.to];
+  front.roadNames[from + '-' + to] = need.roadName;
+  const track = front.atlas.tracks[road.id];
+  front.atlas.tracks[need.lane] = need.outbreak ? track : [...track].reverse();
+}
+
+export default front;

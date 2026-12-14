@@ -23,7 +23,7 @@ export function moveOutlook(state, forecast, truck, lane) {
     const reports = twoDays(moveTruck(state, truck.id, lane.id));
     const deltas = reports.map((report, i) => unmet(cache.baseline[i]) - unmet(report));
     const sourceLoss = from === 'idle' ? [] : reports.map((r, i) =>
-      Math.max(0, cache.baseline[i].lanes[from].quantity - r.lanes[from].quantity));
+      Math.max(0, (cache.baseline[i].lanes[from]?.quantity ?? 0) - (r.lanes[from]?.quantity ?? 0)));
     cache.moves.set(key, { truck, from, next: reports[0], following: reports[1], sourceLoss,
       baselineFollowing: cache.baseline[1], networkRelief: deltas[0] + deltas[1] });
   }

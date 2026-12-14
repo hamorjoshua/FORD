@@ -1,3 +1,4 @@
+import { currentThreat } from '../threats.js';
 import { decisionLens } from './planning.js';
 import {
   REGIONS,
@@ -35,6 +36,11 @@ export function mail(state) {
   }));
   const files = REGIONS.filter(r => state.regionOffers?.[r.id] && !state.nodes[r.nodes[0].id])
     .map(region => ({ id: 'region-' + region.id, title: region.name, note: 'Territory invitation', region }));
+  const threat = currentThreat(state);
+  if (threat) files.unshift({
+    id: threat.id + '-' + threat.issued, title: names[threat.node], threat,
+    note: threat.escalation ? 'Emergency increase' : state.day < threat.start ? 'Supply warning' : 'Temporary requisition',
+  });
   if (state.day >= FAIRHAVEN_DAY || state.nodes.fairhaven)
     files.push({
       id: 'fairhaven',
@@ -159,6 +165,19 @@ export function correspondence(state, file, donor, first) {
   let body =
     '<div class="empty-mail"><h2>Tray empty</h2><p>New customer offers arrive as operating days pass.</p></div>';
   if (file?.order) body = booking(state, file.order);
+  else if (file?.threat) {
+    const t = file.threat;
+    const route = t.outbreak ? 'Stage medicine at West Dump from Railhead, then deliver to Millbrook.'
+      : 'Pair this delivery with a pickup from ' + file.title + ' to Railhead. The return job ends automatically after the last delivery.';
+    const risk = t.outbreak ? 'The outbreak will increase demand if deliveries fall short.'
+      : 'Two missed deliveries can close the road and cost the supplier a quarter of its stored stock.';
+    const pressure = t.pressure ? '<p>Fort Ash received less than 85% of its ammunition for three days. This order starts sooner and runs two extra days.</p>' : '';
+    body = letter(file.note, file.title, 'Office of Transport',
+      `<p>Send ${t.daily} pallets of ${cargoName[t.cargo].toLowerCase()} daily on ${t.roadName}. ${route}</p><p>${risk}</p>${pressure}`,
+      line('Issued', 'Day ' + t.issued) + line('Delivery window', 'Days ' + t.start + '–' + t.end) +
+      line('Recommended truck', t.truck),
+      state.lanes[t.lane] ? button('route', 'Open ' + t.roadName, t.lane, 'control') : '<p>Assign trucks on day ' + (t.start - 1) + '.</p>');
+  }
   else if (file?.region) {
     const { id, unlock, name } = file.region;
     const front = id === 'front';

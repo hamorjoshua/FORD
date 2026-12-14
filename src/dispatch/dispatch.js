@@ -1,3 +1,4 @@
+import { currentThreat } from '../threats.js';
 import { goals, contracts, commitments, memos, interruption, seasonDial, pausesFor } from './office.js';
 import { fleetMismatches, rankedMoves, decisionLens, reconcile } from './planning.js';
 import {
@@ -200,7 +201,7 @@ function routeRoster(lane) {
 // Put a dragged truck on the open route, keeping the route popup open.
 function assignToRoute(id, targetLaneId = laneId) {
   const truck = truckById(id), lane = laneById(targetLaneId);
-  if (!truck || !lane) return;
+  if (!truck || !lane || !state.lanes[lane.id]) return;
   if (truckLane(state, id) === lane.id) {
     if (laneId !== lane.id) take('focus-cargo',lane.id);
     announce('No. ' + no(id) + ' is already on this route.');
@@ -222,6 +223,17 @@ function assignToRoute(id, targetLaneId = laneId) {
 // What changes this route tomorrow, as a bar at the top of its screen: weather and ice that
 // take truck space, the loading dock that adds it, fuel prices, closures, loading limits and
 // supply cut at the route's source. Nothing shows on an ordinary day.
+function threatNote(id) {
+  const t = currentThreat(state);
+  if (!t || t.node !== id) return '';
+  const raid = forecast.threat;
+  const closure = forecast.closedRoads[t.road];
+  const output = forecast.outputFactors[id];
+  const detail = [closure, output === 0 ? 'Production stopped.' : output === 0.5 ? 'Production halved.' : '',
+    raid?.warning, !closure && !raid?.warning && t.missed === 1 ? 'One delivery missed.' : ''].filter(Boolean).join(' ');
+  return `<span class="infrastructure-status"><strong>${short[id]} · Days ${t.start}–${t.end}</strong><span>${t.daily} plt of ${cargoName[t.cargo].toLowerCase()} daily · ${t.truck}. ${detail}</span></span>`;
+}
+
 function allocationNotes(matches) {
   return Object.values(forecast.allocations).filter(a => matches(a) && a.scarce).map(a => {
     const reason = a.ahead ? a.ahead + ' have priority.' : 'Stock is shared by order size within each group.';
@@ -335,6 +347,8 @@ function roadForecast(lanes) {
     const rule = regionOf(id).dependencies[id];
     return affected.has(id) || affected.has(rule.producer) || lanes.some(l => rule.closes?.includes(l.id));
   }).map(infrastructureStatus).join('');
+  const threat = currentThreat(state);
+  const notice = threat && lanes.some(l => l.id === threat.lane || l.id === threat.road) ? threatNote(threat.node) : '';
   const allocation = allocationNotes(a => lanes.some(l => l.id === a.id));
   const conds = lanes.map(l=>routeConditions(l,forecast.lanes[l.id]));
   const notices = conds.map(c=>c.items), pills = conds.map(c=>c.pills);
@@ -348,7 +362,7 @@ function roadForecast(lanes) {
       content: pillRow(pills[i].filter(p=>!sharedPills.includes(p)))+list(notices[i].filter(item=>!shared.includes(item)))+chain,
     }) + routeRoster(l);
   }).join('');
-  return forecastBox(forecast.day,pillRow(sharedPills)+warnings+allocation+list(shared)+boxes,'road-forecast');
+  return forecastBox(forecast.day,pillRow(sharedPills)+notice+warnings+allocation+list(shared)+boxes,'road-forecast');
 }
 // Debug mode: the red Debug button beside Board, shown in every copy of the game while it is in
 // development. Set SHOW_DEBUG to false before release; ?debug still turns it on for one device.
@@ -707,7 +721,9 @@ function panelContent(kind, key) {
       const status = infrastructureStatus(id);
       return status ? button('town', status, id, 'infrastructure-link') : '';
     }).join('');
+    const threat = currentThreat(state);
     return ['Dispatch board',
+      section('Front requisition', threat ? button('town', threatNote(threat.node), threat.node, 'infrastructure-link') : ''),
       section('Needs attention',stops+(notices?pick('incidents','','Road notices',notices):''))+
       section('Day '+forecast.day+' infrastructure',warnings)+
       section('Commitments & openings',commitments(state)||pick('goals','','Expansion goals','View'))+
@@ -901,7 +917,7 @@ function panelContent(kind, key) {
       .filter(id => id === key || regionOf(id).dependencies[id].producer === key)
       .map(infrastructureStatus).join('');
     const allocation = allocationNotes(a => a.from === key || a.to === key);
-    const projection = pillRow(pills)+warnings+allocation+stationDetails(state,forecast,key)+(pills.length?'':noticeFoot);
+    const projection = pillRow(pills)+threatNote(key)+warnings+allocation+stationDetails(state,forecast,key)+(pills.length?'':noticeFoot);
     const direction = depot ? '' : forecast.demand[key] ? 'receiving' : 'dispatch';
     return [names[key],banner+confidence+forecastBox(forecast.day,projection,'',direction)+(depot?depotNextDay(state,forecast,key)+depotOps(key):'')];
   }
@@ -1010,6 +1026,7 @@ function panelContent(kind, key) {
 // The route screen, over the atlas with its road picked out. A shortage key, when given,
 // writes the shortage's cause at the top.
 function showRoute(id, shortage = null) {
+  if (!state.lanes[id]) { announce('This route is no longer active.'); return; }
   alertKey = shortage;
   laneId = id;
   routeView = true;
@@ -1036,6 +1053,7 @@ function syncDialogBounds() {
   for (const v of ['--map-top', '--map-bottom', '--map-left', '--map-right', '--sheet-top']) assignDialog?.style.setProperty(v, dialog.style.getPropertyValue(v));
 }
 function openAssign(id) {
+  if (!state.lanes[id]) { refreshPanel(); return; }
   assignLane = laneId = id;
   if (details) details.key = details.lane = id;
   syncDialogBounds();
@@ -1691,6 +1709,9 @@ function tick(now) {
   }
   if (advanced) {
     forecast = forecastDay(state);
+    // Expired return jobs must not be reopened from a stale assignment or Back.
+    panelHistory = panelHistory.filter(p => p.kind !== 'route' || state.lanes[p.key]);
+    if (routeView && !state.lanes[laneId]) close();
     render();
     showArrivals(0, state.elapsed);
     if(!dialog.open && state.stopCard){ current='map';location.hash='map';render(); }
