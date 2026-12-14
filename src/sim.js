@@ -154,23 +154,28 @@ export function migrateFleet(previous) {
     previous = { ...previous, nodes: Object.fromEntries(Object.entries(previous.nodes).map(([id, n]) =>
       [id, { ...n, stock: { ...cargoCounts(), ...n.stock }, demand: { ...cargoCounts(), ...n.demand } }])) };
   }
-  for (const lane of allLanes) {
-    const old = previous.lanes[lane.id];
-    if (!lane.legacyFuelReturn || !old?.backhaul) continue;
+  if (!previous.fleet) {
+    const state = structuredClone(previous);
+    state.fleet = Array.from({ length: state.trucks }, (_, i) => ({ id: i + 1, type: 'standard', km: 0 }));
+    let assigned = 0;
+    for (const lane of activeLanes(state)) {
+      const roster = state.lanes[lane.id] ??= { trucks: 0 };
+      roster.ids = state.fleet.slice(assigned, assigned + roster.trucks).map(t => t.id);
+      assigned += roster.trucks;
+    }
+    previous = state;
+  }
+  for (const [id, old] of Object.entries(previous.lanes)) {
+    if (!Object.hasOwn(old, 'backhaul')) continue;
     const { backhaul, ...assignment } = old;
-    const returns = Object.fromEntries((old.ids ?? []).map(id => [id, lane.legacyFuelReturn]));
-    previous = { ...previous, lanes: { ...previous.lanes, [lane.id]: { ...assignment, returns: { ...returns, ...old.returns } } } };
+    const target = backhaul && allLanes.find(l => l.id === id)?.legacyFuelReturn;
+    if (target) {
+      const returns = Object.fromEntries((assignment.ids ?? []).map(truck => [truck, target]));
+      assignment.returns = { ...returns, ...assignment.returns };
+    }
+    previous = { ...previous, lanes: { ...previous.lanes, [id]: assignment } };
   }
-  if (previous.fleet) return previous;
-  const state = structuredClone(previous);
-  state.fleet = Array.from({ length: state.trucks }, (_, i) => ({ id: i + 1, type: 'standard', km: 0 }));
-  let assigned = 0;
-  for (const lane of activeLanes(state)) {
-    const roster = state.lanes[lane.id] ??= { trucks: 0 };
-    roster.ids = state.fleet.slice(assigned, assigned + roster.trucks).map(t => t.id);
-    assigned += roster.trucks;
-  }
-  return state;
+  return previous;
 }
 
 export function roster(state, laneId) {
@@ -195,6 +200,20 @@ export function assignRoadTruck(state, id, target) {
   if (returns[id] === target) delete returns[id];
   else returns[id] = target;
   return { ...state, lanes: { ...state.lanes, [homeId]: { ...assignment, returns } } };
+}
+
+// Reverse a paired trip, keeping the original main job as the return.
+export function makeMainRoute(state, id, target) {
+  const home = truckLane(state, id);
+  if (!target || state.lanes[home]?.returns?.[id] !== target || !state.lanes[target]) return state;
+  const from = allLanes.find(l => l.id === home);
+  const to = allLanes.find(l => l.id === target);
+  if (!from || !to || from.from !== to.to || from.to !== to.from) return state;
+  const moved = moveTruck(state, id, target);
+  if (moved === state) return state;
+  const lane = moved.lanes[target];
+  lane.returns = { ...lane.returns, [id]: home };
+  return moved;
 }
 
 export function moveTruck(state, id, to) {

@@ -1,7 +1,7 @@
 // The valley company opens the north: one cash balance, one fleet, two regions.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { newGame, advanceDay, openRegion, moveTruck, assignRoadTruck, roster, forecastWeek, catchUp, AWAY_BLOCK_MS, REGIONS, regionOf } from '../src/sim.js';
+import { newGame, advanceDay, openRegion, moveTruck, assignRoadTruck, makeMainRoute, migrateFleet, truckLane, roster, forecastWeek, catchUp, AWAY_BLOCK_MS, REGIONS, regionOf } from '../src/sim.js';
 
 test('the valley is home and the north waits to be opened', () => {
   assert.deepEqual(REGIONS.map(r => r.id), ['valley', 'north', 'front']);
@@ -188,4 +188,43 @@ test('supplier towns need operating fuel without bookings, and a return delivery
     for (const t of paired.fleet) t.shopDays = 2;
     assert.equal(advanceDay(paired, options).report.marketDeliveries[town].heatingFuel, 0);
   }
+});
+
+test('making a return the main route swaps only that truck and keeps a single round trip', () => {
+  const main = 'summit-frostport-food', reverse = 'frostport-summit-heatingFuel';
+  let state = openRegion(newGame(0), 'north');
+  for (const id of [1, 2]) state = assignRoadTruck(moveTruck(state, id, main), id, reverse);
+  const before = structuredClone(state);
+  const swapped = makeMainRoute(state, 1, reverse);
+  assert.deepEqual(state, before);
+  assert.equal(truckLane(swapped, 1), reverse);
+  assert.equal(swapped.lanes[reverse].returns[1], main);
+  assert.deepEqual(swapped.lanes[main].returns, { 2: reverse });
+  assert.equal(swapped.lanes[main].trucks, 1);
+  assert.equal(swapped.lanes[reverse].trucks, 1);
+  assert.deepEqual(roster(swapped, 'idle'), roster(state, 'idle'));
+  assert.equal(makeMainRoute(swapped, 1, reverse), swapped);
+  assert.equal(makeMainRoute(state, 1, 'summit-hollow-food'), state);
+  const options = { projectedRegionWeather: { north: 'clear' }, breakdownRoll: () => 1 };
+  const day = advanceDay(swapped, options);
+  assert.equal(day.fleet[0].km, advanceDay(state, options).fleet[0].km);
+  assert.ok(day.report.lanes[main].trucks.some(t => t.id === 1 && t.backhauling));
+  const restored = makeMainRoute(swapped, 1, main);
+  assert.equal(truckLane(restored, 1), main);
+  assert.deepEqual(restored.lanes[main].returns, state.lanes[main].returns);
+});
+
+test('migration removes obsolete backhaul flags and preserves explicit return jobs', () => {
+  const state = moveTruck(openRegion(newGame(0), 'north'), 1, 'pinecrest-summit');
+  const main = 'summit-frostport-food', reverse = 'frostport-summit-heatingFuel';
+  const paired = assignRoadTruck(moveTruck(state, 2, main), 2, reverse);
+  paired.lanes['pinecrest-summit'].backhaul = true;
+  paired.lanes[main].backhaul = true;
+  paired.lanes[reverse].backhaul = false;
+  const migrated = migrateFleet(paired);
+  assert.ok(Object.values(migrated.lanes).every(l => !('backhaul' in l)));
+  assert.equal(migrated.lanes['pinecrest-summit'].returns[1], 'summit-pinecrest-heatingFuel');
+  assert.equal(migrated.lanes[main].returns[2], reverse);
+  assert.equal(paired.lanes[main].backhaul, true);
+  assert.deepEqual(migrateFleet(migrated), migrated);
 });

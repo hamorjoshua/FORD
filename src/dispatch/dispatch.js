@@ -10,7 +10,7 @@ import {
   roster,
   truckLane,
   weatherOf, truckPayload,
-  moveTruck, assignRoadTruck,
+  moveTruck, assignRoadTruck, makeMainRoute,
   forecastDay,
   signFairhaven,
   advanceDay,
@@ -1119,6 +1119,16 @@ function take(a, k) {
       render();
     }
     refreshPanel(true);
+    return;
+  }
+  if (a === 'make-main-route' && details?.kind === 'route') {
+    const [id, target] = k.split('/');
+    const next = makeMainRoute(state, Number(id), target);
+    if (next !== state) {
+      update(next);
+      refreshPanel();
+      announce('No. ' + no(Number(id)) + ' · Main and return routes swapped');
+    }
     return;
   }
   if (a === 'remove-return') {

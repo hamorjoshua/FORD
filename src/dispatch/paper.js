@@ -101,9 +101,13 @@ function row(truck, state, action = 'truck', forecast, suggestion, cls = '', dis
     routeRow ? `aria-label="Show No. ${no(truck.id)} in the fleet"` :
     `aria-label="Assign truck ${truck.id}, ${TRUCK_TYPES[truck.type].label}, ${lane ? laneLabel(lane) : 'idle'}, ${number(km)} kilometres, ${condition(truck)}"`,
   );
-  return routeRow
-    ? `<div class="roster-item">${entry}${button(action, paired ? 'Remove return' : 'To Reserve', paired ? truck.id + '/' + lane.id : truck.id, 'to-reserve', `aria-label="Remove No. ${no(truck.id)} from ${paired ? 'the return assignment' : roadName(lane) + ' to Reserve'}"`)}</div>`
-    : entry;
+  if (!routeRow) return entry;
+  const key = truck.id + '/' + lane.id;
+  const actions = paired
+    ? `<div class="return-actions">${button('make-main-route', 'Make main route', key, 'to-reserve', `aria-label="Make main route for No. ${no(truck.id)}"`)}
+        ${button(action, 'Remove return', key, 'to-reserve', `aria-label="Remove No. ${no(truck.id)} from the return assignment"`)}</div>`
+    : button(action, 'To Reserve', truck.id, 'to-reserve', `aria-label="Remove No. ${no(truck.id)} from ${roadName(lane)} to Reserve"`);
+  return `<div class="roster-item">${entry}${actions}</div>`;
 }
 function stamp(signed, day, disabled = false) {
   return signed

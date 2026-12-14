@@ -935,6 +935,8 @@ dialog .panel-body:has(> .route-sheet) { padding-top: 0; }
 .roster-item .roster-row { border-bottom: 0 !important; }
 .roster-item .to-reserve { position: absolute; right: 0; bottom: 6px; min-height: 0; height: 24px; margin: 0; padding: 0 9px; border: 1px solid var(--rule-hard); border-radius: 12px;
   background: var(--paper-050); box-shadow: none; color: var(--ink-900); font: 600 11.5px/22px var(--sans); cursor: pointer; }
+.return-actions { display: flex; justify-content: flex-end; gap: 6px; padding-bottom: 6px; }
+.roster-item .return-actions .to-reserve { position: static; height: 32px; }
 .roster-item .to-reserve::before, .roster-item .to-reserve::after { content: none !important; }
 .roster-item .roster-row .mileage { align-self: start; padding-top: 2px; }
 /* Fleet screen: the truck you came to see. */
