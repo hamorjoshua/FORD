@@ -864,12 +864,11 @@ function panelContent(kind, key) {
       milestone(80,'Site orders',80,'At 80 confidence, with two or three optional sites open, this market adds 3 or 6 daily pallets of each cargo it orders, and new special bookings grow.')}${
       milestone(82,'Expansion',82,'At 82 confidence this market adds 4 daily food pallets (materials at Westbank) until its confidence falls below 70.')}</div>${risks}</section>`
       : '';
-    const shortfalls=forecast.shortage.filter(g=>g.nodeId===key).map(g=>button('focus-gap','<span>'+icon('circle-alert')+cargoName[g.cargo]+' shortage</span><b>Inspect route ›</b>',gapKey(g),'alert-foot short')).join('');
     const notice=forecast.disruptions.map(d=>DISRUPTIONS[d.kind]).find(d=>d.supplier===key);
     const noticeFoot=notice?'<p class="alert-foot notice"><span>'+icon('circle-alert')+notice.name+'</span></p>':'';
     const depot = isDepot(key);
     const pills = townPills(key);
-    const projection = pillRow(pills)+stationDetails(state,forecast,key)+shortfalls+(pills.length?'':noticeFoot);
+    const projection = pillRow(pills)+stationDetails(state,forecast,key)+(pills.length?'':noticeFoot);
     const direction = depot ? '' : forecast.demand[key] ? 'receiving' : 'dispatch';
     return [names[key],banner+confidence+forecastBox(forecast.day,projection,'',direction)+(depot?depotNextDay(state,forecast,key)+depotOps(key):'')];
   }
