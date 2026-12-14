@@ -18,8 +18,9 @@ test('forecast warns without advancing the grace counter and failures start afte
   assert.equal(second.nodes.pinecrest.infrastructure.missed, 2);
   assert.equal(second.report.loadingStock.ridgemill.materials, 52);
   assert.match(second.report.infrastructure.ridgemill.change, /Mill stopped from day 4/);
+  second.nodes.pinecrest.stock.food = 0; // Leave room to measure half output without hitting storage.
   const third = day(second);
-  assert.equal(third.report.loadingStock.pinecrest.food, second.nodes.pinecrest.stock.food + 12);
+  assert.equal(third.report.loadingStock.pinecrest.food, 14);
   assert.equal(third.report.loadingStock.ridgemill.materials, 52);
   assert.equal(third.report.loadingStock.oilworks.heatingFuel, 62);
 });

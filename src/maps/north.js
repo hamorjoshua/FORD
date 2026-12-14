@@ -17,7 +17,7 @@ export default {
   theme: 'snow',
 
   // Offered by letter once cash first reaches `cash`; opening costs `cost`.
-  unlock: { after: 'valley', cash: 20000, cost: 15000 },
+  unlock: { after: 'valley', cash: 18000, cost: 9000 },
 
   cargos: {
     heatingFuel: { name: 'Heating fuel', short: 'Fuel', noun: 'heating fuel', icon: 'fuel', color: '#906140', capacity: 8, rate: 57, stocked: true, trucks: { tanker: 22 } },
@@ -58,7 +58,7 @@ export default {
   imports: { frostport: { cargo: 'heatingFuel', daily: 24, storage: 48, blockedBy: 'deep-freeze' } },
   producers: {
     'oilworks': { cargo: 'heatingFuel', amount: 25, storage: 75 },
-    pinecrest: { cargo: 'food', amount: 24, storage: 60 },
+    pinecrest: { cargo: 'food', amount: 28, storage: 60 },
     ridgemill: { cargo: 'materials', amount: 26, storage: 70 },
   },
   incidents: {
@@ -95,7 +95,7 @@ export default {
   orders: {
     pinecrest: { heatingFuel: 4 },
     ridgemill: { heatingFuel: 4 },
-    oilworks: { food: 6, materials: 8, heatingFuel: 4 },
+    oilworks: { food: 6, materials: 6, heatingFuel: 4 },
     frostport: { heatingFuel: 7, food: 10, materials: 8 },
     alderfalls: { heatingFuel: 7, food: 9, materials: 12 },
   },

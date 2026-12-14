@@ -1,6 +1,6 @@
 # Trucks & Stuff
 
-A mobile idle strategy game about running a regional trucking network. Suppliers produce fresh food and materials, trucks move freight through Crossroads Depot, and customers pay for deliveries. Clients and deadlines advance during live operations. Away work prepares inventory for your return.
+A mobile idle strategy game about running one trucking company across three regions. Start in the Valley, keep the North supplied through winter and run a chain of forward depots on the Front. All three share your cash, trucks and operating clock. Away work prepares inventory for your return.
 
 ## Play locally
 
@@ -33,6 +33,36 @@ The opening day starts paused. Open the dispatch board and use **Compare runs** 
 
 Run `npm run balance` for a 60-day comparison from the same opening, with nine trucks throughout. Compare doing nothing, accepting every contract, assigning the spare once, or moving it each day. Both dispatch strategies use the in-game forecast to maximize the next day’s fill rate and break ties on profit. The report samples cash, each market’s reputation, average fill rate and contract outcomes.
 
+## Expand across three regions
+
+Check **Letters** after closing a day at or above the invitation balance. The offer stays available if cash falls later. The opening fee buys access and starting stocks. You supply the trucks.
+
+| Region | Invitation | Opening fee | First job |
+| --- | --- | ---: | --- |
+| The Valley | Starting region | Free | Keep Crossroads stocked for Northmarket and Lakeside |
+| The North | $18,000 in cash | $9,000 | Deliver operating fuel and bring supplies back to Summit and Hollow |
+| The Front | North open and $38,000 in cash | $13,000 | Stage ammunition and medicine through Railhead and the forward dumps |
+
+All open regions run each day, even when you switch maps. The North and Front each rotate through three local incidents. Letters arrive two days before a disruption, give its dates and link to the affected location. Check the dispatch board for tomorrow’s infrastructure warnings.
+
+### The North
+
+Each of the five destinations needs at least four heating fuel pallets to operate. Send fuel to Pinecrest and bring food back to Summit. From Hollow, send fuel to Ridge Mill and collect materials. Assign the same truck on both legs of a road to pair the jobs. A return load depends on the main trip leaving. Use **Make main route** on the return job to reverse that dependency.
+
+Two consecutive short days can halve Pinecrest’s output or stop Ridge Mill. Pass Oilworks also needs at least 75% of its food and materials orders to keep fuel production at full capacity. Allow two supplied days for these producers to recover.
+
+Snow costs three spaces per truck. A $340 set of chains protects one truck’s payload. In a deep freeze, fuel orders rise by eight pallets per destination and Frostport’s imports stop. Check its reserves before sending a truck to collect fuel. From Day 64, Spring Pass offers a direct Oilworks–Alder Falls route for $2,100.
+
+### The Front
+
+Move ammunition from Stores through Railhead and East Dump to Fort Ash. Route medicine from the Dispensary through Railhead and West Dump to the Field Hospital. Each depot receives freight at the end of dispatch, so a new three-leg chain takes three operating days to deliver its first load.
+
+When stock runs short, forward dumps take precedence, followed by military customers, rear defence and civilians. Dispatch priority controls loading crew time. Freight earns 85% of the listed rate. The $150 daily retainer is split equally across all ammunition and medicine orders, including temporary ones. Only fully supplied orders earn their share. Check the board for tomorrow’s estimate and **Ledger** for actual earnings.
+
+Three days below 85% ammunition service at Fort Ash can bring the next temporary order forward and extend it. Read the warning letter and assign the new lane the evening before service begins. Missed orders can escalate, close roads and destroy stock. After 90 food pallets reach the original forward dumps from Railhead, a $3,200 Ridge Dump expansion opens another food route to Fort Ash.
+
+Run `npm run balance:regions` for six seeded campaigns through Day 180 or `npm run balance:regions -- 300` for longer runs. See [regional balance results](docs/regions-design.md#regional-balance-results) for the purchasing strategy and measurements.
+
 ## Open the Fairhaven route
 
 From operating day 8, Fairhaven Foods offers a permanent route under **Letters**. Opening it costs $4,200 and assigns one existing truck. Choose an idle truck or move one from a named lane. Compare seven operating days of deliveries, farm pickups, spoilage, shop visits, confidence and closing cash with waiting. Tomorrow uses the dispatch forecast. Days two through seven average 16 scenarios drawn from the usual weather frequencies with average supplier variation. Both plans use the same scenarios and include announced disruptions. Later weather and production can change deliveries, confidence, cash and service dates.
@@ -43,13 +73,16 @@ Fairhaven buys food directly from Cedar Farms, 47 km away. Choose the first pick
 
 ## Trucks and construction orders
 
-Each truck keeps its fleet number when reassigned. New games start with eight standards and a spare flatbed. Earlier saves keep every truck and assignment as a standard. Fleet sells all three bodies. Both the network and fleet assignment controls let you choose a specific truck and preview tomorrow’s changes before moving it.
+Each truck keeps its fleet number when reassigned. New games start with eight standards and a spare flatbed. Earlier saves keep every truck and assignment as a standard. Opening the North adds the fuel tanker to Fleet. Both the network and fleet assignment controls let you choose a specific truck and preview tomorrow’s changes before moving it.
 
-| Body | Food | Materials | Steel beams |
-| --- | ---: | ---: | ---: |
-| Standard | 12 pallets | 14 pallets | — |
-| Refrigerated | 10 pallets | 10 pallets | — |
-| Flatbed | 8 pallets | 18 pallets | 1 whole beam |
+Base capacities in pallets, except for whole steel beams, before weather and dock adjustments.
+
+| Body | Food | Materials | Steel beams | Heating fuel | Ammunition | Medicine |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Standard | 12 | 14 | — | 8 | — | 6 |
+| Refrigerated | 10 | 10 | — | 8 | — | 14 |
+| Flatbed | 8 | 18 | 1 | 8 | 12 | 6 |
+| Tanker | — | — | — | 22 | — | — |
 
 Steelworks cuts one beam from eight materials at loading. A flatbed delivers it directly to a market for $440. The mill’s ordinary depot pickup competes for the same stock. Giving the beam lane first dispatch can leave fewer materials for the depot. On food runs of at least 100 km, including the Cedar–Lakeside bypass, standards and flatbeds reserve five spaces for ice in all weather. Shorter food runs reserve four spaces only during heatwaves. A refrigerated truck still carries ten food pallets. Rain reduces loose-cargo capacity by two pallets. A beam always takes one full flatbed.
 
@@ -57,7 +90,7 @@ Construction spot orders begin on day 15. A market with at least 40 confidence t
 
 ## Plan for a changing network
 
-From day 10, the regional report lists incidents one or two operating days before they begin. Notices arrive at irregular intervals. Incidents last four to eight days and two can overlap. Road repairs can close food or materials lanes to either depot customer. Temporary receiving sites shift orders between markets and request an extra 10 pallets of the affected cargo each day. The Lakeside food bypass stays open during repairs on the depot route.
+From day 10, the regional report lists Valley incidents one or two operating days before they begin. Notices arrive at irregular intervals. Incidents last four to eight days and two can overlap. Road repairs can close food or materials lanes to either depot customer. Temporary receiving sites shift orders between markets and request an extra 10 pallets of the affected cargo each day. The Lakeside food bypass stays open during repairs on the depot route.
 
 A materials strike at either Bayport or Steelworks shifts pickup capacity to the other supplier. During Cedar harvest shortages, Letters offers one wholesale food lot per day for Crossroads and previews the cash and deliveries with or without it. Crossroads crew shortages limit outbound loads. Away work advances neither notice periods nor disruptions.
 
@@ -65,7 +98,7 @@ After the first two weeks, regional orders follow a six-week seasonal cycle. At 
 
 ## Competing with Tideway
 
-Each market reviews food and materials separately. Below 75% service for five consecutive days (three at 60 confidence or less), up to six daily pallets move to Tideway if its route is open and it filled its existing allocation of that cargo. Customers keep at least three pallets with the player when demand allows. The standing allocation persists through seasonal demand changes.
+Valley markets review food and materials separately. Below 75% service for five consecutive days (three at 60 confidence or less), up to six daily pallets move to Tideway if its route is open and it filled its existing allocation of that cargo. Customers keep at least three pallets with the player when demand allows. The standing allocation persists through seasonal demand changes.
 
 To win business back, tap the market on the atlas and bid for a trial. The customer puts up to three extra pallets a day on your trucks. Fill the whole allocation for five consecutive days to reclaim up to six daily pallets. Three days suffice if Tideway misses its own allocation during that streak. The bid preview shows tomorrow’s requested and deliverable quantities. Away work freezes the competition clock.
 

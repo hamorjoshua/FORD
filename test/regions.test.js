@@ -30,6 +30,18 @@ test('an opened region runs on the shared fleet and cash alongside the valley', 
   assert.equal(away.blocks, 3);
 });
 
+test('invitations arrive at the closing cash threshold, including the last day’s profit', () => {
+  for (const [id, state, threshold] of [
+    ['north', newGame(0), 18000],
+    ['front', openRegion(newGame(0), 'north'), 38000],
+  ]) {
+    const next = cash => advanceDay({ ...state, cash }, { breakdownRoll: () => 1 });
+    const opening = threshold - next(state.cash).report.profit;
+    assert.equal(next(opening - 1).regionOffers?.[id], undefined);
+    assert.equal(next(opening).regionOffers[id], state.day + 1);
+  }
+});
+
 test('invitations persist across low cash and each purchase charges once, in world order', async () => {
   const { newGame, advanceDay, buyRegion } = await import('../src/sim.js');
   let state = advanceDay({ ...newGame(0), cash: 70000 });
@@ -38,11 +50,11 @@ test('invitations persist across low cash and each purchase charges once, in wor
   const broke = { ...state, cash: 0 };
   assert.equal(buyRegion(broke, 'north'), broke);
   const opened = buyRegion(state, 'north');
-  assert.equal(opened.cash, state.cash - 15000);
+  assert.equal(opened.cash, state.cash - 9000);
   assert.equal(buyRegion(opened, 'north'), opened);
   state = advanceDay(opened);
   assert.equal(state.regionOffers.front, state.day);
-  assert.equal(buyRegion(state, 'front').cash, state.cash - 30000);
+  assert.equal(buyRegion(state, 'front').cash, state.cash - 13000);
 });
 
 test('regional draws preserve the Valley stream and tomorrow agrees with the dispatch', async () => {

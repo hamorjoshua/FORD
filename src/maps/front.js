@@ -32,7 +32,7 @@ const front = {
   theme: 'war',
 
   // Offered by letter once cash first reaches `cash` (after the North is open); opening costs `cost`.
-  unlock: { after: 'north', cash: 45000, cost: 30000 },
+  unlock: { after: 'north', cash: 38000, cost: 13000 },
 
   cargos: {
     ammunition: { name: 'Ammunition', short: 'Ammo', noun: 'ammunition', icon: 'boxes', color: '#646741', capacity: 0, rate: 66, stocked: true, trucks: { flatbed: 12 } },
@@ -88,8 +88,8 @@ const front = {
   serviceLane: 'convoy-railhead',
 
   producers: {
-    'dispensary': { cargo: 'medicine', amount: 14, storage: 42 },
-    'stores': { cargo: 'ammunition', amount: 14, storage: 42 },
+    'dispensary': { cargo: 'medicine', amount: 12, storage: 42 },
+    'stores': { cargo: 'ammunition', amount: 12, storage: 42 },
     'convoy-yard': { cargo: 'food', amount: 30, storage: 80 },
     'harlow-rail': { cargo: 'materials', amount: 28, storage: 80 },
   },
@@ -102,8 +102,8 @@ const front = {
   markets: ['garrison', 'field-hospital', 'millbrook'],
   orders: {
     garrison: { ammunition: 8, food: 10, materials: 12 },
-    'field-hospital': { medicine: 7, food: 8, materials: 6 },
-    millbrook: { food: 12 },
+    'field-hospital': { medicine: 7, food: 7, materials: 6 },
+    millbrook: { food: 10 },
   },
   // A large rear depot and two small forward dumps.
   depots: {

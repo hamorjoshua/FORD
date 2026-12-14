@@ -7,7 +7,25 @@ Both regions are playable through Letters. The original design brief is preserve
 - The North adds heating fuel, a tanker body, individual snow chains, and a Spring Pass shortcut available from day 64. Deep freeze raises each northern town’s fuel order by eight pallets.
 - The Front adds medical supplies, flatbed ammunition runs, Fort Ash convoy requisitions, West Dump relocations and a Ridge Dump expansion after 90 food pallets reach the original forward dumps. Freight earns 85% of the base pallet rates. The daily $150 retainer is split equally across ammunition and medicine orders, including temporary requisitions. Only fully supplied orders earn their share. Missing the hospital’s medicine order costs three extra confidence points.
 - Each open region draws its own conditions. The North and Front each rotate through three incidents independently, with letters arriving two days before disruptions begin. Both atlases have painted maps, traced roads, location and route banners, plates, and letterheads.
-- In four managed-fleet simulations, the North opened on days 35–40. Three reached the Front on days 90–94. One still had $28,174 on day 130. The simulations used Fairhaven, the quarry, truck purchases and route reviews every third day. These are examples of the sensitivity to fleet decisions.
+
+## Regional balance results
+
+Run `npm run balance:regions` for Day 180 and `npm run balance:regions -- 300` for Day 300. The script starts each seed with the normal opening fleet, sends the spare flatbed to Steelworks, buys a truck for Fairhaven and opens each region when offered. It books overhauls at 5,000 km, keeps $1,500 aside when buying regional trucks and follows a fixed purchase queue. It pairs compatible rear-area return jobs when possible. It skips optional bookings, extra sites and the Millbrook outbreak lane.
+
+The same six seeds and purchase queue reached the North on Days 44–86 before tuning. Only two runs reached the Front by Day 120, and seed 42 was still short on Day 180. The new invitation balances and fees leave $9,000 at the North threshold and $25,000 at the Front threshold for building the first routes.
+
+Pinecrest now packs 28 food pallets against 25 in base orders. Oilworks needs six materials pallets instead of eight, easing recovery while Ridge Mill restarts. Front medicine and ammunition producers each pack 12 per day, enough for standing critical orders at base demand. A simultaneous six-pallet rear requisition can require stored stock. Hospital and Millbrook food orders start at seven and ten pallets respectively.
+
+| Seed | North opens | Front opens | Valley fill | North fill | Front fill | Critical orders met | Cash on Day 180 |
+| ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 88913 | 41 | 104 | 77% | 67% | 52% | 77% | $32,665 |
+| 17 | 40 | 118 | 77% | 66% | 42% | 80% | $13,338 |
+| 42 | 69 | 162 | 75% | 58% | 14% | 54% | $10,483 |
+| 101 | 46 | 108 | 76% | 68% | 49% | 75% | $22,035 |
+| 2025 | 39 | 111 | 76% | 66% | 51% | 79% | $25,408 |
+| 123456 | 48 | 116 | 76% | 67% | 46% | 82% | $9,092 |
+
+Fill counts customer pallets delivered against road orders through Day 180, including the time spent building routes. Critical service counts fully met retainer orders. Seed 42 had only 18 dispatch days on the Front. By Day 300 all six fleets had 43 trucks, cumulative Front fill was 62–69% and critical service was 76–81%. Cash grew to $93,935–$267,814 after purchases stopped. These runs measure expansion pacing under one strategy. They leave late-game cash accumulation and the slowest opening as areas to watch.
 
 ## Original design brief
 
