@@ -54,6 +54,12 @@ export default {
     'convoy-yard': { cargo: 'food', amount: 30, storage: 80 },
     'harlow-rail': { cargo: 'materials', amount: 28, storage: 80 },
   },
+  dependencies: {
+    garrison: { needs: ['ammunition'], grace: 1, recovery: 2, closes: ['east-hospital-food'],
+      effect: 'County Road 15 closed' },
+    'field-hospital': { needs: ['medicine'], grace: 1, recovery: 2, producer: 'convoy-yard', output: 0.5,
+      effect: 'Convoy Yard food output halved' },
+  },
   markets: ['garrison', 'field-hospital', 'millbrook'],
   orders: {
     garrison: { ammunition: 8, food: 10, materials: 12 },

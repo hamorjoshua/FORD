@@ -425,7 +425,10 @@ function readyOrders(state) {
       const standing = terms === 'expanded' && cargo === (market === 'westbank' ? 'materials' : 'food') ? 4 : 0;
       const usual = Math.max(4, seasonalChange(state.day, market, cargo) + standing + 3 * tier + baseline + localCycle + loyalCustomers + temperature);
       const operating = cargo === 'heatingFuel' ? regionOf(market).operatingFuel?.[market] ?? 0 : 0;
-      const demand = Math.max(operating, terms === 'paused' ? 0 : usual);
+      // Keep critical supplies deliverable even when commercial orders pause.
+      const critical = regionOf(market).dependencies?.[market]?.needs.includes(cargo);
+      const minimum = operating || (critical ? Math.min(baseline, usual) : 0);
+      const demand = terms === 'paused' ? minimum : Math.max(operating, usual);
       state.report.withheld[market] += usual - demand;
       let roadOrder = demand;
       const port = MAP.imports[market];
@@ -445,6 +448,74 @@ function readyOrders(state) {
   return incoming;
 }
 
+// Apply yesterday's failures before loading. Today's deliveries can only affect later days.
+const dependencies = REGIONS.flatMap(region => Object.entries(region.dependencies ?? {}));
+
+function applyInfrastructure(state) {
+  const report = state.report;
+  report.infrastructure = {};
+  report.closedRoads = {};
+  report.outputFactors = {};
+  for (const [id, rule] of dependencies) {
+    const node = state.nodes[id];
+    if (!node) continue;
+    // An expansion road cannot break down before the player opens it.
+    if (rule.closes && !rule.closes.some(lane => state.lanes[lane])) continue;
+    const { recovery = 0, snowbound = false } = node.infrastructure ?? {};
+    report.infrastructure[id] = { grace: rule.grace, recovery, snowbound, effect: rule.effect };
+    if (recovery) {
+      if (rule.output !== undefined) report.outputFactors[rule.producer ?? id] = rule.output;
+      for (const lane of rule.closes ?? []) report.closedRoads[lane] = nodeName(id) + ' · ' + rule.effect;
+    }
+    if (snowbound) {
+      for (const lane of rule.snowRoad) report.closedRoads[lane] = nodeName(id) + ' needs fuel for snowploughs.';
+    }
+  }
+}
+
+function reviewInfrastructure(state) {
+  const report = state.report;
+  for (const [id, rule] of dependencies) {
+    const node = state.nodes[id];
+    const status = report.infrastructure[id];
+    if (!status) continue;
+    const prior = node.infrastructure ?? {};
+    const weather = weatherOf(state, id);
+    const missing = [];
+    if (!rule.weather || weather === rule.weather) {
+      for (const cargo of rule.needs) {
+        const local = report.imports[id]?.cargo === cargo ? report.imports[id].used : 0;
+        const supplied = report.marketDeliveries[id][cargo] + local;
+        const required = cargo === 'heatingFuel' ? regionOf(id).operatingFuel[id] : Math.ceil(report.demand[id][cargo] * 0.75);
+        if (supplied < required) missing.push(CARGOS[cargo].short + ' ' + supplied + '/' + required + ' plt');
+      }
+    }
+    const missed = missing.length ? (prior.missed ?? 0) + 1 : 0;
+    let recovery = Math.max(0, status.recovery - 1);
+    if (missed >= rule.grace || (missed && status.recovery)) recovery = rule.recovery;
+    // The port reopens after one day even if a freeze continues, so fuel can get through.
+    if (rule.temporary && status.recovery) recovery = 0;
+    const snowbound = Boolean(rule.snowRoad && weather === 'blizzard' && missed);
+    node.infrastructure = { missed, recovery, snowbound };
+    const cause = missing.join(', ');
+    let title = 'supply warning', change = '';
+    if (recovery && !status.recovery) {
+      title = 'supply failure';
+      change = rule.effect + ' from day ' + (state.day + 1);
+    } else if (status.recovery && !recovery) {
+      title = 'service restored';
+      change = 'Normal service resumes on day ' + (state.day + 1);
+    } else if (missed && !status.recovery) {
+      change = 'At risk: ' + rule.effect;
+    }
+    const extra = snowbound ? 'Snowploughs need fuel. Road closed for an extra day.' : '';
+    Object.assign(status, { missed, cause, change, extra });
+    if (change || extra) {
+      event(state, 'operations', nodeName(id) + ' · ' + title, [cause, change, extra].filter(Boolean).join('. '), id);
+    }
+  }
+}
+
 function pushSupply(state, projected, disruptions) {
   for (const [id, plant] of Object.entries(PRODUCERS)) {
     if (!state.nodes[id]) continue;
@@ -453,7 +524,8 @@ function pushSupply(state, projected, disruptions) {
     const variation = projected || id === 'quarry' ? 0 : Math.floor(random(regionOf(id) === HOME ? state : { seed: regionalSeed(state.day, allNodes.findIndex(n => n.id === id)) }) * 5) - 2;
     const diverted = disruptions.reduce((net, incident) =>
       net + (incident.relief === id ? incident.loss : 0) - (incident.supplier === id ? incident.loss : 0), 0);
-    const amount = clamp(plant.amount + variation - weatherLoss + diverted, 0, plant.storage - node.stock[plant.cargo]);
+    const factor = state.report.outputFactors[id] ?? 1;
+    const amount = clamp(Math.floor((plant.amount + variation - weatherLoss + diverted) * factor), 0, plant.storage - node.stock[plant.cargo]);
     state.report.produced[plant.cargo] += amount;
     node.stock[plant.cargo] += amount;
   }
@@ -563,7 +635,7 @@ function dispatch(state, order, disruptions, breakdownRoll) {
   const loadingRoom = Object.fromEntries(DEPOT_IDS.map(id => [id, Math.min(crewLimit(id), depotLoadingLimit(state, id))]));
 
   function closedForDispatch(lane) {
-    return CONDITIONS[weatherOf(state, lane.from)].closes?.includes(lane.id) ||
+    return Boolean(state.report.closedRoads[lane.id]) || CONDITIONS[weatherOf(state, lane.from)].closes?.includes(lane.id) ||
       disruptions.some(d => d.lane === lane.id || d.closedDepot === lane.from || d.closedDepot === lane.to);
   }
 
@@ -927,8 +999,10 @@ export function advanceDay(previous, { depotFoodLossFactor = 1, projectedWeather
     if (contract.kind === 'rush') market[contract.cargo] = Math.max(market[contract.cargo], contract.quantity);
   }
   state.report.orders = structuredClone(order);
+  applyInfrastructure(state);
   pushSupply(state, Boolean(projectedWeather), disruptions);
   dispatch(state, order, disruptions, breakdownRoll);
+  reviewInfrastructure(state);
   settleMarkets(state);
   settleContracts(state);
   if (MAP.story) {

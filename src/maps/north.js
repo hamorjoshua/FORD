@@ -62,6 +62,17 @@ export default {
     ridgemill: { cargo: 'materials', amount: 26, storage: 70 },
   },
   operatingFuel: { pinecrest: 4, ridgemill: 4, oilworks: 4, frostport: 4, alderfalls: 4 },
+  dependencies: {
+    pinecrest: { needs: ['heatingFuel'], grace: 2, recovery: 2, output: 0.5, effect: 'Food output halved',
+      snowRoad: ['pinecrest-summit', 'summit-pinecrest-heatingFuel'] },
+    ridgemill: { needs: ['heatingFuel'], grace: 2, recovery: 2, output: 0, effect: 'Mill stopped',
+      snowRoad: ['ridgemill-hollow', 'hollow-ridgemill-heatingFuel'] },
+    oilworks: { needs: ['heatingFuel', 'food', 'materials'], grace: 2, recovery: 2, output: 0.5, effect: 'Fuel output halved' },
+    frostport: { needs: ['heatingFuel'], grace: 2, recovery: 1, weather: 'deep-freeze', temporary: true,
+      closes: ['summit-frostport-food', 'summit-frostport-materials', 'summit-frostport-heatingFuel', 'frostport-summit-heatingFuel'],
+      effect: 'Frostport road closed for one day' },
+    alderfalls: { needs: ['heatingFuel'], grace: 2, recovery: 2, closes: ['spring-pass'], effect: 'Spring Pass closed' },
+  },
   markets: ['frostport', 'alderfalls', 'oilworks', 'pinecrest', 'ridgemill'],
   orders: {
     pinecrest: { heatingFuel: 4 },

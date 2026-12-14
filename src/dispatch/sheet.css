@@ -1117,3 +1117,10 @@ dialog:has(.route-sheet) .modal-head h2 {
 }
 .report-grid .report-tile:active { background: var(--paper-200); }
 .week-card { border-top: 3px solid var(--ochre); }
+
+.infrastructure-link { display: block; width: 100%; padding: 0; background: none; border: 0; }
+.infrastructure-status {
+  display: grid; gap: 3px; margin: 6px 0 10px; padding: 8px 10px; text-align: left;
+  border-left: 3px solid var(--status-amber); background: var(--status-amber-tint);
+  color: var(--ink-900); font: 400 12px/1.4 var(--sans);
+}
