@@ -11,13 +11,13 @@ function foodCause(state) {
   return shortageCause(state, forecast, gap);
 }
 
-test('day 10 opens the unstaffed Cedar bypass that can fill Lakeside’s four-pallet shortfall', () => {
+test('day 10 opens the unstaffed Cedar bypass that can fill Lakeside’s three-pallet shortfall', () => {
   let state = newGame();
   while (state.day < 10) state = advanceDay(state);
   const forecast = forecastDay(state);
   const bypass = 'cedar-lakeside';
   const gap = forecast.shortage.find(g => g.nodeId === 'lakeside' && g.cargo === 'food');
-  assert.equal(gap.quantity, 4);
+  assert.equal(gap.quantity, 3);
   assert.equal(forecast.lanes[bypass].assigned, 0);
   assert.equal(forecast.lanes[bypass].stock, 48);
   const cause = shortageCause(state, forecast, gap);
@@ -118,7 +118,7 @@ test('day-7 heatwave weighs the depot feeder and explains a direct run to the ot
   const forecast = forecastDay(state);
   assert.equal(forecast.weather, 'heatwave');
   assert.deepEqual(forecast.shortage.filter(g => g.cargo === 'food').map(g => [g.nodeId, g.quantity]),
-    [['lakeside', 11], ['northmarket', 6]]);
+    [['northmarket', 10], ['lakeside', 7]]);
   const gap = forecast.shortage.find(g => g.nodeId === 'northmarket' && g.cargo === 'food');
   const cause = shortageCause(state, forecast, gap);
   assert.equal(cause.lane.id, 'cedar-lakeside');

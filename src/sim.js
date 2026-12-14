@@ -1,3 +1,4 @@
+import { allocateStock, redistributeReturns } from './allocation.js';
 import { recordWear, wearKm, WEAR_WARNING, REPAIR_COST } from './upkeep.js';
 import { SITES, reviewGrowth, reviewExpansions, siteOpen } from './growth.js';
 import { RIVAL_DAY, splitOrders, dispatchRival, reviewShares } from './rival.js';
@@ -592,28 +593,14 @@ export function depotLoadingLimit(state, id) {
   return room ? Math.floor(room * (factor ?? 1)) : Infinity;
 }
 
-// Give each eligible route a pallet per round, up to its order and truck space.
-// Dispatch order breaks ties when there are too few pallets for a complete round.
-function firstShare(available, claims) {
-  const loads = claims.map(() => 0);
-  let left = Math.min(available, claims.reduce((total, claim) => total + claim, 0));
-  while (left > 0) {
-    for (let i = 0; i < claims.length && left > 0; i++) {
-      if (loads[i] < claims[i]) {
-        loads[i]++;
-        left--;
-      }
-    }
-  }
-  return loads[0];
-}
-
 function dispatch(state, order, disruptions, breakdownRoll) {
   // Stock at each stop once production is in and before the first truck loads.
   state.report.loadingStock = Object.fromEntries(Object.entries(state.nodes)
     .filter(([, node]) => node.stock).map(([id, node]) => [id, { ...node.stock }]));
   const lanes = activeLanes(state);
-  const laneOrder = [...lanes].sort((a, b) => Number(b.id === state.priority) - Number(a.id === state.priority));
+  // Keep supplier pickup policies separate from depot loading priority.
+  const priority = lane => Number(lane.id === state.priority);
+  const laneOrder = [...lanes].sort((a, b) => (isDepot(b.from) ? 0 : priority(b)) - (isDepot(a.from) ? 0 : priority(a)));
   if (state.nodes.fairhaven) {
     // Preserve non-Cedar departures' positions. Cedar's queue owns only farm loading.
     const first = firstCedarPickup(state);
@@ -639,18 +626,64 @@ function dispatch(state, order, disruptions, breakdownRoll) {
       disruptions.some(d => d.lane === lane.id || d.closedDepot === lane.from || d.closedDepot === lane.to);
   }
 
-  // Share a depot's scarce stock among staffed customer runs. Cap each claim by what
-  // can actually be carried and ordered. A nominated priority run still draws first.
-  const depotQueues = new Map();
-  const sharing = new Set();
-  for (const lane of laneOrder) {
-    if (!isDepot(lane.from) || isDepot(lane.to) || !working[lane.id].length || closedForDispatch(lane)) continue;
-    const key = lane.from + '/' + lane.cargo;
-    if (!depotQueues.has(key)) depotQueues.set(key, []);
-    const weather = weatherOf(state, lane.from);
-    const capacity = working[lane.id].reduce((n, truck) =>
-      n + truckPayload(truck.type, lane, weather, state.loadingDock, truck.chains), 0);
-    depotQueues.get(key).push({ lane, capacity });
+  const paired = new Map();
+  for (const home of lanes) {
+    for (const [id, target] of Object.entries(state.lanes[home.id].returns ?? {})) {
+      if (!paired.has(target)) paired.set(target, []);
+      paired.get(target).push({ homeId: home.id, id: Number(id) });
+    }
+  }
+
+  // Reserve stock for both legs before the loading crew starts. A truck can only
+  // collect a return load if its main trip has freight and room at the destination.
+  const payloadFor = (truck, lane) => truckPayload(truck.type, lane, weatherOf(state, lane.from), state.loadingDock, truck.chains);
+  const depotRoom = (to, cargo) => Math.max(0, depotLimit(to, cargo) - state.nodes[to].stock[cargo]);
+  const returning = new Map();
+  for (const lane of lanes) {
+    if (!isDepot(lane.to) || !state.lanes[lane.id].returns || closedForDispatch(lane)) continue;
+    let available = Math.min(state.nodes[lane.from].stock[lane.cargo], depotRoom(lane.to, lane.cargo));
+    for (const truck of working[lane.id]) {
+      const loaded = Math.min(available, payloadFor(truck, lane));
+      if (loaded) returning.set(truck.id, truck);
+      available -= loaded;
+    }
+  }
+
+  const pools = new Map();
+  const allocations = {};
+  state.report.allocations = allocations;
+  for (const lane of lanes) {
+    const { id, from, to, cargo } = lane;
+    if (!isDepot(from) || closedForDispatch(lane)) continue;
+    const requested = isDepot(to) ? depotRoom(to, cargo) : order[to]?.[cargo];
+    if (!requested) continue;
+    const trucks = [...working[id], ...(paired.get(id) ?? []).map(p => returning.get(p.id)).filter(Boolean)];
+    const capacity = trucks.reduce((sum, truck) => sum + payloadFor(truck, lane), 0);
+    if (!capacity) continue;
+    const groups = MAP.depots[from].allocation ?? [{ name: 'Downstream depots', kind: 'depot' }];
+    const index = groups.findIndex(group => group.nodes?.includes(to) || (group.kind === 'depot' && isDepot(to)));
+    const tier = index < 0 ? groups.length : index;
+    const key = from + '/' + cargo;
+    if (!pools.has(key)) pools.set(key, []);
+    pools.get(key).push({ id, from, to, cargo, order: requested, capacity, tier, group: groups[tier]?.name ?? 'Customers' });
+  }
+  for (const claims of pools.values()) {
+    const { from, cargo } = claims[0];
+    const shares = allocateStock(state.nodes[from].stock[cargo], claims);
+    const highest = claims.reduce((a, b) => a.tier <= b.tier ? a : b);
+    const scarce = claims.length > 1 && claims.some(c => shares.get(c.to) < Math.min(c.order, c.capacity));
+    for (const claim of claims) {
+      const share = shares.get(claim.to);
+      allocations[claim.id] = { ...claim, share, scarce, ahead: highest.tier < claim.tier ? highest.group : null };
+    }
+  }
+
+  // Crew order can limit what actually loads, but never changes stock entitlement.
+  const allowance = {};
+  const crewOrder = lanes.filter(l => isDepot(l.from)).sort((a, b) => priority(b) - priority(a));
+  for (const { id, from } of crewOrder) {
+    allowance[id] = Math.min(allocations[id]?.share ?? 0, loadingRoom[from]);
+    loadingRoom[from] -= allowance[id];
   }
 
   for (const lane of laneOrder) {
@@ -662,7 +695,7 @@ function dispatch(state, order, disruptions, breakdownRoll) {
     const weather = weatherOf(state, from);
     const condition = CONDITIONS[weather];
     const loads = working[id].map(truck => ({
-      truck, payload: truckPayload(truck.type, lane, weather, state.loadingDock, truck.chains),
+      truck, payload: payloadFor(truck, lane),
     }));
     const truckCapacity = loads.reduce((n, load) => n + load.payload, 0);
     const source = CARGOS[cargo].madeFrom ?? cargo;
@@ -671,25 +704,10 @@ function dispatch(state, order, disruptions, breakdownRoll) {
     const remaining = beam ? state.report.beams[to].ordered : order[to]?.[cargo] ??
       Math.max(0, depotLimit(to, cargo) - state.nodes[to].stock[cargo] - inbound[to][cargo]);
     const closed = closedForDispatch(lane);
-    const room = isDepot(from) ? loadingRoom[from] : Infinity;
-    const capacity = closed ? 0 : Math.min(truckCapacity, room);
-    let quantity = Math.min(capacity, stock, remaining);
-    const queue = depotQueues.get(from + '/' + cargo);
-    if (queue?.[0]?.lane.id === id) {
-      queue.shift();
-      if (id !== state.priority && quantity > 0 && queue.length) {
-        const claims = queue.map(({ lane, capacity }) => Math.min(capacity, order[lane.to]?.[cargo] ?? 0));
-        const available = Math.min(stock, room);
-        const waiting = claims.filter(n => n > 0);
-        // Preserve the normal queue unless it would exhaust the pool before
-        // the last staffed customer. Then share through the rest of this queue.
-        const aheadOfLast = waiting.slice(0, -1).reduce((sum, n) => sum + n, quantity);
-        if (waiting.length && aheadOfLast >= available) sharing.add(queue);
-        if (sharing.has(queue)) quantity = firstShare(available, [quantity, ...waiting]);
-      }
-    }
-    const crewLimited = !closed && quantity < Math.min(truckCapacity, stock, remaining) && quantity === room;
-    if (isDepot(from)) loadingRoom[from] -= quantity;
+    const allowed = allowance[id] ?? Infinity;
+    const crewLimited = allowed < Math.min(allocations[id]?.share ?? 0, truckCapacity, remaining);
+    const capacity = closed ? 0 : crewLimited ? allowed : truckCapacity;
+    const quantity = Math.min(capacity, stock, remaining, allowed);
     let left = quantity, dockExtra = 0;
     const drivers = [];
     const manifest = [];
@@ -706,7 +724,7 @@ function dispatch(state, order, disruptions, breakdownRoll) {
     const price = FUEL_RATE * (weather === 'fuel-spike' ? FUEL_SPIKE : condition.fuel ?? 1);
     const fuel = Math.round(dispatched * km * 2 * price);
     const blocked = closed ? 'closed' : crewLimited ? 'crew' : quantity ? null : beam && remaining && !truckCapacity
-      ? 'flatbed' : !assigned ? 'unassigned' : !working[id].length ? 'maintenance' : !stock ? 'stock' : 'demand';
+      ? 'flatbed' : !assigned ? 'unassigned' : !working[id].length ? 'maintenance' : !stock || (remaining && allocations[id]?.share === 0) ? 'stock' : 'demand';
     state.report.lanes[id] = { assigned, dispatched, truckCapacity, capacity, quantity, fuel, blocked, inShop, stock, remaining, drivers,
       longHaulIce: !condition.noIce && Boolean(CARGOS[cargo].chilled) && km >= LONG_HAUL_KM,
       coolingLoss: working[id].reduce((sum, t) => sum + iceSpaces(t.type, lane, weather), 0),
@@ -724,39 +742,68 @@ function dispatch(state, order, disruptions, breakdownRoll) {
     deliver(lane, quantity, dispatched);
   }
 
-  // Load shared trucks after primary departures, using the stock and orders still available.
-  const paired = new Map();
-  for (const home of lanes) {
-    for (const [id, target] of Object.entries(state.lanes[home.id].returns ?? {})) {
-      if (!paired.has(target)) paired.set(target, []);
-      paired.get(target).push({ homeId: home.id, id: Number(id) });
+  // Several suppliers can be competing for the same space at the receiving
+  // depot. Only now do we know which trucks actually made the outward trip.
+  const arrivals = new Map();
+  for (const [id, pairs] of paired) {
+    const run = state.report.lanes[id];
+    if (!run) continue;
+    run.assigned += pairs.length;
+    if (run.blocked === 'closed') continue;
+    const trucks = [];
+    for (const pair of pairs) {
+      const outward = state.report.lanes[pair.homeId].trucks.find(t => t.id === pair.id && t.loaded);
+      if (outward) trucks.push({ outward, truck: state.fleet.find(t => t.id === pair.id) });
     }
+    arrivals.set(id, trucks);
   }
+  for (const claims of pools.values()) {
+    if (!claims.some(c => paired.has(c.id))) continue;
+    const { from, cargo } = claims[0];
+    const returns = claims.map(({ id }) => {
+      const lane = lanes.find(l => l.id === id);
+      const capacity = (arrivals.get(id) ?? []).reduce((sum, t) => sum + payloadFor(t.truck, lane), 0);
+      // A crew delay doesn't release the primary truck's stock entitlement.
+      const primary = Math.min(allocations[id].share, state.report.lanes[id].truckCapacity);
+      const crewUsed = Math.min(primary, allowance[id]);
+      loadingRoom[from] += allowance[id] - crewUsed;
+      allowance[id] = crewUsed;
+      return { ...allocations[id], primary, capacity };
+    });
+    const final = redistributeReturns(state.report.loadingStock[from][cargo], returns);
+    for (const c of returns) allocations[c.id].share = final.get(c.to);
+  }
+  for (const { id, from } of crewOrder) {
+    if (!arrivals.has(id) || !allocations[id]) continue;
+    const extra = Math.min(loadingRoom[from], allocations[id].share - allowance[id]);
+    allowance[id] += extra;
+    loadingRoom[from] -= extra;
+  }
+
   for (const lane of laneOrder) {
     const { id, from, to, cargo } = lane;
     const run = state.report.lanes[id];
-    for (const pair of paired.get(id) ?? []) {
-      const truck = state.fleet.find(t => t.id === pair.id);
-      const homeId = pair.homeId;
-      run.assigned++;
-      const outward = state.report.lanes[homeId].trucks.find(t => t.id === truck.id && t.loaded && !t.backhauling);
-      if (!outward || run.blocked === 'closed') continue;
-      const payload = truckPayload(truck.type, lane, weatherOf(state, from), state.loadingDock, truck.chains);
-      const room = loadingRoom[from] ?? Infinity;
+    for (const { outward, truck } of arrivals.get(id) ?? []) {
+      const payload = payloadFor(truck, lane);
+      const room = (allowance[id] ?? Infinity) - run.quantity;
       const remaining = order[to]?.[cargo] ?? (depotLimit(to, cargo) - state.nodes[to].stock[cargo] - inbound[to][cargo]);
       const loaded = Math.max(0, Math.min(payload, room, state.nodes[from].stock[cargo], remaining));
       run.truckCapacity += payload;
-      run.capacity += Math.min(room, payload);
+      const crewLimited = allowance[id] < allocations[id]?.share;
+      run.capacity += crewLimited ? Math.min(room, payload) : payload;
+      if (crewLimited && loaded < payload && loaded === room) run.blocked = 'crew';
       run.trucks.push({ id: truck.id, type: truck.type, capacity: payload, loaded, backhauling: true });
-      if (!loaded) continue;
+      if (!loaded) {
+        if (!run.quantity && run.blocked !== 'crew') run.blocked = remaining ? 'stock' : 'demand';
+        continue;
+      }
       outward.returnLoad = loaded;
       outward.returnCargo = cargo;
-      run.blocked = null;
+      if (run.blocked !== 'crew') run.blocked = null;
       run.quantity += loaded;
       run.dispatched++;
       run.drivers.push(truck.id);
       state.nodes[from].stock[cargo] -= loaded;
-      if (isDepot(from)) loadingRoom[from] -= loaded;
       deliver(lane, loaded, 1);
     }
   }

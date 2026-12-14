@@ -281,7 +281,7 @@ export const rules = {
   sites: {
     title: 'Sites',
     paragraphs: [
-      'First dispatch replaces the current priority. With the current priority, existing depot market lanes load ahead of this route.',
+      'First dispatch moves this route to the front of the loading queue. Depot stock shares still follow the depot’s allocation rules.',
       'While you wait, Tideway can earn eight daily pallets by delivering three four-pallet samples. Expanded Tideway reserves samples ahead of regular runs.',
       Object.values(SITES)
         .map((site) => (site.node?.name ?? site.name) + ' · ' + site.terms)

@@ -222,6 +222,13 @@ function assignToRoute(id, targetLaneId = laneId) {
 // What changes this route tomorrow, as a bar at the top of its screen: weather and ice that
 // take truck space, the loading dock that adds it, fuel prices, closures, loading limits and
 // supply cut at the route's source. Nothing shows on an ordinary day.
+function allocationNotes(matches) {
+  return Object.values(forecast.allocations).filter(a => matches(a) && a.scarce).map(a => {
+    const reason = a.ahead ? a.ahead + ' have priority.' : 'Stock is shared by order size within each group.';
+    return `<p class="allocation-note">${CARGOS[a.cargo].name} · ${short[a.from]} allocated <b>${a.share} of ${a.order} ${unitShort(a.cargo)}</b> to ${short[a.to]}. ${reason}</p>`;
+  }).join('');
+}
+
 function infrastructureStatus(id) {
   const status = forecast.infrastructure[id];
   if (!status) return '';
@@ -328,6 +335,7 @@ function roadForecast(lanes) {
     const rule = regionOf(id).dependencies[id];
     return affected.has(id) || affected.has(rule.producer) || lanes.some(l => rule.closes?.includes(l.id));
   }).map(infrastructureStatus).join('');
+  const allocation = allocationNotes(a => lanes.some(l => l.id === a.id));
   const conds = lanes.map(l=>routeConditions(l,forecast.lanes[l.id]));
   const notices = conds.map(c=>c.items), pills = conds.map(c=>c.pills);
   const shared = notices[0].filter(item=>notices.every(list=>list.includes(item)));
@@ -340,7 +348,7 @@ function roadForecast(lanes) {
       content: pillRow(pills[i].filter(p=>!sharedPills.includes(p)))+list(notices[i].filter(item=>!shared.includes(item)))+chain,
     }) + routeRoster(l);
   }).join('');
-  return forecastBox(forecast.day,pillRow(sharedPills)+warnings+list(shared)+boxes,'road-forecast');
+  return forecastBox(forecast.day,pillRow(sharedPills)+warnings+allocation+list(shared)+boxes,'road-forecast');
 }
 // Debug mode: the red Debug button beside Board, shown in every copy of the game while it is in
 // development. Set SHOW_DEBUG to false before release; ?debug still turns it on for one device.
@@ -892,7 +900,8 @@ function panelContent(kind, key) {
     const warnings = Object.keys(forecast.infrastructure)
       .filter(id => id === key || regionOf(id).dependencies[id].producer === key)
       .map(infrastructureStatus).join('');
-    const projection = pillRow(pills)+warnings+stationDetails(state,forecast,key)+(pills.length?'':noticeFoot);
+    const allocation = allocationNotes(a => a.from === key || a.to === key);
+    const projection = pillRow(pills)+warnings+allocation+stationDetails(state,forecast,key)+(pills.length?'':noticeFoot);
     const direction = depot ? '' : forecast.demand[key] ? 'receiving' : 'dispatch';
     return [names[key],banner+confidence+forecastBox(forecast.day,projection,'',direction)+(depot?depotNextDay(state,forecast,key)+depotOps(key):'')];
   }

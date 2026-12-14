@@ -1,5 +1,12 @@
 import { carried } from './offers.js';
 
+const allocation = [
+  { name: 'Forward dumps', kind: 'depot' },
+  { name: 'Military customers', nodes: ['garrison', 'field-hospital'] },
+  { name: 'Rear defence', nodes: ['harlow-rail', 'convoy-yard', 'stores', 'dispensary'] },
+  { name: 'Civilians', nodes: ['millbrook'] },
+];
+
 export default {
   id: 'front',
   name: 'The Front',
@@ -68,9 +75,9 @@ export default {
   },
   // A large rear depot and two small forward dumps.
   depots: {
-    railhead: { limit: { medicine: 50, ammunition: 50, food: 80, materials: 80 }, opening: { food: 30, materials: 30 } },
-    'dump-east': { dailyLoading: 36, limit: { ammunition: 24, food: 30, materials: 30 }, opening: { food: 8, materials: 8 } },
-    'dump-west': { dailyLoading: 32, limit: { medicine: 24, food: 26, materials: 20 }, opening: { food: 8, materials: 4 } },
+    railhead: { allocation, limit: { medicine: 50, ammunition: 50, food: 80, materials: 80 }, opening: { food: 30, materials: 30 } },
+    'dump-east': { allocation, dailyLoading: 36, limit: { ammunition: 24, food: 30, materials: 30 }, opening: { food: 8, materials: 8 } },
+    'dump-west': { allocation, dailyLoading: 32, limit: { medicine: 24, food: 26, materials: 20 }, opening: { food: 8, materials: 4 } },
   },
 
   weather: [[0.55, 'clear'], [0.75, 'mud'], [0.87, 'rationing'], [0.95, 'air-raid'], [1, 'shelling']],
@@ -84,7 +91,7 @@ export default {
   expansions: {
     'ridge-dump': {
       node: { id: 'ridge-dump', name: 'Ridge Dump', kind: 'depot', x: 79, y: 36, icon: 'warehouse' },
-      depot: { dailyLoading: 18, limit: { food: 24 }, opening: { food: 8 } },
+      depot: { allocation, dailyLoading: 18, limit: { food: 24 }, opening: { food: 8 } },
       cost: 3200, offer: carried(['railhead-east-food', 'railhead-west-food'], 90, 'forward food pallets'),
       terms: 'The line has moved. Establish a forward dump on the ridge to supply Fort Ash by a second road.',
       lanes: [

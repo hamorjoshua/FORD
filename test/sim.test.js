@@ -38,8 +38,8 @@ test('a priority preview matches regular market deliveries, profit and settled c
   const ordinary = forecastDay(state);
   const proposed = forecastDay(switched);
   const bridge = state.contracts.find(({ kind }) => kind === 'rush');
-  assert.deepEqual([regularPallets(ordinary, 'lakeside'), regularPallets(proposed, 'lakeside')], [13, 17]);
-  assert.deepEqual([projectedProgress(ordinary, bridge), projectedProgress(proposed, bridge)], [22, 18]);
+  assert.deepEqual([regularPallets(ordinary, 'lakeside'), regularPallets(proposed, 'lakeside')], [16, 16]);
+  assert.deepEqual([projectedProgress(ordinary, bridge), projectedProgress(proposed, bridge)], [19, 19]);
   assert.deepEqual(forecastDay(setPriority(switched, lakeMaterials)), ordinary);
   const actual = advanceDay(switched);
   assert.equal(actual.cash - state.cash, proposed.profit);
@@ -110,7 +110,7 @@ test('depot cooling preserves only stored food after dispatch in ordinary weathe
   assert.throws(() => advanceDay(state, { depotFoodLossFactor: -1 }), RangeError);
 });
 
-test('assignment, routing priority, and a direct bypass change the distribution', () => {
+test('assignment and a direct bypass change distribution while crew priority preserves stock shares', () => {
   const initial = newGame(0);
   const withSpare = assignTrucks(initial, NORTH_FOOD, 1);
   assert.equal(idleTrucks(withSpare), 0);
@@ -132,10 +132,10 @@ test('assignment, routing priority, and a direct bypass change the distribution'
   lowStock.nodes.crossroads.stock.food = 10;
   const defaultSchedule = forecastDay(lowStock);
   const prioritizeLakeside = forecastDay(setPriority(lowStock, LAKE_FOOD));
-  assert.equal(defaultSchedule.marketDeliveries.northmarket.food, 5);
-  assert.equal(defaultSchedule.marketDeliveries.lakeside.food, 5);
-  assert.equal(prioritizeLakeside.marketDeliveries.northmarket.food, 0);
-  assert.equal(prioritizeLakeside.marketDeliveries.lakeside.food, 10);
+  assert.equal(defaultSchedule.marketDeliveries.northmarket.food, 6);
+  assert.equal(defaultSchedule.marketDeliveries.lakeside.food, 4);
+  assert.equal(prioritizeLakeside.marketDeliveries.northmarket.food, 6);
+  assert.equal(prioritizeLakeside.marketDeliveries.lakeside.food, 4);
   assert.ok(prioritizeLakeside.lanes['cedar-crossroads'].quantity > 0);
 });
 
@@ -152,11 +152,11 @@ test('two assigned Westbank trucks can draw from the same materials pile as the 
   state.serviceDue = 0;
   const report = forecastDay(state);
   assert.equal(report.lanes[west].truckCapacity, 28);
-  assert.deepEqual([north, 'crossroads-lakeside-materials', west].map(id => report.lanes[id].quantity), [9, 8, 8]);
+  assert.deepEqual([north, 'crossroads-lakeside-materials', west].map(id => report.lanes[id].quantity), [10, 6, 9]);
   assert.deepEqual(advanceDay(state).report.shipments, report.shipments);
 
   const priority = forecastDay(setPriority(state, west)).lanes[west];
-  assert.equal(priority.quantity, priority.remaining);
+  assert.equal(priority.quantity, report.lanes[west].quantity);
   state.nodes.crossroads.stock.materials = 80;
   const ample = forecastDay(state).lanes[west];
   assert.equal(ample.quantity, ample.remaining);
@@ -343,6 +343,8 @@ test('older fair-date offers without a kind keep their original delivery terms',
 
 test('the bridge crew books one full day and competes with the fair for the spare', () => {
   const dayFour = until(newGame(0), 4);
+  // Supply both orders so the spare truck is the binding constraint.
+  dayFour.nodes.crossroads.stock.materials = 30;
   const rush = dayFour.offers.find(({ kind }) => kind === 'rush');
   const fair = dayFour.offers.find(({ kind }) => kind === 'surplus');
   assert.equal(rush.dueDay, fair.dueDay);
@@ -376,6 +378,7 @@ test('bridge progress retains only the best day across reloads and the final day
   assert.equal(missed.contracts[0].status, 'failed');
   assert.equal(missed.contracts[0].delivered, Math.max(partial.contracts[0].delivered, contractPallets(missed.report, offer)));
   assert.equal(missed.report.contracts, -offer.penalty);
+  restored.nodes.crossroads.stock.materials = 32; // Cover the bridge and Lakeside on the final day.
   const saved = advanceDay(assignTrucks(restored, 'crossroads-northmarket-materials', 1));
   assert.equal(saved.contracts[0].status, 'completed');
   assert.equal(saved.report.contracts, offer.reward);
@@ -527,6 +530,7 @@ test('keeping Northmarket served preserves confidence through day 60', () => {
 test('a saved 48-pallet food offer retains the order volume needed to complete it', () => {
   const state = newGame(0);
   const offer = state.offers.find(order => order.nodeId === 'northmarket');
+  state.nodes.crossroads.stock.food += 4; // Cover Lakeside’s share alongside the legacy booking.
   Object.assign(offer, { quantity: 48, reward: 606, penalty: 312 });
   const accepted = acceptContract(JSON.parse(JSON.stringify(state)), offer.id);
   const result = until(assignTrucks(accepted, NORTH_FOOD, 1), offer.dueDay);

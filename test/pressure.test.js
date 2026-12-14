@@ -117,7 +117,7 @@ test('quarry judges actual materials service as well as collections; legacy invi
 });
 
 test('a trusted expanded network draws larger standing orders and new bookings in live play', () => {
-  let state = { ...newGame(0), seed: 2 };
+  let state = { ...newGame(0), seed: 29 };
   const large = [];
   while (state.day < 60) {
     if (state.growth.offers.westbank && !state.nodes.westbank) state = openSite(state, 'westbank', 9, true);

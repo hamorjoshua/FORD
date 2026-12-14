@@ -7,6 +7,18 @@ company has opened. `valley.js` is the home region; `north.js` adds the snowboun
 The order regions sit in is `WORLD` in `index.js`. A region joins a game through
 `openRegion(state, id)` in `sim.js`. In normal play the closing balance triggers a persistent invitation in Letters. Accepting it charges the opening cost. Add `?regions=all` to preview every region.
 
+## Depot stock allocation
+
+A depot can set an ordered `allocation` array. Each group has a display `name` and either
+`kind: 'depot'` or a list of destination IDs in `nodes`. The first matching group wins.
+Unlisted destinations share the last tier. Without a policy, downstream depots come first,
+then customers. The Front defines its four groups in `front.js`.
+
+Each cargo is divided by order size within a tier. A receiving depot requests its free storage
+space. Whole pallets go to the largest fractional remainders, with destination ID breaking ties.
+Only usable truck space counts, including paired returns. First dispatch controls the loading
+crew queue after the depot has reserved stock.
+
 ## Adding a map
 
 1. Copy `valley.js` to a new file, e.g. `north.js`, and give it its own `id` and `name`.

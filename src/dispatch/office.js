@@ -53,7 +53,7 @@ export function commitments(state) {
 }
 export const memos = [
   ['stock','Overnight staging','Freight collected today stays in the depot bins until the next dispatch. Compare both days before moving a supply truck.',(s,f)=>f.shortage.some(g=>DEPOT_IDS.reduce((n,id)=>n+(s.nodes[id]?.stock[g.cargo]??0),0)<g.quantity)],
-  ['priority','First dispatch','If one customer route would take the last pallets, the depot shares that cargo among staffed customer routes. A priority route still draws first. Set it with Priority on a route’s screen.',(s,f)=>Object.values(f.lanes).some(l=>l.blocked==='crew'||l.blocked==='stock')],
+  ['priority','First dispatch','Depots supply downstream depots first, then share stock by order size within each priority group. First dispatch gives a route earlier access to the loading crew without changing its stock allocation.',(s,f)=>Object.values(f.lanes).some(l=>l.blocked==='crew'||l.blocked==='stock')],
   ['rain','Wet roads','Rain takes two spaces per truck. Check each load before promising the balance.',(s,f)=>s.day>1&&f.weather==='rain'],
   ['ice','Long food runs','Ice takes space on long food runs. Refrigerated bodies keep their food capacity.',(s,f)=>Object.values(f.lanes).some(l=>l.longHaulIce&&l.dispatched)],
   ['wear','Workshop call','Wear starts raising breakdown risk at 5,400 km. An overhaul costs one shop day.',s=>s.fleet.some(t=>wearKm(t)>=4400)],

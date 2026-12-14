@@ -1124,3 +1124,8 @@ dialog:has(.route-sheet) .modal-head h2 {
   border-left: 3px solid var(--status-amber); background: var(--status-amber-tint);
   color: var(--ink-900); font: 400 12px/1.4 var(--sans);
 }
+
+.forecast-box .allocation-note {
+  margin: 6px 0 10px; padding: 7px 10px; border-left: 3px solid var(--rule-hard);
+  background: var(--paper-200); color: var(--ink-900); font: 400 12px/1.4 var(--sans);
+}
