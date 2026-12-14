@@ -157,6 +157,7 @@ dialog .panel-body > :first-child { margin-top: 0; }
   font: 700 10.5px/14px var(--sans); letter-spacing: .07em; text-transform: uppercase; }
 .station-detail .cargo-box h4 .band-figure { font: 700 13px var(--sans); letter-spacing: 0; text-transform: none; color: var(--ink-900); }
 .station-detail .cargo-box h4 .band-figure small { font: 400 11.5px var(--sans); color: var(--ink-600); margin-right: 2px; }
+.band-figure .fulfilled { margin-left: 6px; }
 .station-detail .sum { margin: 0; padding: 0; border: 0; }
 .station-detail .sum .formline { border-bottom: 0; }
 .station-detail .sum .part { padding: 3px 0; }

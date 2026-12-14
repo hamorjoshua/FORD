@@ -266,15 +266,19 @@ function routeRow(lane, forecast, outbound) {
 // Each commodity card addresses its own simulation lane.
 // On the route sheet the load area opens the assignment popup; inside that popup (sheet false)
 // it is the drop target for truck chips, with no header actions.
-export function routeLoadCargo(lane, forecast, { focused, priority, content = '', sheet = true }) {
+export function routeLoadCargo(lane, forecast, { focused, content = '', sheet = true }) {
   const run = forecast.lanes[lane.id];
   const focus = sheet ? button('focus-cargo',bandName[lane.cargo],lane.id,'band-focus',`aria-pressed="${focused}"`) : `<span class="band-name">${bandName[lane.cargo]}</span>`;
-  const first = sheet ? button('dispatch-order',priority?'First dispatch':'Priority',lane.id,'priority-link'+(priority?' on':'')) : '';
+  const { to, cargo } = lane;
+  const ordered = sheet && !isDepot(to) &&
+    (cargo === 'beams' ? forecast.beams[to]?.ordered : forecast.demand[to]?.[cargo]);
+  const order = ordered ? orderSummary(cargo, ordered, allLanes.filter(l =>
+    l.to === to && l.cargo === cargo && forecast.lanes[l.id]), forecast) : '';
   const load = `<div class="route-head load-head"><b>Ordered &amp; On-hand:</b>${routeTarget(lane, run)}</div>${carryBar(run,lane)}`;
   const body = sheet
     ? `<div class="load-open" data-act="assign" data-key="${lane.id}" role="button" tabindex="0" aria-label="Assign trucks to ${bandName[lane.cargo]}">${load}</div>`
     : load;
-  return `<section class="cargo-box cargo-${lane.cargo}${sheet ? '' : ' route-drop'}${focused?' focused':''}" data-lane="${lane.id}"><h4>${focus}${first}</h4>${content}${body}</section>`;
+  return `<section class="cargo-box cargo-${lane.cargo}${sheet ? '' : ' route-drop'}${focused?' focused':''}" data-lane="${lane.id}"><h4>${focus}${order}</h4>${content}${body}</section>`;
 }
 export function forecastBox(day,content,cls='',direction='') {
   return `<section class="forecast-box station-detail ${cls}"><h3>Day ${day}${direction ? ' '+direction : ''} forecast</h3>${content}</section>`;
@@ -335,14 +339,17 @@ function hubLeg(routes, forecast, outbound, footer = '') {
     ${routeCaption(routeRows(routes, forecast, outbound))}${footer}</div>`;
 }
 
-function marketCargo(cargo, ordered, inbound, forecast, extra = '') {
-  const routes = inbound.filter(l => l.cargo === cargo);
+function orderSummary(cargo, ordered, routes, forecast) {
   const delivered = routes.reduce((sum, l) => sum + forecast.lanes[l.id].quantity, 0);
   const status = delivered < ordered
     ? '<span class="order-mark bad" role="img" aria-label="Order short">✕</span>'
     : '<span class="order-mark ok" role="img" aria-label="Order met">✓</span>';
-  const amount = cargoAmount(cargo, ordered);
-  const order = `<span class="band-figure"><small>Ordered</small> ${amount} ${status}</span>`;
+  return `<span class="band-figure"><small>Ordered</small> ${cargoAmount(cargo, ordered)}<small class="fulfilled">· Fulfilled</small> ${cargoAmount(cargo, delivered)} ${status}</span>`;
+}
+
+function marketCargo(cargo, ordered, inbound, forecast, extra = '') {
+  const routes = inbound.filter(l => l.cargo === cargo);
+  const order = orderSummary(cargo, ordered, routes, forecast);
   return cargoBox(cargo, routeCaption(routeRows(routes, forecast, false)) + extra, order);
 }
 
