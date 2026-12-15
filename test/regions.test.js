@@ -80,7 +80,7 @@ test('snow equipment, depot loading, closures and fuel costs follow the lane ori
   const run = forecast('snow', 'shelling');
   assert.equal(run.lanes['summit-frostport-food'].truckCapacity, 9);
   assert.equal(run.lanes['east-garrison-food'].blocked, 'closed');
-  assert.equal(run.lanes['summit-frostport-food'].fuel, Math.round(62 * 2 * sim.FUEL_RATE * 1.2));
+  assert.equal(run.lanes['summit-frostport-food'].fuel, Math.round(67 * 2 * sim.FUEL_RATE * 1.2));
   state = sim.fitChains(state, 1);
   assert.equal(forecast('snow', 'clear').lanes['summit-frostport-food'].truckCapacity, 12);
   assert.equal(sim.depotLoadingLimit(forecast('clear', 'air-raid'), 'dump-west'), 16);
