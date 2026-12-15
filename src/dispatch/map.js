@@ -209,6 +209,13 @@ function routeTarget(lane, run) {
   return `<span class="route-target">${cargoAmount(lane.cargo, need)}<small class="route-cap${short ? ' short' : ''}">(${run.truckCapacity} cap)</small></span>`;
 }
 
+// Tomorrow's workshop visits from this route: who goes in and which truck, if any, fills in.
+// The bar above shows the trucks that actually run, so this says why a number there changed.
+function shopNote(forecast, lane) {
+  const visits = (forecast.shop ?? []).filter(v => v.home === lane.id);
+  if (!visits.length) return '';
+  return `<p class="shop-note">${visits.map(v => `No. ${no(v.id)} is in the shop tomorrow${v.cover ? ` · No. ${no(v.cover)} covers` : ' · no truck covers'}`).join('. ')}.</p>`;
+}
 function carryBar(run, lane) {
   const unit = unitShort(lane.cargo);
   const gap = Math.max(0, laneTarget(lane, run).target - run.truckCapacity);
@@ -274,7 +281,7 @@ export function routeLoadCargo(lane, forecast, { focused, content = '', sheet = 
     (cargo === 'beams' ? forecast.beams[to]?.ordered : forecast.demand[to]?.[cargo]);
   const order = ordered ? orderSummary(cargo, ordered, allLanes.filter(l =>
     l.to === to && l.cargo === cargo && forecast.lanes[l.id]), forecast) : '';
-  const load = `<div class="route-head load-head"><b>Ordered &amp; On-hand:</b>${routeTarget(lane, run)}</div>${carryBar(run,lane)}`;
+  const load = `<div class="route-head load-head"><b>Ordered &amp; On-hand:</b>${routeTarget(lane, run)}</div>${carryBar(run,lane)}${shopNote(forecast, lane)}`;
   const body = sheet
     ? `<div class="load-open" data-act="assign" data-key="${lane.id}" role="button" tabindex="0" aria-label="Assign trucks to ${bandName[lane.cargo]}">${load}</div>`
     : load;

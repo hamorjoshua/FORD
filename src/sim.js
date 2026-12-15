@@ -1383,6 +1383,19 @@ export function forecastWeek(state, daysAhead = 7) {
   return days;
 }
 
+// How a booking ends if dispatch stays as it is: runs the days up to the deadline with no
+// breakdowns. The contract must already be active in `state` (acceptContract for an offer).
+export function projectBooking(state, contractId) {
+  let day = state;
+  for (let i = 0; i < 10; i++) {
+    day = advanceDay(day, { announce: false, breakdownRoll: () => 1 });
+    const contract = day.contracts.find(({ id }) => id === contractId);
+    if (!contract) return null;
+    if (contract.status !== 'active') return { delivered: contract.delivered, quantity: contract.quantity, met: contract.status === 'completed' };
+  }
+  return null;
+}
+
 export function forecastDay(state, options) {
   const { report } = advanceDay(state, { ...options, breakdownRoll: () => 1 });
   // A failure happens after unloading. Tomorrow's loads are known; its repair bill is an estimate.

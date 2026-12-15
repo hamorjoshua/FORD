@@ -8,6 +8,7 @@ import {
   allLanes,
   forecastDay,
   acceptContract,
+  projectBooking,
   contractPallets,
   truckLane,
   reliefLot,
@@ -130,6 +131,14 @@ function regional(state, file, donor, first) {
     foot,
   );
 }
+// Projecting a booking runs several days of the simulation, so keep each answer per game state.
+const outlooks = new WeakMap();
+function bookingOutlook(state, plan, id) {
+  if (!outlooks.has(state)) outlooks.set(state, new Map());
+  const known = outlooks.get(state);
+  if (!known.has(id)) known.set(id, projectBooking(plan, id));
+  return known.get(id);
+}
 function booking(state, order) {
   const open = order.status === 'open';
   const rush = order.kind === 'rush',
@@ -148,6 +157,11 @@ function booking(state, order) {
   const compare = open ? `<table class="compare"><thead><tr><th>Two-day projection</th><th>Wait</th><th>Accept</th><th>Δ</th></tr></thead><tbody>
     <tr><td>Pallets delivered</td><td>${base.pallets}</td><td><b>${candidate.pallets}</b></td><td class="${dp>=0?'pos':'neg'}">${dp>0?'+':''}${dp} plt</td></tr>
     <tr><td>Operating profit</td><td>${money(base.profit)}</td><td><b>${money(candidate.profit)}</b></td><td class="${dprof>=0?'pos':'neg'}">${dprof>0?'+':''}${money(dprof)}</td></tr></tbody></table>` : '';
+  // Whether today's dispatch meets the booking by its deadline, so a short one is clear before accepting.
+  const outcome = open || order.status === 'active' ? bookingOutlook(state, plan, order.id) : null;
+  const outlook = !outcome ? '' : outcome.met
+    ? `<p class="forecast-note">At today’s dispatch · ${rush ? 'one day reaches ' : ''}${outcome.quantity} of ${outcome.quantity} pallets by Day ${order.dueDay}. On track.</p>`
+    : `<p class="forecast-note short">At today’s dispatch · ${rush ? 'the best day reaches ' : ''}${outcome.delivered} of ${outcome.quantity} pallets by Day ${order.dueDay}, ${outcome.quantity - outcome.delivered} short. ${open ? 'Add truck space on the route before accepting' : 'Add truck space on the route'}, or the booking costs ${money(order.penalty)}.</p>`;
   const fields =
     line(rush ? 'One-day target' : 'Order', order.quantity + ' pallets') +
     line('Due by', 'Day ' + order.dueDay) +
@@ -162,7 +176,7 @@ function booking(state, order) {
     orderTitle(order),
     names[order.nodeId],
     'Freight booking',
-    `<p>${term}</p>${open || order.status === 'active' ? `<p class="forecast-note">Tomorrow · ${due} ${surplus ? 'extra ' : ''}pallets forecast.</p>` : ''}${compare}`,
+    `<p>${term}</p>${open || order.status === 'active' ? `<p class="forecast-note">Tomorrow · ${due} ${surplus ? 'extra ' : ''}pallets forecast.</p>` : ''}${outlook}${compare}`,
     fields,
     foot,
   );
