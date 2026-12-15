@@ -36,7 +36,11 @@ the expansion sites, Tideway, its incidents and customer bookings) only runs on 
 
 All art is optional while a map is being built:
 
-- **Atlas:** `atlas.image` names a painting in `src/art/print/`. Without `atlas.hubs` and `tracks`,
+- **Atlas:** `atlas.image` names the base painting in `src/art/print/`. Optional
+  `atlas.imageFor(state)` selects a variant when expansions open. The WebP names match the
+  [route plans](../../docs/design/map/route-plans/).
+  Trace junctions and roads on the fully expanded painting and keep them in the
+  same position across variants. Without `atlas.hubs` and `tracks`,
   places sit at their `x`/`y` and roads run straight between towns. `atlas.labels` moves each
   place's tag off its junction (default: just below it).
 - **Banners:** `src/art/banners/locations/<place id>.webp` and `routes/<from>-<to>.webp`. Missing
@@ -92,5 +96,5 @@ expansions: {
 `offer` is any `{ ready(state), progress(state) }`; `src/maps/offers.js` has building blocks
 (`day`, `cash`, `confidence`, `carried`, `opened`, `all`), and a map can write its own. Optional art:
 banners for the new place and road.
-The valley's quarry and Westbank are defined this way in `valley.js` (Fairhaven keeps its own
-introductory letter). The North and the Front have empty `expansions` for now.
+The Valley's quarry and Westbank are defined this way in `valley.js` (Fairhaven keeps its own
+introductory letter). The North adds the Spring Pass road and the Front adds Ridge Dump.

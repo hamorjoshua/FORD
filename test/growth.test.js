@@ -116,7 +116,7 @@ test('weekly previews expose donor losses, while away work leaves new routes and
   assert.deepEqual(away.state.report, next.report);
 });
 
-test('quarry materials received at Lakeside count toward its local construction orders', () => {
+test('quarry materials received at Chapelton count toward its local construction orders', () => {
   const state = until(campaign(1), s => s.growth.offers.quarry);
   const open = openSite(state, 'quarry', roster(state, lakeside)[0].id, true);
   const operating = until(open, s => s.day === open.day + 3);

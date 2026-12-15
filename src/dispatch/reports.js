@@ -29,7 +29,7 @@ const plural = (n, unit) => count(n) + ' ' + unit + (n === 1 ? '' : 's');
 const truckName = (t) => `${TRUCK_TYPES[t.type].label} #${t.id}`;
 const cargoUnit = (lane) => (lane.cargo === 'beams' ? 'beam' : 'pallet');
 const foodHandling =
-  'Standards and flatbeds reserve five food spaces for ice on runs of 100 km or more, including the Cedar–Lakeside bypass. Shorter runs need four spaces only in heatwaves. Refrigerated trucks need no ice.';
+  'Standards and flatbeds reserve five food spaces for ice on runs of 100 km or more, including the Cedar–Chapelton bypass. Shorter runs need four spaces only in heatwaves. Refrigerated trucks need no ice.';
 const handling = `Steelworks uses ${STEEL_PER_BEAM} materials per beam. A beam earns ${dollars(CARGOS.beams.rate)} and fills a whole flatbed. Only flatbeds can load beams. First dispatch gets first access to the mill’s stock.`;
 const beamReasons = {
   specialistService: 'flatbed in service; no compatible cover',
@@ -266,7 +266,7 @@ export const rules = {
     title: 'Tideway',
     paragraphs: [
       rivalryRules,
-      `Tideway reserves space for one special, then serves the lowest-confidence customer first. Ties use market ID, then food before materials. Regular deliveries averaging 10 or 20 pallets over five operating days fund six more spaces each. Below 16 or 6, the larger fleets contract. From 30 spaces Tideway can bid for Lakeside beams, use the Lakeside bypass in a closure and reserve Westbank sample space before regular runs. Rain removes four spaces. A fuel spike buys about three quarters of normal capacity.`,
+      `Tideway reserves space for one special, then serves the lowest-confidence customer first. Ties use market ID, then food before materials. Regular deliveries averaging 10 or 20 pallets over five operating days fund six more spaces each. Below 16 or 6, the larger fleets contract. From 30 spaces Tideway can bid for Chapelton beams, use the Chapelton bypass in a closure and reserve Westbank sample space before regular runs. Rain removes four spaces. A fuel spike buys about three quarters of normal capacity.`,
       `From day 16, an unaccepted fair or bridge crew booking goes to Tideway if it can carry the whole job when the offer expires. On deadline day, it first bids to finish a missed booking. Next it tries expired crew and fair offers, then one unfilled beam. Tideway can cover eight pallets of steel for a beam. A successful bid costs one customer confidence point. Consecutive beam wins at the same market cost one point at the start of the run.`,
     ],
   },
@@ -286,7 +286,7 @@ export const rules = {
       Object.values(SITES)
         .map((site) => (site.node?.name ?? site.name) + ' · ' + site.terms)
         .join('<br>'),
-      'A qualifying day means your trucks delivered at least 80% of Lakeside’s total materials order.',
+      'A qualifying day means your trucks delivered at least 80% of Chapelton’s total materials order.',
     ],
   },
   forecast: { title: 'Forecast assumptions', paragraphs: [weekAssumptions] },
@@ -311,7 +311,7 @@ function priorityReport(state, lane, current) {
         order.kind === 'rush'
           ? 'Bridge crew · best day'
           : order.kind === 'surplus'
-            ? 'Lakeside fair · extra food'
+            ? 'Chapelton fair · extra food'
             : `${NODE_NAMES[order.nodeId].name} · ${CARGOS[order.cargo].name}`;
       return row(
         `${label} · due day ${count(order.dueDay)}`,

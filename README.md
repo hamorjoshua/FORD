@@ -27,7 +27,7 @@ When a new build finishes downloading, tap **Load update** to reopen your curren
 - **Letters** shows one illustrated letter at a time. Use Previous and Next, swipe between letters, or pick a sender from the tray. Check a booking’s deadline, expected outcome, reward and penalty before accepting.
 - **Ledger** records disruptions, deliveries and contracts. Open a day in the week ahead for its forecast, or read a market’s service history.
 
-The opening day starts paused. Open the dispatch board and use **Compare runs** in the Northmarket memo to try the spare flatbed on the depot route or the direct Cedar–Lakeside run. At 1×, a day takes 18 seconds. Run at 4× or 10× to watch longer stretches. Rules includes clock settings for disruptions and notices at each speed.
+The opening day starts paused. Open the dispatch board and use **Compare runs** in the Northmarket memo to try the spare flatbed on the depot route or the direct Cedar–Chapelton run. At 1×, a day takes 18 seconds. Run at 4× or 10× to watch longer stretches. Rules includes clock settings for disruptions and notices at each speed.
 
 **Away work** can be switched on or off from Ledger or the Crossroads sheet. Every five minutes away, each standard or refrigerated truck assigned to an inbound depot lane moves up to two pallets. A flatbed moves up to three materials or one food pallet. Stock and depot space limit each pickup. Away work credits at most eight hours per absence and carries partial batches forward. The return card lists what arrived. The clock pauses on return, with the day, deadlines and accounts held. New games start with away work enabled.
 
@@ -39,7 +39,7 @@ Check **Letters** after closing a day at or above the invitation balance. The of
 
 | Region | Invitation | Opening fee | First job |
 | --- | --- | ---: | --- |
-| The Valley | Starting region | Free | Keep Crossroads stocked for Northmarket and Lakeside |
+| The Valley | Starting region | Free | Keep Crossroads stocked for Northmarket and Chapelton |
 | The North | $18,000 in cash | $9,000 | Deliver operating fuel and bring supplies back to Summit and Hollow |
 | The Front | North open and $38,000 in cash | $13,000 | Stage ammunition and medicine through Railhead and the forward dumps |
 
@@ -84,13 +84,13 @@ Base capacities in pallets, except for whole steel beams, before weather and doc
 | Flatbed | 8 | 18 | 1 | 8 | 12 | 6 |
 | Tanker | — | — | — | 22 | — | — |
 
-Steelworks cuts one beam from eight materials at loading. A flatbed delivers it directly to a market for $440. The mill’s ordinary depot pickup competes for the same stock. Giving the beam lane first dispatch can leave fewer materials for the depot. On food runs of at least 100 km, including the Cedar–Lakeside bypass, standards and flatbeds reserve five spaces for ice in all weather. Shorter food runs reserve four spaces only during heatwaves. A refrigerated truck still carries ten food pallets. Rain reduces loose-cargo capacity by two pallets. A beam always takes one full flatbed.
+Steelworks cuts one beam from eight materials at loading. A flatbed delivers it directly to a market for $440. The mill’s ordinary depot pickup competes for the same stock. Giving the beam lane first dispatch can leave fewer materials for the depot. On food runs of at least 100 km, including the Cedar–Chapelton bypass, standards and flatbeds reserve five spaces for ice in all weather. Shorter food runs reserve four spaces only during heatwaves. A refrigerated truck still carries ten food pallets. Rain reduces loose-cargo capacity by two pallets. A beam always takes one full flatbed.
 
 Construction spot orders begin on day 15. A market with at least 40 confidence that received 18 materials over the last three operating days orders one beam. At 70 confidence, 33 materials earn a second beam. That threshold falls to 27 when seasonal materials demand adds at least two pallets. Spot revenue is separate from regular pallet service and confidence, and suspension stops spot orders too. An announced Northmarket bridge weight limit blocks loaded beams on that road. The regional report and lane docket show beam orders, deliveries and reasons for misses.
 
 ## Plan for a changing network
 
-From day 10, the regional report lists Valley incidents one or two operating days before they begin. Notices arrive at irregular intervals. Incidents last four to eight days and two can overlap. Road repairs can close food or materials lanes to either depot customer. Temporary receiving sites shift orders between markets and request an extra 10 pallets of the affected cargo each day. The Lakeside food bypass stays open during repairs on the depot route.
+From day 10, the regional report lists Valley incidents one or two operating days before they begin. Notices arrive at irregular intervals. Incidents last four to eight days and two can overlap. Road repairs can close food or materials lanes to either depot customer. Temporary receiving sites shift orders between markets and request an extra 10 pallets of the affected cargo each day. The Chapelton food bypass stays open during repairs on the depot route.
 
 A materials strike at either Bayport or Steelworks shifts pickup capacity to the other supplier. During Cedar harvest shortages, Letters offers one wholesale food lot per day for Crossroads and previews the cash and deliveries with or without it. Crossroads crew shortages limit outbound loads. Away work advances neither notice periods nor disruptions.
 
@@ -102,7 +102,7 @@ Valley markets review food and materials separately. Below 75% service for five 
 
 To win business back, tap the market on the atlas and bid for a trial. The customer puts up to three extra pallets a day on your trucks. Fill the whole allocation for five consecutive days to reclaim up to six daily pallets. Three days suffice if Tideway misses its own allocation during that streak. The bid preview shows tomorrow’s requested and deliverable quantities. Away work freezes the competition clock.
 
-Tideway buys its own freight. It starts with 24 spaces. Five-day regular delivery averages of 10 and 20 pallets fund six additional spaces each. The 36-space fleet sheds six below 16 pallets and the 30-space fleet sheds six below 6. Rain costs four spaces and fuel spikes reduce the daily budget by a factor of 1.35. At 30 spaces Tideway can bid for Lakeside beams, cover depot food closures via the Cedar–Lakeside bypass and reserve Westbank sample capacity before regular dispatch. Heat and supplier stoppages reduce its available food or materials, a Crossroads crew shortage limits its depot loading, and a closed lane carries nothing. It reserves space for at most one special, then serves its lowest-confidence markets first, alphabetically on ties, food before materials. Deadline rescue jobs precede expired crew and fair offers, then unfilled beams. Winning a special costs the player one confidence point, once per streak of beam wins at the same market. Open a market on the atlas to bid for an allocation. The regional report in the ledger shows Tideway’s loads and shortfalls.
+Tideway buys its own freight. It starts with 24 spaces. Five-day regular delivery averages of 10 and 20 pallets fund six additional spaces each. The 36-space fleet sheds six below 16 pallets and the 30-space fleet sheds six below 6. Rain costs four spaces and fuel spikes reduce the daily budget by a factor of 1.35. At 30 spaces Tideway can bid for Chapelton beams, cover depot food closures via the Cedar–Chapelton bypass and reserve Westbank sample capacity before regular dispatch. Heat and supplier stoppages reduce its available food or materials, a Crossroads crew shortage limits its depot loading, and a closed lane carries nothing. It reserves space for at most one special, then serves its lowest-confidence markets first, alphabetically on ties, food before materials. Deadline rescue jobs precede expired crew and fair offers, then unfilled beams. Winning a special costs the player one confidence point, once per streak of beam wins at the same market. Open a market on the atlas to bid for an allocation. The regional report in the ledger shows Tideway’s loads and shortfalls.
 
 Run `node scripts/changing-network.js` for a matched 60-day campaign or supply a numeric seed. The comparison holds fleet size, Fairhaven signing, weather and incident draws constant. It reports actual deliveries, orders, cash and withheld business for the early plan, replanning, and the highest-delivery fixed plan among the configurations replayed in hindsight.
 
@@ -110,9 +110,9 @@ The [balance experiments](docs/balance.md) document freight contracts, depot inv
 
 ## Network expansion
 
-In Letters, Slate Quarry offers an exclusive 58 km materials run to Lakeside after your trucks collect 230 pallets at Steelworks and deliver at least 80% of Lakeside’s total materials demand on three of the last seven operating days. Opening costs $3,400. The quarry produces 12 pallets per operating day and stores 36. Dispatching the direct lane first can free depot stock and crew time for other customers.
+In Letters, Slate Quarry offers an exclusive 58 km materials run to Chapelton after your trucks collect 230 pallets at Steelworks and deliver at least 80% of Chapelton’s total materials demand on three of the last seven operating days. Opening costs $3,400. The quarry produces 12 pallets per operating day and stores 36. Dispatching the direct lane first can free depot stock and crew time for other customers.
 
-Westbank invites a bid after 620 materials pallets reach Northmarket and Lakeside and Lakeside confidence reaches 65. Opening costs $5,200. The 76 km Crossroads lane shares materials and outbound loading with the depot markets. Westbank starts with a base materials order of 14, adjusted for season, confidence, and rival share.
+Westbank invites a bid after 620 materials pallets reach Northmarket and Chapelton and Chapelton confidence reaches 65. Opening costs $5,200. The 76 km Crossroads lane shares materials and outbound loading with the depot markets. Westbank starts with a base materials order of 14, adjusted for season, confidence, and rival share.
 
 Both invitations stay available. Select a numbered truck and compare seven operating days against waiting, including the donor lane, customer service, maintenance and closing cash. First dispatch is optional. While Westbank waits, Tideway can deliver four-pallet samples after special bookings. The starting fleet serves regular work first, while expanded fleets reserve unsigned samples ahead of their regular commitments. Three full samples win eight daily materials pallets. A late entrant can compete for that allocation through the normal trial process. Away work earns no samples or expansion credit. Older saves receive credit for retained dispatch records on their next operating day.
 
