@@ -611,6 +611,11 @@ dialog .panel-body:has(> .route-sheet) { padding-top: 0; }
 .account-cash { display: flex; justify-content: space-between; align-items: center; height: 40px; padding: 0 14px; background: var(--chrome-900); color: #fff; }
 .account-cash span { font: 600 11px var(--sans); letter-spacing: .1em; text-transform: uppercase; color: #c9d1d6; }
 .account-cash b { font: 700 16px var(--sans); color: #fff; }
+.account-next { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 8px 14px; border-top: 1px solid #d8d2c4; }
+.account-next span { font: 600 11px var(--sans); letter-spacing: .1em; text-transform: uppercase; color: var(--ink-600); }
+.account-next small { display: block; margin-top: 2px; font: 500 11px var(--sans); letter-spacing: 0; text-transform: none; }
+.account-next b { font: 700 15px var(--typewriter); color: var(--status-green); }
+.account-next b.neg { color: var(--status-red); }
 
 .report-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 16px 0 0; }
 .report-tile { display: flex; align-items: center; gap: 8px; height: 42px; min-height: 42px; margin: 0; padding: 0 10px; border: 1px solid var(--rule-hard); border-radius: 4px;

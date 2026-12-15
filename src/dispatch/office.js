@@ -75,12 +75,14 @@ export function interruption(state,f) {
   const atRisk=state.fleet.find(t=>wearKm(t)>=5400 && state.report.lanes &&
     Object.values(state.report.lanes).some(l=>l.drivers.includes(t.id)) &&
     state.report.breakdownRisks[t.id]===undefined);
-  if(atRisk) return {level:'notice',text:'No. '+atRisk.id+' reached risk wear. Review the workshop.'};
+  if(atRisk) return {level:'notice',text:'No. '+atRisk.id+' reached risk wear · '+(wearKm(atRisk)>=7000?35:15)+'% breakdown chance a day. Review the workshop.'};
   const roadNotice=networkNotices(state).find(n=>n.announced===state.day);
   if(roadNotice) return {level:'notice',text:DISRUPTIONS[roadNotice.kind].name+' · days '+roadNotice.start+'–'+roadNotice.end};
   const event=state.report.events.find(e=>/offer|invite|invites|notice|risk|seeks/i.test(e.title));
+  if(event) return {level:'notice',text:event.title};
+  // Booking offers come round every few days; a lapsing one is worth a line, not a stopped clock.
   const expiry=state.offers.find(o=>o.expiresDay===state.day+1);
-  if(event||expiry) return {level:'notice',text:event?.title??short[expiry.nodeId]+' offer expires tomorrow'};
+  if(expiry) return {level:'note',text:short[expiry.nodeId]+' offer expires tomorrow'};
 }
 
 export function seasonDial(day) {

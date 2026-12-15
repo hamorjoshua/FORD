@@ -46,7 +46,7 @@ import {
   cargosInPlay,
   truckCapacity,
 } from '../sim.js';
-import { condition, overhaulTruck, wearKm, OVERHAUL_COST } from '../upkeep.js';
+import { condition, overhaulTruck, wearKm, OVERHAUL_COST, WEAR_WARNING, REPAIR_COST } from '../upkeep.js';
 import { unlockEverything, jumpTo, addCash } from '../debug.js';
 import { icon } from '../icons.js';
 import { alertChain, gapKey, nextGap, shortageCause } from './alerts.js';
@@ -417,12 +417,14 @@ function fleetScreen() {
 }
 function ledger() {
   const report = state.report;
+  const repairs = forecast ? Math.round(Object.values(forecast.breakdownRisks).reduce((n, risk) => n + risk * REPAIR_COST, 0)) : 0;
   const entries=[...state.history,...(state.awayEntry?[state.awayEntry]:[])].sort((a,b)=>b.day-a.day || Number(b===state.awayEntry)-Number(a===state.awayEntry)).slice(0,8);
   // The account as a ledger card: lines, a strong rule, operating profit with its trend, cash as the footer.
   const account = `<article class="account-card"><header><h2>Operating account</h2><b>Day ${state.day}</b></header>
     <dl>${line('Freight revenue', money(report.revenue - (report.retainer?.paid ?? 0)))}${report.retainer ? line('Front retainer · '+report.retainer.met+'/'+report.retainer.orders.length, money(report.retainer.paid)) : ''}${line('Fuel', money(-report.fuel))}${line('Depot & service', money(-report.service))}${line('Contract balance', money(report.contracts))}</dl>
     <div class="account-profit"><span>Operating profit</span>${sparkline((state.dispatchHistory??[]).map(d=>d.profit),'Daily profit')}<b class="${report.profit<0?'neg':''}">${money(report.profit)}</b></div>
-    <div class="account-cash"><span>Cash on hand</span><b>${money(state.cash)}</b></div></article>`;
+    <div class="account-cash"><span>Cash on hand</span><b>${money(state.cash)}</b></div>
+    ${forecast ? `<div class="account-next"><span>Day ${forecast.day} forecast${repairs ? `<small>Includes ${money(repairs)} expected breakdown repairs</small>` : ''}</span><b class="${forecast.profit<0?'neg':''}">${money(Math.round(forecast.profit))}</b></div>` : ''}</article>`;
   const tiles = [
     ['history', 'Dispatch history', 'ledger'],
     ['week', '7-day forecast', 'calendar'],
@@ -975,6 +977,7 @@ function panelContent(kind, key) {
       );
     }).join('');
     return ['Workshop','<p class="shop-note">Overhaul · one operating day in shop.</p>'+
+      pick('auto-overhaul','','Standing order · overhaul the most worn truck past '+number(WEAR_WARNING)+' km, one a day',state.autoOverhaul?'On':'Off')+
       (atRisk.length ? '<h3 class="group-head group-attention">At risk</h3>'+rows(atRisk) : '')+
       (booked.length ? '<h3 class="group-head">Booked</h3>'+rows(booked) : '')+
       (sound.length ? `<details class="shop-sound"${atRisk.length?'':' open'}><summary>Sound trucks (${sound.length})</summary>${rows(sound)}</details>` : '')];
@@ -1251,6 +1254,7 @@ function take(a, k) {
     update({...state,clockStops:{...state.clockStops,[k]:!pausesFor(state,level,Number(rate))}});
     openPanel('clock-settings');return;
   }
+  if(a==='auto-overhaul'){update({...state,autoOverhaul:!state.autoOverhaul});openPanel('workshop');return;}
   if(a==='quiet-board'){update({...state,quietBoard:!state.quietBoard});openPanel('clock-settings');return;}
   if(a==='receipt') {openPanel(a,k);return;}
   if (a==='goals') {openPanel('goals');return;}
