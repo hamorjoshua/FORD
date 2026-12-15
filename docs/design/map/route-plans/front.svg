@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1530" height="2720" viewBox="0 0 1530 2720">
+<g id="Guides" opacity="0.5"><rect x="153.0" y="680.0" width="1193.4" height="1849.6000000000001" fill="none" stroke="#c33" stroke-width="3"/><rect x="0" y="1196.8" width="137.7" height="326.4" fill="#c33" opacity="0.3"/><rect x="1392.3" y="1196.8" width="137.7" height="326.4" fill="#c33" opacity="0.3"/></g>
+<g id="Roads" fill="none" stroke="#332a24" stroke-width="10" stroke-linecap="round">
+<path id="State Route 12 · 40 km · 714 px" d="M238.0 779.2 C247.2 795.4 249.0 839.3 293.0 876.2 C337.1 913.1 438.9 928.6 502.4 1000.6 C565.9 1072.6 645.5 1257.0 674.2 1308.2"/>
+<path id="State Route 26 · 36 km · 643 px" d="M1012.0 822.3 C1009.1 858.3 1024.7 989.4 995.0 1038.5 C965.4 1087.5 887.5 1071.4 834.0 1116.4 C780.5 1161.3 700.8 1276.2 674.2 1308.2"/>
+<path id="US 30 · 52 km · 928 px" d="M674.2 1308.2 C654.3 1368.8 552.5 1585.3 554.9 1671.9 C557.2 1758.5 614.7 1804.7 688.2 1827.8 C761.6 1850.9 944.2 1813.4 995.4 1810.6"/>
+<path id="US 50 · 34 km · 607 px" d="M674.2 1308.2 C639.3 1330.9 507.6 1390.0 465.1 1444.5 C422.6 1499.0 440.9 1581.6 418.9 1635.0 C397.0 1688.4 347.6 1743.3 333.3 1764.9"/>
+<path id="State Route 44 · 30 km · 536 px" d="M995.4 1810.6 C1011.4 1858.1 1058.7 2044.1 1091.3 2096.0 C1123.9 2147.8 1160.3 2131.8 1191.3 2121.9 C1222.3 2111.9 1263.0 2050.4 1277.3 2036.1"/>
+<path id="County Road 15 · 28 km · 500 px" d="M995.4 1810.6 C989.2 1827.6 977.6 1862.3 957.8 1912.8 C937.9 1963.4 918.8 2075.9 876.5 2113.7 C834.1 2151.5 732.3 2135.3 703.5 2139.6"/>
+<path id="County Road 22 · 32 km · 571 px" d="M333.3 1764.9 C347.8 1784.1 384.8 1859.1 419.9 1879.8 C455.1 1900.5 497.1 1845.8 544.4 1889.1 C591.6 1932.4 677.0 2097.9 703.5 2139.6"/>
+<path id="State Route 33 · 26 km · 464 px" d="M333.3 1764.9 C320.5 1793.8 268.5 1880.4 256.5 1937.9 C244.5 1995.3 252.9 2066.2 261.3 2109.7 C269.7 2153.2 299.3 2184.0 306.9 2198.8"/>
+<path id="State Route 19 · 34 km · 607 px" d="M1140.5 1033.6 C1126.0 1051.5 1081.8 1097.7 1054.0 1140.7 C1026.2 1183.7 1036.8 1263.8 973.5 1291.7 C910.2 1319.7 724.1 1305.5 674.2 1308.2"/>
+<path id="County Road 6 · 34 km · 607 px" d="M235.0 1405.3 C238.6 1381.9 229.5 1299.2 256.7 1265.3 C284.0 1231.5 329.1 1194.8 398.6 1202.0 C468.2 1209.1 628.2 1290.5 674.2 1308.2"/>
+<path id="County Road 46 · 45 km · 803 px" d="M674.2 1308.2 C685.0 1334.9 687.6 1433.4 739.4 1468.5 C791.3 1503.6 895.4 1477.3 985.3 1519.0 C1075.1 1560.7 1229.7 1685.5 1278.6 1718.8"/>
+<path id="County Road 51 · 23 km · 411 px" d="M1278.6 1718.8 C1263.2 1730.3 1203.5 1749.3 1186.3 1787.7 C1169.2 1826.2 1160.3 1908.0 1175.5 1949.4 C1190.6 1990.8 1260.3 2021.7 1277.3 2036.1"/>
+</g><g id="Places">
+<circle id="Convoy Yard" cx="238.0" cy="779.2" r="16" fill="#fff" stroke="#000" stroke-width="5"/>
+<circle id="Harlow Rail" cx="1012.0" cy="822.3" r="16" fill="#fff" stroke="#000" stroke-width="5"/>
+<circle id="Ordnance Stores" cx="1140.5" cy="1033.6" r="16" fill="#fff" stroke="#000" stroke-width="5"/>
+<circle id="Railhead Depot" cx="674.2" cy="1308.2" r="16" fill="#fff" stroke="#000" stroke-width="5"/>
+<circle id="Dispensary" cx="235.0" cy="1405.3" r="16" fill="#fff" stroke="#000" stroke-width="5"/>
+<circle id="West Dump" cx="333.3" cy="1764.9" r="16" fill="#fff" stroke="#000" stroke-width="5"/>
+<circle id="East Dump" cx="995.4" cy="1810.6" r="16" fill="#fff" stroke="#000" stroke-width="5"/>
+<circle id="Ridge Dump" cx="1278.6" cy="1718.8" r="16" fill="#fff" stroke="#000" stroke-width="5"/>
+<circle id="Fort Ash Garrison" cx="1277.3" cy="2036.1" r="16" fill="#fff" stroke="#000" stroke-width="5"/>
+<circle id="Field Hospital" cx="703.5" cy="2139.6" r="16" fill="#fff" stroke="#000" stroke-width="5"/>
+<circle id="Millbrook Relief" cx="306.9" cy="2198.8" r="16" fill="#fff" stroke="#000" stroke-width="5"/>
+</g></svg>

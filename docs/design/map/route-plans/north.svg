@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1530" height="2720" viewBox="0 0 1530 2720">
+<g id="Guides" opacity="0.5"><rect x="153.0" y="680.0" width="1193.4" height="1849.6000000000001" fill="none" stroke="#c33" stroke-width="3"/><rect x="0" y="1196.8" width="137.7" height="326.4" fill="#c33" opacity="0.3"/><rect x="1392.3" y="1196.8" width="137.7" height="326.4" fill="#c33" opacity="0.3"/></g>
+<g id="Roads" fill="none" stroke="#332a24" stroke-width="10" stroke-linecap="round">
+<path id="State Route 16 · 58 km · 986 px" d="M257.4 811.5 C280.5 817.5 355.0 813.2 396.2 847.6 C437.4 882.0 437.9 890.8 504.6 1018.1 C571.4 1145.3 748.1 1512.3 796.8 1611.1"/>
+<path id="State Route 28 · 64 km · 1088 px" d="M1082.0 1498.1 C1066.7 1519.0 1033.6 1520.5 990.5 1623.7 C947.4 1727.0 910.7 2005.1 823.3 2117.6 C736.0 2230.0 525.8 2268.1 466.3 2298.3"/>
+<path id="US 2 · 44 km · 748 px" d="M796.8 1611.1 C784.0 1630.6 743.0 1686.5 720.0 1728.0 C696.9 1769.6 700.6 1765.5 658.3 1860.5 C616.0 1955.6 498.3 2225.3 466.3 2298.3"/>
+<path id="US 41 · 62 km · 1054 px" d="M796.8 1611.1 C725.0 1642.4 453.8 1703.5 366.4 1798.7 C279.0 1894.0 294.1 2086.2 272.4 2182.7 C250.7 2279.1 242.3 2345.2 236.3 2377.7"/>
+<path id="US 53 · 55 km · 935 px" d="M466.3 2298.3 C519.1 2312.4 697.3 2380.8 783.1 2383.0 C868.9 2385.2 901.6 2363.4 981.2 2311.5 C1060.8 2259.6 1214.0 2111.8 1260.6 2071.8"/>
+<path id="State Route 8 · 48 km · 816 px" d="M796.8 1611.1 C805.6 1553.6 842.9 1341.3 849.6 1266.1 C856.4 1190.8 809.4 1223.3 837.3 1159.7 C865.2 1096.0 987.1 930.1 1017.0 884.2"/>
+<path id="County Road 32 · 82 km · 1394 px" d="M1017.0 884.2 C1065.8 949.6 1287.3 1112.3 1310.0 1276.9 C1332.8 1441.5 1161.7 1739.4 1153.4 1871.8 C1145.2 2004.3 1242.7 2038.5 1260.6 2071.8"/>
+</g><g id="Places">
+<circle id="Pass Oilworks" cx="1017.0" cy="884.2" r="16" fill="#fff" stroke="#000" stroke-width="5"/>
+<circle id="Pinecrest Farms" cx="257.4" cy="811.5" r="16" fill="#fff" stroke="#000" stroke-width="5"/>
+<circle id="Ridge Mill" cx="1082.0" cy="1498.1" r="16" fill="#fff" stroke="#000" stroke-width="5"/>
+<circle id="Summit Depot" cx="796.8" cy="1611.1" r="16" fill="#fff" stroke="#000" stroke-width="5"/>
+<circle id="Hollow Depot" cx="466.3" cy="2298.3" r="16" fill="#fff" stroke="#000" stroke-width="5"/>
+<circle id="Frostport" cx="236.3" cy="2377.7" r="16" fill="#fff" stroke="#000" stroke-width="5"/>
+<circle id="Alder Falls" cx="1260.6" cy="2071.8" r="16" fill="#fff" stroke="#000" stroke-width="5"/>
+</g></svg>
