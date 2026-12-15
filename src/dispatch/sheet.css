@@ -437,6 +437,17 @@ dialog .panel-body:has(> .route-sheet) { padding-top: 0; }
 .map-page .station .tag-rows { display: grid; margin: 4px -7px -4px; gap: 1px; }
 .map-page .station .tag-rows.paired { grid-template-columns: 1fr 1fr; }
 .map-page .station strong { display: block; padding: 0 6px; height: 15px; background: var(--status-red); color: #fff; font: 700 10px/15px var(--sans); white-space: nowrap; }
+/* Keep neighboring freight tags apart on narrow maps. */
+@container (max-width: 380px) {
+  .map-page .station { padding: 3px 4px; min-height: 27px; }
+  .map-page .station b { font-size: 12px; gap: 3px; }
+  .map-page .station .tag-rows { margin: 3px -4px -3px; }
+  .map-page .station strong { padding: 0 4px; line-height: 14px; height: 14px; }
+}
+@container (max-width: 330px) {
+  .map-page .station b { font-size: 11px; }
+  .map-page .station .field-mark { width: 10px; height: 10px; }
+}
 /* Each tag points back to its place: a pin on the road junction and a thin leader to the tag. */
 .roads.leaders { pointer-events: none; }
 .roads.leaders line { stroke: var(--ink-900); stroke-width: 1.5px; vector-effect: non-scaling-stroke; }
@@ -1005,6 +1016,8 @@ dialog .route-sheet > .sheet-banner { margin-bottom: 6px; }
 .region-arrow > svg { display: block; }
 .region-arrow.next { right: 0; border-radius: 12px 0 0 12px; }
 .region-arrow.prev { left: 0; border-radius: 0 12px 12px 0; }
+.region-front ~ .region-arrow.prev { top: 40%; }
+.region-north ~ .region-arrow.next { top: 25%; }
 .region-arrow:active { background: rgba(27, 36, 42, 1); }
 /* Regions not painted yet: a snowfield for the north, plain paper otherwise. */
 .map-surface.snowfield { background: radial-gradient(ellipse at 30% 20%, #ffffff, transparent 55%), radial-gradient(ellipse at 75% 70%, #f6f9fb, transparent 60%), linear-gradient(180deg, #e8eef1, #d9e2e6); }
