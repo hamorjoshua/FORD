@@ -1,4 +1,4 @@
-import { FAIRHAVEN_COST, roster, advanceDay, DISRUPTIONS, networkNotices, DEPOT_IDS } from '../sim.js';
+import { FAIRHAVEN_COST, roster, advanceDay, DISRUPTIONS, networkNotices, DEPOT_IDS, REGIONS, FINALE, finaleService } from '../sim.js';
 
 import { wearKm } from '../upkeep.js';
 import { money, short, button } from './paper.js';
@@ -9,7 +9,38 @@ export function goals(state) {
   return [['fairhaven','Fairhaven Foods',bar('Operating day',state.day,8)+bar('Signing funds',state.cash,FAIRHAVEN_COST)],
     ['quarry','Slate Quarry',bar('Steelworks collections',g.mill??0,230)+bar('Chapelton service days',g.lakeService??0,3)],
     ['westbank','Westbank',bar('Regional materials',g.regional??0,620)+bar('Chapelton confidence',state.nodes.lakeside.reputation,65)+(g.offers?.westbank?bar('Tideway samples',g.samples??0,3):'')]]
-    .map(([id,name,fields])=>`<article class="goal${state.nodes[id]?' open':''}"><h3>${name}</h3>${state.nodes[id]?'<span class="status-pill">Open for dispatch</span>':fields}${!state.nodes[id] && (id==='fairhaven'?state.day>=8:g.offers?.[id])?button('read','Review invitation',id,'control'):''}</article>`).join('');
+    .map(([id,name,fields])=>`<article class="goal${state.nodes[id]?' open':''}"><h3>${name}</h3>${state.nodes[id]?'<span class="status-pill">Open for dispatch</span>':fields}${!state.nodes[id] && (id==='fairhaven'?state.day>=8:g.offers?.[id])?button('read','Review invitation',id,'control'):''}</article>`).join('') +
+    regionGoals(state) + finaleGoal(state);
+}
+const inline = name => name.replace(/^The /, 'the ');
+const regionOpen = (state, region) => Boolean(state.nodes[region.nodes[0].id]);
+function regionGoals(state) {
+  return REGIONS.slice(1).filter(r => r.unlock).map((r, i) => {
+    const prior = REGIONS[i];
+    const open = regionOpen(state, r);
+    const fields = !regionOpen(state, prior) ? `<label>Open ${inline(prior.name)} first</label>`
+      : state.regionOffers?.[r.id] ? '' : `<label>Closing cash <b>${money(state.cash)}/${money(r.unlock.cash)}</b><progress value="${Math.max(0, state.cash)}" max="${r.unlock.cash}"></progress></label>`;
+    const action = !open && state.regionOffers?.[r.id] ? button('read','Review invitation','region-'+r.id,'control') : '';
+    return `<article class="goal${open?' open':''}"><h3>${r.name}</h3>${open?'<span class="status-pill">Open for dispatch</span>':fields}${action}</article>`;
+  }).join('');
+}
+const percent = v => Math.round(100 * v) + '%';
+// The rolling service figures for the final contract, weakest first, with the target each must reach.
+export function finaleMeasures(state) {
+  const service = finaleService(state);
+  return [...REGIONS.map(r => ({ label: r.name + ' orders filled', short: r.name.replace(/^The /, ''), value: service.regions[r.id], target: FINALE.fill })),
+    { label: REGIONS.at(-1).name + ' critical orders', short: 'Critical', value: service.critical, target: FINALE.critical }];
+}
+function finaleGoal(state) {
+  if (REGIONS.length < 2) return '';
+  const done = state.finale?.completed;
+  const head = '<h3>Final contract</h3>';
+  if (done) return `<article class="goal open">${head}<span class="status-pill">${done.grade} · Day ${done.day}</span>${button('read','Read the final report','finale','control')}</article>`;
+  const grades = `<label>Gold by day ${FINALE.grades[0][1]} · Silver by day ${FINALE.grades[1][1]} · Bronze after</label>`;
+  if (!regionOpen(state, REGIONS.at(-1))) return `<article class="goal">${head}<label>Opens with ${inline(REGIONS.at(-1).name)}. Then hold service in every region for ${FINALE.window} days.</label>${grades}</article>`;
+  const days = finaleService(state).days;
+  const bars = finaleMeasures(state).map(m => `<label>${m.label} <b>${percent(m.value)} / ${percent(m.target)}</b><progress value="${Math.min(m.value, m.target)}" max="${m.target}"></progress></label>`).join('');
+  return `<article class="goal">${head}<label>Last ${FINALE.window} days <b>${days}/${FINALE.window} counted</b></label>${bars}${grades}</article>`;
 }
 const outlookCache = new WeakMap();
 export function contracts(state) {
@@ -49,6 +80,13 @@ export function commitments(state) {
     next = 'Westbank · '+(growth.offers?.westbank?'invitation ready':needs);
   }
   if(next) cards.push(button('goals',next));
+  if (REGIONS.length > 1 && regionOpen(state, REGIONS.at(-1))) {
+    const done = state.finale?.completed;
+    const days = finaleService(state).days;
+    const weakest = finaleMeasures(state).filter(m => m.value < m.target).sort((a, b) => a.value / a.target - b.value / b.target)[0];
+    cards.push(done ? button('read', 'Final contract · '+done.grade+' · read the report', 'finale')
+      : button('goals', 'Final contract · ' + (days < FINALE.window ? days+'/'+FINALE.window+' days counted' : weakest ? weakest.short+' '+percent(weakest.value)+' of '+percent(weakest.target) : 'on target')));
+  }
   return cards.length?`<div class="board-commitments">${cards.join('')}</div>`:'';
 }
 export const memos = [
@@ -63,6 +101,7 @@ export const memos = [
   ['season','Seasonal order book','The regional cycle lasts six weeks. Read Market service to compare the next week with this one.',s=>s.day>=30],
 ];
 export function interruption(state,f) {
+  if(state.finale?.completed?.day===state.day) return {level:'stop',text:'Contract complete · '+state.finale.completed.grade+' grade. Read the final report in Letters.'};
   const breakdown=state.report.events.find(e=>e.title.includes('broke down'));
   const closure=networkNotices(state).find(n=>{
     const d=DISRUPTIONS[n.kind];

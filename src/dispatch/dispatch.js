@@ -734,7 +734,7 @@ function panelContent(kind, key) {
       section('From the office',note)];
 
   }
-  if (kind === 'goals') return ['Expansion goals', goals(state)];
+  if (kind === 'goals') return ['Goals', goals(state)];
   if (kind === 'return') return ['Away dispatch', '<p>'+Math.floor((awayReport.duration??awayReport.blocks*300000)/60000)+' minutes away'+(awayReport.capped?' · eight-hour limit':'')+'</p>'+Object.entries(awayReport.moved).map(([c,q])=>line(c,q+' pallets to Crossroads')).join('')+'<p>'+Object.entries(awayReport.limits??{}).map(([l,v])=>l+' · '+v).join('<br>')+'</p><p>The operating day, accounts and deadlines held.</p>'+button('back-board','Back to the board','','control solid')];
   if (kind==='clock-settings') return ['Clock and board',[1,4,10].map(rate=>'<h3>'+rate+'×</h3>'+['stop','notice','note'].map(level=>pick('clock-setting',rate+'/'+level,'Pause for '+level+' events',pausesFor(state,level,rate)?'On':'Off')).join('')).join('')+pick('quiet-board','','Quiet board',state.quietBoard?'On':'Off')];
   if (kind === 'tray')
@@ -1254,6 +1254,7 @@ function take(a, k) {
     update({...state,clockStops:{...state.clockStops,[k]:!pausesFor(state,level,Number(rate))}});
     openPanel('clock-settings');return;
   }
+  if(a==='finale-continue'){update({...state,finale:{...state.finale,filed:true}});visit('map');return;}
   if(a==='auto-overhaul'){update({...state,autoOverhaul:!state.autoOverhaul});openPanel('workshop');return;}
   if(a==='quiet-board'){update({...state,quietBoard:!state.quietBoard});openPanel('clock-settings');return;}
   if(a==='receipt') {openPanel(a,k);return;}

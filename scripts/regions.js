@@ -79,7 +79,7 @@ function campaign(seed) {
     }
   }
   const percent = (a, b) => b ? Math.round(100 * a / b) + '%' : '—';
-  return { seed, ...opened, cash: s.cash, trucks: s.trucks,
+  return { seed, ...opened, finished: s.finale?.completed?.day ?? null, grade: s.finale?.completed?.grade ?? '—', cash: s.cash, trucks: s.trucks,
     ...Object.fromEntries(Object.entries(totals).map(([id, counts]) => [id + 'Fill', percent(...counts)])),
     critical: percent(met, critical), jobs };
 }

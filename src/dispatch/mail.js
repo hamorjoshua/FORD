@@ -14,6 +14,7 @@ import {
   reliefLot,
   RELIEF_PRICE,
   buyReliefFood,
+  FINALE,
 } from '../sim.js';
 import { SITES, siteOpen } from '../growth.js';
 import { icon } from '../icons.js';
@@ -60,10 +61,13 @@ export function mail(state) {
       files.push({ id, title: site.letter?.sender ?? site.node?.name ?? site.name, note: site.letter?.note ?? 'Route invitation' });
   }
   if (reliefLot(state)) files.push({ id: 'relief', title: 'Crossroads Wholesale', note: 'Emergency food lot' });
+  const finale = state.finale?.completed && { id: 'finale', title: 'Office of Transport', note: state.finale.filed ? 'Filed report' : 'Final report' };
+  if (finale && !state.finale.filed) files.unshift(finale);
+  else if (finale) files.push(finale);
   return [
-    ...files.filter((f) => f.note !== 'Filed agreement'),
+    ...files.filter((f) => !f.note.startsWith('Filed')),
     ...orders,
-    ...files.filter((f) => f.note === 'Filed agreement'),
+    ...files.filter((f) => f.note.startsWith('Filed')),
   ];
 }
 
@@ -181,6 +185,23 @@ function booking(state, order) {
     foot,
   );
 }
+function finalReport(state) {
+  const done = state.finale.completed;
+  const pct = (v) => Math.round(100 * v) + '%';
+  const [gold, silver] = FINALE.grades;
+  const fields = REGIONS.map((r) => line(r.name + ' · orders filled', pct(done.service.regions[r.id]))).join('') +
+    line(REGIONS.at(-1).name + ' · critical orders', pct(done.service.critical)) +
+    line('Cash at completion', money(done.cash)) + line('Fleet', done.trucks + ' trucks');
+  const foot = `<div class="signatures"><div><b>Director of Transport</b><small>Office of Transport</small></div><div class="impression" role="status"><b>${done.grade}</b><span>Completed · Day ${done.day}</span></div></div>` +
+    (state.finale.filed
+      ? `<footer class="filed">${icon('check')} Contract complete · Day ${done.day}</footer>`
+      : `<footer class="sign-actions pair">${button('new-game', 'New game', '', 'quiet')}${button('finale-continue', 'Keep running', '', 'stamp')}</footer>`);
+  return letter('Final report', 'Office of Transport', 'Contract complete',
+    `<div class="salute"><span>To the carrier</span><span>Day ${done.day}</span></div>` +
+    `<p>For ${FINALE.window} days your company kept ${REGIONS.map((r) => r.name.replace(/^The /, 'the ')).join(', ').replace(/, ([^,]*)$/, ' and $1')} supplied. The Office of Transport closes its requisition with thanks.</p>` +
+    `<p>Contracts completed by day ${gold[1]} are graded gold and by day ${silver[1]} silver. Yours was completed on day ${done.day}. The company can keep running, and its routes stay open.</p>`,
+    fields, foot);
+}
 export function correspondence(state, file, donor, first) {
   const files = mail(state);
   let body =
@@ -234,7 +255,8 @@ export function correspondence(state, file, donor, first) {
       line('Quantity', lot + ' pallets') + line('Price', money(lot * RELIEF_PRICE)) + estimate,
       `<footer class="sign-actions">${button('relief', 'Buy food · '+money(lot*RELIEF_PRICE), '', 'stamp', proposal === state ? 'disabled' : '')}</footer>`,
     );
-  } else if (file) body = regional(state, file, donor, first);
+  } else if (file?.id === 'finale') body = finalReport(state);
+  else if (file) body = regional(state, file, donor, first);
   const index=files.findIndex(f=>f.id===file?.id);
   const turn=(direction,label) => {
     const target=files[index+direction];

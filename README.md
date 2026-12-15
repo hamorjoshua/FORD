@@ -63,6 +63,10 @@ Three days below 85% ammunition service at Fort Ash can bring the next temporary
 
 Run `npm run balance:regions` for six seeded campaigns through Day 180 or `npm run balance:regions -- 300` for longer runs. See [regional balance results](docs/regions-design.md#regional-balance-results) for the purchasing strategy and measurements.
 
+## Finish the contract
+
+Once the Front opens, the Office of Transport measures the last 14 operating days. Every region must fill at least 65% of its orders, and the Front must fill at least 80% of its critical ammunition and medicine orders. Meeting both completes the contract and stops the clock. The final report in **Letters** grades the result by completion day: gold by day 160, silver by day 190 and bronze after that. It also records service in each region, cash and fleet size. Choose **Keep running** to carry on with every route open, or **New game** to start again. Track progress under **Goals** on the dispatch board. `npm run balance:regions` reports each campaign's finish day and grade.
+
 ## Open the Fairhaven route
 
 From operating day 8, Fairhaven Foods offers a permanent route under **Letters**. Opening it costs $4,200 and assigns one existing truck. Choose an idle truck or move one from a named lane. Compare seven operating days of deliveries, farm pickups, spoilage, shop visits, confidence and closing cash with waiting. Tomorrow uses the dispatch forecast. Days two through seven average 16 scenarios drawn from the usual weather frequencies with average supplier variation. Both plans use the same scenarios and include announced disruptions. Later weather and production can change deliveries, confidence, cash and service dates.
