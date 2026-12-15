@@ -7,7 +7,7 @@ function priorityCampaign(seed, lanes, secondDockDelay, rule) {
   let priorityDays = 0;
   function choosePriority(state, ordinary) {
     assert.equal(state.priority, null);
-    // The daily report sorts shortages largest first. Food goes first on a Lakeside tie.
+    // The daily report sorts shortages largest first. Food goes first on a Essex tie.
     const shortage = ordinary.shortage.find((item) => item.nodeId === 'lakeside');
     if (!shortage) return state;
     shortageDays++;
@@ -37,10 +37,10 @@ function priorityCampaign(seed, lanes, secondDockDelay, rule) {
   return { ...run, shortageDays, priorityDays };
 }
 
-export function compareLakesidePriority(seeds) {
+export function compareEssexPriority(seeds) {
   for (const lanes of [contractLanes, [...contractLanes, northFood]]) {
     for (const secondDockDelay of [null, 0]) {
-      const rules = ['Ordinary', 'Lakeside first', 'Protect other deliveries'];
+      const rules = ['Ordinary', 'Essex first', 'Protect other deliveries'];
       const matched = seeds.map((seed) => {
         const runs = rules.map((rule) => priorityCampaign(seed, lanes, secondDockDelay, rule));
         for (const run of runs.slice(1)) {
@@ -50,7 +50,7 @@ export function compareLakesidePriority(seeds) {
         return runs;
       });
       const roster = lanes.includes(northFood) ? 'bridge, fair and Northmarket food' : 'bridge and fair';
-      console.log(`Lakeside first dispatch · ${roster} · ${secondDockDelay === null ? 'hold cash' : 'buy dock'}`);
+      console.log(`Essex first dispatch · ${roster} · ${secondDockDelay === null ? 'hold cash' : 'buy dock'}`);
       console.table(rules.map((rule, i) => {
         const sum = (read) => matched.reduce((total, runs) => total + read(runs[i]), 0);
         const mean = (read) => Math.round(sum(read) / matched.length * 10) / 10;

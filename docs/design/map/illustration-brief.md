@@ -28,7 +28,7 @@ Each expansion adds one place and one road. Any mix of the three can be present,
 | Base | `route-map-base.png` | The region before any expansion. Where each expansion will go there is just ordinary landscape (fields, woods or hillside), with no town and no road. |
 | Fairhaven | `route-map-fairhaven.png` | Base, plus Fairhaven and its road from Cedar Farms |
 | Westbank | `route-map-westbank.png` | Base, plus Westbank and its road to Crossroads Depot |
-| Slate Quarry | `route-map-quarry.png` | Base, plus the quarry and its road to Lakeside |
+| Slate Quarry | `route-map-quarry.png` | Base, plus the quarry and its road to Essex |
 | Fairhaven + Westbank | `route-map-fairhaven-westbank.png` | Base, plus both |
 | Fairhaven + Slate Quarry | `route-map-fairhaven-quarry.png` | Base, plus both |
 | Westbank + Slate Quarry | `route-map-westbank-quarry.png` | Base, plus both |
@@ -116,7 +116,7 @@ Positions are given as a percentage of the canvas width (x, from the left) and h
 | Crossroads Depot | 48 | 48 | The heart of the network: a freight depot where six roads meet. It has warehouses, loading docks, a fenced truck yard and a water tower. It is a small working town around the depot, and the roads reach it from all sides through its streets. |
 | Northmarket | 79 | 50 | A market town in the east with a brick main street, a market square and a church spire. |
 | Bayport | 10 | 69 | A small harbour on the west coast. It has docks, a crane, warehouses and a freighter or two. The sea occupies the lower-left edge of the canvas around and below it. Building materials arrive here by ship. |
-| Lakeside | 50 | 89 | A town on the shore of a lake near the bottom centre. It has houses, a church and a small pier. Put the lake beside or below the town; four roads approach it from the north, west and east, and the lake must not cover them. |
+| Essex | 50 | 89 | A town on the shore of a lake near the bottom centre. It has houses, a church and a small pier. Put the lake beside or below the town; four roads approach it from the north, west and east, and the lake must not cover them. |
 | Slate Quarry *(expansion)* | 86 | 90 | A quarry cut into rocky hills in the south-east. It has terraced grey rock faces, cut blocks, a derrick crane and a shed. It's modest, because it joins the game later. |
 
 ## The roads and their character
@@ -141,15 +141,15 @@ Landmarks sit **beside** the road, never on it, at the same scale as everything 
 |---|---|---|---|
 | **State Route 14**, the Farm Road | Cedar Farms → Crossroads Depot | State | Straight and open between fenced fields and hayfields, with telephone poles along one side. It has a roadside produce stand, a windbreak row of poplars, and a small white wooden bridge over a creek. |
 | **County Road 2**, the Orchard Lane *(Fairhaven expansion)* | Cedar Farms → Fairhaven | County | A narrow lane climbing a gentle rise through apple orchards. It has split-rail fences, a cluster of farm mailboxes, and a single great oak at the crest. |
-| **County Road 18**, the Old Valley Road | Cedar Farms → Lakeside | County | The longest and quietest road, winding through woods and meadows down the west side. It has a red covered bridge over the river, an old water mill, and hay barns. It crosses the Westbank and Bayport roads at ordinary crossroads. |
+| **County Road 18**, the Old Valley Road | Cedar Farms → Essex | County | The longest and quietest road, winding through woods and meadows down the west side. It has a red covered bridge over the river, an old water mill, and hay barns. It crosses the Westbank and Bayport roads at ordinary crossroads. |
 | **State Route 7**, the Mill Road | Steelworks → Crossroads Depot | State | A busy, sooty road. It has cinder shoulders, a line of power pylons, rows of workers' houses near the mill end, and a steel girder bridge. |
 | **State Route 21**, the Grade | Steelworks → Northmarket | State | A steep descent cut into the hillside. It has stone retaining walls, white wooden guard posts on the outer edge, and a small lookout pull-off with a view. |
-| **County Road 40**, the Ridge Road | Steelworks → Lakeside | County | High along the eastern ridge, among pines above the valley. It has a fire lookout tower, a timber trestle across a ravine, and long views out to the east. |
+| **County Road 40**, the Ridge Road | Steelworks → Essex | County | High along the eastern ridge, among pines above the valley. It has a fire lookout tower, a timber trestle across a ravine, and long views out to the east. |
 | **US 36**, the Highway | Crossroads Depot → Northmarket | US | The region's showpiece. It is broad and well kept, with shade trees in a row, a roadside diner and filling station with a tall blank sign pole, and a pair of blank billboards. |
-| **US 59**, the Lake Highway | Crossroads Depot → Lakeside | US | A gentle, scenic highway lined with trees. It has a picnic grove, a motor court of little cabins, and verges full of wildflowers. |
+| **US 59**, the Lake Highway | Crossroads Depot → Essex | US | A gentle, scenic highway lined with trees. It has a picnic grove, a motor court of little cabins, and verges full of wildflowers. |
 | **US 24**, the River Road *(Westbank expansion)* | Crossroads Depot → Westbank | US | It runs west to the river and crosses it on a tall steel truss bridge, with cottonwoods and a small old toll house at the bridge end. |
 | **State Route 3**, the Port Road | Bayport → Crossroads Depot | State | It starts among dockside warehouses and fishing shacks and crosses a salt marsh on a low causeway. A lighthouse stands on the point near the port, and the road climbs inland past dunes and sea grass. |
-| **County Road 11**, the Quarry Road *(Slate Quarry expansion)* | Slate Quarry → Lakeside | County | Rough, pale with stone dust, cut through rock. It has dry-stone walls, a small stone arch bridge, and stacks of cut slate blocks by the road. |
+| **County Road 11**, the Quarry Road *(Slate Quarry expansion)* | Slate Quarry → Essex | County | Rough, pale with stone dust, cut through rock. It has dry-stone walls, a small stone arch bridge, and stacks of cut slate blocks by the road. |
 
 ## Landscape filling the rest
 

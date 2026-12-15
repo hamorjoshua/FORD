@@ -297,7 +297,7 @@ function event(state, type, title, detail, nodeId, laneId) {
 
 // Valley notices use a separate pool from the regional schedules below.
 export const DISRUPTIONS = !MAP.story ? {} : {
-  bridge: { name: 'Lakeside food bridge repairs', detail: 'The Crossroads food lane to Lakeside closes. The Cedar bypass stays open.', lane: 'crossroads-lakeside-food' },
+  bridge: { name: 'Essex food bridge repairs', detail: 'The Crossroads food lane to Essex closes. The Cedar bypass stays open.', lane: 'crossroads-lakeside-food' },
   harvest: { name: 'Cedar harvest crew shortage', detail: 'Cedar packs 14 fewer food pallets per day. Review its pickup order or price a daily wholesale food lot at Crossroads in Letters.', supplier: 'cedar', loss: 14 },
   port: { name: 'Bayport dock strike', detail: 'Bayport receives 10 fewer materials pallets per day. Steelworks can still ship.', supplier: 'bayport', loss: 10 },
   depot: { name: 'Crossroads loading crew shortage', detail: 'Crossroads can load 28 outbound pallets per day. First dispatch gets first access. Farm-direct trucks load separately.', limit: 28 },
@@ -313,7 +313,7 @@ if (MAP.story) for (const market of ['northmarket', 'lakeside']) {
     DISRUPTIONS['repairs-' + lane] = {
       lane, from: market, to: other, cargo, shift: bypassOpen ? 0 : 9,
       name: `${nodeName(market)} ${cargo} road repairs`,
-      detail: bypassOpen ? 'Depot food trucks cannot reach Lakeside. Its orders remain open via the Cedar bypass.'
+      detail: bypassOpen ? 'Depot food trucks cannot reach Essex. Its orders remain open via the Cedar bypass.'
         : `The Crossroads ${cargo} lane closes. Up to 9 daily ${cargo} orders move to ${nodeName(other)}.`,
     };
     DISRUPTIONS['intake-' + lane] = {
@@ -330,7 +330,7 @@ if (MAP.story) for (const [supplier, relief] of [['bayport', 'steelworks'], ['st
   };
 }
 if (MAP.story) DISRUPTIONS['beam-limit'] = { name: 'Northmarket bridge weight limit', lane: 'steelworks-northmarket',
-  detail: 'Loaded steel beams cannot reach Northmarket. Flatbeds may still carry ordinary materials or deliver beams to Lakeside.' };
+  detail: 'Loaded steel beams cannot reach Northmarket. Flatbeds may still carry ordinary materials or deliver beams to Essex.' };
 const incidentPool = Object.keys(DISRUPTIONS).filter(kind => !['bridge', 'port'].includes(kind));
 
 // Each open region has its own schedule. Draw every incident once before

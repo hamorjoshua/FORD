@@ -1,10 +1,10 @@
 # Freight balance experiments
 
-## Lakeside fair contract experiment
+## Essex fair contract experiment
 
-The first fair offer appears on day 4. The fair wants 16 food pallets above Lakeside’s regular food orders in three days. Each day’s regular food customers are served first. Surplus freight earns the normal rate, with a $382 completion bonus or a $360 fee for missing the deadline. The contract card forecasts qualifying pallets under the current assignments and with a spare on the Cedar Farms bypass. Use “Review route” to change the assignment. Existing offers and contracts in older saves retain their original terms.
+The first fair offer appears on day 4. The fair wants 16 food pallets above Essex’s regular food orders in three days. Each day’s regular food customers are served first. Surplus freight earns the normal rate, with a $382 completion bonus or a $360 fee for missing the deadline. The contract card forecasts qualifying pallets under the current assignments and with a spare on the Cedar Farms bypass. Use “Review route” to change the assignment. Existing offers and contracts in older saves retain their original terms.
 
-The second table in `npm run balance` independently replays each eligible fair offer on an unattended 60-day timeline. Each offer has four runs from the same day, combining accept or pass with keeping the spare parked or assigning it to Cedar–Lakeside. Cash comparisons end on that offer’s deadline and include freight, fuel, service and settlement.
+The second table in `npm run balance` independently replays each eligible fair offer on an unattended 60-day timeline. Each offer has four runs from the same day, combining accept or pass with keeping the spare parked or assigning it to Cedar–Essex. Cash comparisons end on that offer’s deadline and include freight, fuel, service and settlement.
 
 The opening assignments missed all nine offers. With the spare on the bypass, six completed. On day 4, accepting earned $705 more than passing with that same assignment. On days 10, 28 and 40, passing earned $106, $58 and $59 more. At the day 4 offer, the next-day forecast shows 3 extra pallets on the opening assignments and 15 using the bypass. On day 10 it shows zero under both plans.
 
@@ -20,15 +20,15 @@ One on-pace offer tied passing on cash. Across the paired offers, accepting only
 **Decision.** Keep the fair terms and the forecast. The bridge contract below gives the same spare truck a competing use.
 
 
-## Northmarket bridge crew and the Lakeside fair
+## Northmarket bridge crew and the Essex fair
 
-Starting on day 4, the Northmarket bridge crew and Lakeside fair post offers together every six days. The crew needs 22 materials pallets on any **one** day through the deadline. Regular materials deliveries count. Northmarket buys the rest of that day’s load at its usual freight rate. Completing the order earns a $265 bonus and up to 6 customer confidence. Missing it costs $180 and up to 8 confidence. The order card records the best day so far. Previously saved cumulative orders retain their terms.
+Starting on day 4, the Northmarket bridge crew and Essex fair post offers together every six days. The crew needs 22 materials pallets on any **one** day through the deadline. Regular materials deliveries count. Northmarket buys the rest of that day’s load at its usual freight rate. Completing the order earns a $265 bonus and up to 6 customer confidence. Missing it costs $180 and up to 8 confidence. The order card records the best day so far. Previously saved cumulative orders retain their terms.
 
-On day 4 of the opening game, the cards forecast 14 materials for Northmarket and 3 extra food pallets for Lakeside. Putting the spare on the Northmarket materials lane raises that forecast to 22. Sending it to the Lakeside bypass instead raises the fair forecast to 15 extra pallets. The game allows both bookings if you want to manage both deadlines.
+On day 4 of the opening game, the cards forecast 14 materials for Northmarket and 3 extra food pallets for Essex. Putting the spare on the Northmarket materials lane raises that forecast to 22. Sending it to the Essex bypass instead raises the fair forecast to 15 extra pallets. The game allows both bookings if you want to manage both deadlines.
 
 Run `npm run balance` for the opening game or `npm run balance:sweep` for 16 seeds. The last table compares continuous 60-day campaigns with the same nine trucks. Each policy can book one special order per pair, holds the spare on that lane until settlement, then releases it. Ordinary offers are ignored. The forecast policy chooses an offer when tomorrow’s bridge load meets the one-day target or the fair’s extra food meets the required daily pace. If both qualify, it chooses the larger bonus. Offers still open can be reconsidered the next day. Only offers due by day 60 enter the comparison.
 
-| Booking policy | Mean final cash | Mean Northmarket confidence | Mean Lakeside confidence | Orders completed / booked |
+| Booking policy | Mean final cash | Mean Northmarket confidence | Mean Essex confidence | Orders completed / booked |
 | --- | ---: | ---: | ---: | ---: |
 | Pass both | $41,358 | 12.7 | 82.3 | 0 / 0 |
 | Bridge only | $46,512 | 40.1 | 78.9 | 144 / 144 |
@@ -97,11 +97,11 @@ With the original routes, the cold store recorded 60.8 fewer spoiled pallets at 
 
 ## Should a ten-truck fleet add the dock?
 
-**Keep the $2,450 for cash and special orders through day 60.** Buying the dock as soon as it was affordable finished ahead of holding cash in 3 of 16 seeds under each routing rule. It did increase regular deliveries overall. Across both rules, Northmarket gained regular pallets and Lakeside lost them on average.
+**Keep the $2,450 for cash and special orders through day 60.** Buying the dock as soon as it was affordable finished ahead of holding cash in 3 of 16 seeds under each routing rule. It did increase regular deliveries overall. Across both rules, Northmarket gained regular pallets and Essex lost them on average.
 
 The last tables in `npm run balance:sweep` replay the same 16 weather and supply sequences. Use `npm run balance` for the opening seed. Start with exactly $2,450 and buy truck ten on day 1. The fleet then earns every dollar toward the dock. Before booking or dispatching, each policy either holds cash through day 60, buys at the first affordable close, or waits six additional days (one special-order cycle) and buys when affordable. Each purchase uses the Fleet shop. The benchmark checks that the operators reached the same state at first affordability and had identical cash histories up to the purchase charge. All three policies use the same eight fixed truck assignments, forecast-based bookings and daily profit-based dispatch as in the preceding experiment.
 
-| Routes available to spare trucks | Dock timing | Mean closing cash | Seeds ahead of hold | Northmarket regular pallets | Lakeside regular pallets | Regular pallets missed | Special orders completed / booked | Both orders completed / pairs booked |
+| Routes available to spare trucks | Dock timing | Mean closing cash | Seeds ahead of hold | Northmarket regular pallets | Essex regular pallets | Regular pallets missed | Special orders completed / booked | Both orders completed / pairs booked |
 | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | Bridge and fair | Hold cash | $51,788 | — | 1,474.4 | 1,330.4 | 424.8 | 278 / 280 | 135 / 136 |
 | | First affordable (day 5) | $50,699 | 3 / 16 | 1,655.6 | 1,260.4 | 411.4 | 246 / 261 | 103 / 117 |
@@ -114,34 +114,34 @@ Pallets are campaign means over days 2–60. Regular service counts each market 
 
 **Payback timing.** Payback is the first close on or after purchase when cash catches up to the matching ten-truck fleet holding cash. Lasting payback requires cash to stay at least level through day 60. With the original routes, the three immediate purchases that recovered their cost did so on days 45–60 (median 56). No delayed purchase paid back on those routes. With Northmarket food available, three immediate purchases first paid back on days 52–57 (median 55). One delayed purchase first paid back on day 52 and stayed ahead from day 55. Later horizons remain unmeasured.
 
-## When should Lakeside get first dispatch?
+## When should Essex get first dispatch?
 
-**Keep ordinary dispatch as the default.** Giving Lakeside first choice on every forecast shortage increased its regular deliveries in all 16 seeds under each fleet setup. In none of those runs did it both preserve Northmarket volume and complete as many contract pairs as ordinary dispatch. A selective rule found occasional gains without either sacrifice.
+**Keep ordinary dispatch as the default.** Giving Essex first choice on every forecast shortage increased its regular deliveries in all 16 seeds under each fleet setup. In none of those runs did it both preserve Northmarket volume and complete as many contract pairs as ordinary dispatch. A selective rule found occasional gains without either sacrifice.
 
 Run `npm run balance` for the opening seed or `npm run balance:sweep` for the 16 matched 60-day campaigns. Each fleet buys truck ten with its day-one $2,450. The priority comparison starts at the first close when it can afford the dock (day 4 or 5). One fleet keeps the cash and one buys the dock then. Ordinary and priority runs within each setup share that full starting state. They clear yesterday’s lane priority, book special orders and assign spare trucks by the existing forecast rules, then apply one of three rules for the next dispatch.
 
 - **Ordinary** uses the planned lane order.
-- **Lakeside first** takes the largest forecast shortage in Lakeside’s regular orders, with food first on a tie. It tries the existing first-dispatch control on each assigned lane carrying that cargo to Lakeside and selects the one forecast to serve the most regular Lakeside pallets. Crossroads wins a tie with the Cedar bypass. A clear forecast leaves dispatch in its ordinary order.
-- **Protect other deliveries** checks the same lanes. It changes priority only if tomorrow’s forecast improves Lakeside’s regular deliveries, preserves Northmarket’s regular deliveries and maintains projected progress for every active order. The comparison caps progress at the order target and respects the bridge crew’s best single day. Future stock, reputation and bookings can still diverge.
+- **Essex first** takes the largest forecast shortage in Essex’s regular orders, with food first on a tie. It tries the existing first-dispatch control on each assigned lane carrying that cargo to Essex and selects the one forecast to serve the most regular Essex pallets. Crossroads wins a tie with the Cedar bypass. A clear forecast leaves dispatch in its ordinary order.
+- **Protect other deliveries** checks the same lanes. It changes priority only if tomorrow’s forecast improves Essex’s regular deliveries, preserves Northmarket’s regular deliveries and maintains projected progress for every active order. The comparison caps progress at the order target and respects the bridge crew’s best single day. Future stock, reputation and bookings can still diverge.
 
-The table gives changes from ordinary dispatch with the same routes and dock decision. Cash and regular pallets are changes in campaign means. Contract pairs are the change in total pairs completed across all 16 campaigns. A seed meets all goals when it delivers more regular Lakeside freight and matches or exceeds ordinary dispatch on Northmarket regular freight, closing cash, completed special orders and completed pairs.
+The table gives changes from ordinary dispatch with the same routes and dock decision. Cash and regular pallets are changes in campaign means. Contract pairs are the change in total pairs completed across all 16 campaigns. A seed meets all goals when it delivers more regular Essex freight and matches or exceeds ordinary dispatch on Northmarket regular freight, closing cash, completed special orders and completed pairs.
 
-| Spare truck routes | Dock | Dispatch rule | Lakeside pallets | Northmarket pallets | Closing cash | Completed pairs | Seeds meeting all goals |
+| Spare truck routes | Dock | Dispatch rule | Essex pallets | Northmarket pallets | Closing cash | Completed pairs | Seeds meeting all goals |
 | --- | --- | --- | ---: | ---: | ---: | ---: | ---: |
-| Bridge and fair | Hold cash | Lakeside first | +85.2 | −83.0 | −$2,856 | −60 | 0 / 16 |
+| Bridge and fair | Hold cash | Essex first | +85.2 | −83.0 | −$2,856 | −60 | 0 / 16 |
 | | | Protect other deliveries | +0.2 | 0.0 | +$5 | 0 | 2 / 16 |
-| Bridge and fair | Buy | Lakeside first | +178.4 | −157.3 | −$4,243 | −60 | 0 / 16 |
+| Bridge and fair | Buy | Essex first | +178.4 | −157.3 | −$4,243 | −60 | 0 / 16 |
 | | | Protect other deliveries | +1.4 | 0.0 | +$21 | 0 | 3 / 16 |
-| Add Northmarket food | Hold cash | Lakeside first | +86.3 | −143.7 | −$3,865 | −57 | 0 / 16 |
+| Add Northmarket food | Hold cash | Essex first | +86.3 | −143.7 | −$3,865 | −57 | 0 / 16 |
 | | | Protect other deliveries | +3.2 | +0.4 | −$11 | −2 | 5 / 16 |
-| Add Northmarket food | Buy | Lakeside first | +229.7 | −258.6 | −$5,004 | −48 | 0 / 16 |
+| Add Northmarket food | Buy | Essex first | +229.7 | −258.6 | −$5,004 | −48 | 0 / 16 |
 | | | Protect other deliveries | +2.2 | −0.2 | +$80 | 0 | 1 / 16 |
 
-With the original lanes and cash held, ordinary dispatch completed both orders in 135 of 136 booked pairs. Blanket Lakeside priority completed 75 of 129. The selective rule completed 135 of 136 and changed priority on only 0.1 days per campaign on average. Keep lane priority available as a deliberate customer-service choice. These results support using the two market forecasts and active-order outlook when making that choice. The sweep also prints the number of priority days, absolute deliveries, and bookings for each policy.
+With the original lanes and cash held, ordinary dispatch completed both orders in 135 of 136 booked pairs. Blanket Essex priority completed 75 of 129. The selective rule completed 135 of 136 and changed priority on only 0.1 days per campaign on average. Keep lane priority available as a deliberate customer-service choice. These results support using the two market forecasts and active-order outlook when making that choice. The sweep also prints the number of priority days, absolute deliveries, and bookings for each policy.
 
 
 ### Verify the priority preview
 
-In a fresh game, pause and advance to day 4. Accept the Northmarket bridge and Lakeside fair orders. Assign the spare truck to Crossroads–Northmarket materials, then select Crossroads–Lakeside materials. For day 5 the outlook shows 13 regular pallets for Lakeside under current dispatch and 17 if its materials lane goes first. Northmarket stays at 26 regular pallets. The bridge crew’s best day drops from 22 of 22 to 18 of 22, and forecast operating profit falls from $1,057 to $796. The fair stays at 3 of 16 extra food pallets.
+In a fresh game, pause and advance to day 4. Accept the Northmarket bridge and Essex fair orders. Assign the spare truck to Crossroads–Northmarket materials, then select Crossroads–Essex materials. For day 5 the outlook shows 13 regular pallets for Essex under current dispatch and 17 if its materials lane goes first. Northmarket stays at 26 regular pallets. The bridge crew’s best day drops from 22 of 22 to 18 of 22, and forecast operating profit falls from $1,057 to $796. The fair stays at 3 of 16 extra food pallets.
 
 The forecast updates when you change assignments or accept an order. A selected priority stays in effect across days and reloads until you clear it or select another lane. Selecting a lane to inspect its outlook leaves the current order in force. The simulation test checks the forecast against actual settlement. The mobile and desktop browser check covered inspecting, applying, replacing, clearing, reloading and advancing to day 5.

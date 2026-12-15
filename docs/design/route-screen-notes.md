@@ -99,12 +99,12 @@ Road names, one per road and shared by every cargo on it:
 | Steelworks – Crossroads | State Route 7 |
 | Crossroads – Northmarket | US 36 |
 | Crossroads – Westbank | US 36 |
-| Crossroads – Lakeside | US 59 |
-| Cedar – Lakeside | County Road 18 |
+| Crossroads – Essex | US 59 |
+| Cedar – Essex | County Road 18 |
 | Steelworks – Northmarket | State Route 21 |
-| Steelworks – Lakeside | County Road 40 |
+| Steelworks – Essex | County Road 40 |
 | Cedar – Fairhaven | County Road 2 |
-| Quarry – Lakeside | County Road 11 |
+| Quarry – Essex | County Road 11 |
 
 ## Route docket retired
 

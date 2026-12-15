@@ -11,7 +11,7 @@ function foodCause(state) {
   return shortageCause(state, forecast, gap);
 }
 
-test('day 10 opens the unstaffed Cedar bypass that can fill Lakeside’s three-pallet shortfall', () => {
+test('day 10 opens the unstaffed Cedar bypass that can fill Essex’s three-pallet shortfall', () => {
   let state = newGame();
   while (state.day < 10) state = advanceDay(state);
   const forecast = forecastDay(state);
@@ -123,7 +123,7 @@ test('day-7 heatwave weighs the depot feeder and explains a direct run to the ot
   const cause = shortageCause(state, forecast, gap);
   assert.equal(cause.lane.id, 'cedar-lakeside');
   assert.notEqual(cause.truckId, 1);
-  assert.match(cause.connection, /direct Lakeside run frees depot food for Northmarket/);
+  assert.match(cause.connection, /direct Essex run frees depot food for Northmarket/);
   assert.match(cause.reason, /Move truck .* from .* → .*loses/);
   const bodies = bodyCapacities(cause.lane, forecast, state.loadingDock);
   assert.deepEqual(bodies.map(b => [b.label, b.capacity]), [['Refrigerated', 10], ['Standard', 7], ['Flatbed', 3]]);
@@ -151,6 +151,6 @@ test('an alert explains how the route it opens connects to the short town', asyn
   const lane = (from, to, cargo) => allLanes.find(l => l.from === from && l.to === to && (!cargo || l.cargo === cargo));
   const gap = (nodeId, cargo, quantity) => ({ nodeId, cargo, quantity });
   assert.match(alertChain(gap('lakeside', 'materials', 3), lane('steelworks', 'crossroads')), /through Crossroads, and this route restocks Crossroads/);
-  assert.match(alertChain(gap('northmarket', 'food', 3), lane('cedar', 'lakeside')), /share Crossroads' food\. Supplying Lakeside directly on this route leaves more for Northmarket/);
+  assert.match(alertChain(gap('northmarket', 'food', 3), lane('cedar', 'lakeside')), /share Crossroads' food\. Supplying Essex directly on this route leaves more for Northmarket/);
   assert.match(alertChain(gap('lakeside', 'food', 2), lane('cedar', 'lakeside')), /bypassing Crossroads/);
 });

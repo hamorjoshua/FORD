@@ -1,7 +1,7 @@
 import { LANES, acceptContract, contractPallets, advanceDay, assignTrucks, forecastDay, newGame } from '../src/sim.js';
 import { compareColdStorage, compareFleetInvestment, compareSecondDock } from './fleet-investment.js';
 import { compareCampaigns } from './competing-contracts.js';
-import { compareLakesidePriority } from './lakeside-priority.js';
+import { compareEssexPriority } from './lakeside-priority.js';
 
 // Keep the opening fleet. Compare parking the spare on day one with moving just that truck.
 function bestLane(state) {
@@ -108,7 +108,7 @@ if (process.argv.includes('--sweep')) {
   compareFleetInvestment(seeds);
   compareColdStorage(seeds);
   compareSecondDock(seeds);
-  compareLakesidePriority(seeds);
+  compareEssexPriority(seeds);
 } else {
   console.table(['Ignore', 'Accept all', 'Fixed spare', 'Move spare'].flatMap(simulate));
   console.table(compareFairOffers());
@@ -116,5 +116,5 @@ if (process.argv.includes('--sweep')) {
   compareFleetInvestment([undefined]);
   compareColdStorage([undefined]);
   compareSecondDock([undefined]);
-  compareLakesidePriority([undefined]);
+  compareEssexPriority([undefined]);
 }

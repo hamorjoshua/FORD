@@ -133,7 +133,7 @@ test('a trusted expanded network draws larger standing orders and new bookings i
   assert.ok(large.some(o => o.kind === 'rush' && o.quantity === 26 && o.reward === 365));
 });
 
-test('an expanded carrier can bid at the Lakeside beam site that its original fleet skips', () => {
+test('an expanded carrier can bid at the Essex beam site that its original fleet skips', () => {
   const base = until(newGame(0), 19);
   base.offers = [];
   base.nodes.northmarket.reputation = 35;

@@ -131,12 +131,12 @@ test('assignment and a direct bypass change distribution while crew priority pre
   const lowStock = structuredClone(withSpare);
   lowStock.nodes.crossroads.stock.food = 10;
   const defaultSchedule = forecastDay(lowStock);
-  const prioritizeLakeside = forecastDay(setPriority(lowStock, LAKE_FOOD));
+  const prioritizeEssex = forecastDay(setPriority(lowStock, LAKE_FOOD));
   assert.equal(defaultSchedule.marketDeliveries.northmarket.food, 6);
   assert.equal(defaultSchedule.marketDeliveries.lakeside.food, 4);
-  assert.equal(prioritizeLakeside.marketDeliveries.northmarket.food, 6);
-  assert.equal(prioritizeLakeside.marketDeliveries.lakeside.food, 4);
-  assert.ok(prioritizeLakeside.lanes['cedar-crossroads'].quantity > 0);
+  assert.equal(prioritizeEssex.marketDeliveries.northmarket.food, 6);
+  assert.equal(prioritizeEssex.marketDeliveries.lakeside.food, 4);
+  assert.ok(prioritizeEssex.lanes['cedar-crossroads'].quantity > 0);
 });
 
 test('two assigned Westbank trucks can draw from the same materials pile as the other towns', () => {
@@ -300,7 +300,7 @@ test('consolidation is bounded by the allocated depot lanes, supplier stock, and
   assert.equal(assigned.nodes.cedar.stock.food, 12);
 });
 
-test('the Lakeside fair takes only excess food, with normal market service and physical freight accounted separately', () => {
+test('the Essex fair takes only excess food, with normal market service and physical freight accounted separately', () => {
   const offering = until(newGame(0), 4);
   const offer = offering.offers.find(({ kind }) => kind === 'surplus');
   const contracted = acceptContract(offering, offer.id);
@@ -378,7 +378,7 @@ test('bridge progress retains only the best day across reloads and the final day
   assert.equal(missed.contracts[0].status, 'failed');
   assert.equal(missed.contracts[0].delivered, Math.max(partial.contracts[0].delivered, contractPallets(missed.report, offer)));
   assert.equal(missed.report.contracts, -offer.penalty);
-  restored.nodes.crossroads.stock.materials = 32; // Cover the bridge and Lakeside on the final day.
+  restored.nodes.crossroads.stock.materials = 32; // Cover the bridge and Essex on the final day.
   const saved = advanceDay(assignTrucks(restored, 'crossroads-northmarket-materials', 1));
   assert.equal(saved.contracts[0].status, 'completed');
   assert.equal(saved.report.contracts, offer.reward);
@@ -530,7 +530,7 @@ test('keeping Northmarket served preserves confidence through day 60', () => {
 test('a saved 48-pallet food offer retains the order volume needed to complete it', () => {
   const state = newGame(0);
   const offer = state.offers.find(order => order.nodeId === 'northmarket');
-  state.nodes.crossroads.stock.food += 4; // Cover Lakeside’s share alongside the legacy booking.
+  state.nodes.crossroads.stock.food += 4; // Cover Essex’s share alongside the legacy booking.
   Object.assign(offer, { quantity: 48, reward: 606, penalty: 312 });
   const accepted = acceptContract(JSON.parse(JSON.stringify(state)), offer.id);
   const result = until(assignTrucks(accepted, NORTH_FOOD, 1), offer.dueDay);
@@ -861,7 +861,7 @@ test('on the same food lane a standard delivers more in clear weather and a refr
     2 * roster(awayPlan, 'cedar-crossroads').length);
 });
 
-test('day-eight purchases reverse the day-35 cash result and the 60-day throughput ranking on the two Lakeside food lanes', () => {
+test('day-eight purchases reverse the day-35 cash result and the 60-day throughput ranking on the two Essex food lanes', () => {
   const opening = until(newGame(0), 8);
   const network = moveTruck(opening, roster(opening, LAKE_FOOD)[0].id, NORTH_FOOD);
   function campaign(type, lane) {
@@ -885,7 +885,7 @@ test('day-eight purchases reverse the day-35 cash result and the 60-day throughp
   }
 });
 
-test('a Lakeside bridge closure lets a competing bypass trial win the same business two days earlier', () => {
+test('a Essex bridge closure lets a competing bypass trial win the same business two days earlier', () => {
   let base = until(newGame(0), 16);
   base = buyTruck(base, 'refrigerated');
   base = moveTruck(base, base.fleet.at(-1).id, BYPASS);
@@ -923,14 +923,14 @@ test('passed crew and fair bids share Tideway capacity with regular runs and obe
   assert.equal(clear.specials[0].label, 'bridge crew order');
   assert.equal(clear.specials[0].size, 22);
   assert.ok(clear.routes.some(r => r.booked > r.delivered && r.reason.includes('capacity')));
-  assert.equal(rain.specials[0].label, 'Lakeside fair order');
+  assert.equal(rain.specials[0].label, 'Essex fair order');
   assert.equal(rain.capacity, 20);
   for (const r of [clear, rain]) {
     assert.equal(r.used, r.specials[0].size + r.routes.reduce((n, row) => n + row.delivered, 0));
     assert.ok(r.used <= r.capacity);
   }
   const closed = run('rain', [{ kind: 'bridge', start: 18, end: 21 }]);
-  assert.ok(!closed.specials.some(s => s.label === 'Lakeside fair order'));
+  assert.ok(!closed.specials.some(s => s.label === 'Essex fair order'));
   const accepted = acceptContract(state, state.offers.find(o => o.kind === 'rush').id);
   assert.ok(!advanceDay(accepted).report.rival.specials.some(s => s.label === 'bridge crew order'));
 });
