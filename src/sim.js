@@ -1,6 +1,6 @@
 import { activeThreat, prepareRaid, reviewThreats, startCampaign } from './threats.js';
 import { allocateStock, redistributeReturns } from './allocation.js';
-import { recordWear, wearKm, WEAR_WARNING, REPAIR_COST } from './upkeep.js';
+import { recordWear, wearKm, WEAR_WARNING, REPAIR_COST, OVERHAUL_COST } from './upkeep.js';
 import { SITES, reviewGrowth, reviewExpansions, siteOpen } from './growth.js';
 import { RIVAL_DAY, splitOrders, dispatchRival, reviewShares } from './rival.js';
 import { MAP, HOME, REGIONS, regionOf, DEPOT_IDS, isDepot, depotLimit } from './maps/index.js';
@@ -1051,6 +1051,16 @@ function closeDay(state, depotFoodLossFactor) {
     const trucks = state.report.inService;
     event(state, 'service', `${trucks} ${trucks === 1 ? 'truck spends' : 'trucks spend'} the day in service`,
       `Routine service and repairs cost $${state.report.service - DEPOT_PAYROLL} today. Fleet shows each outstanding shop booking.`, DEPOT_IDS[0]);
+  }
+  // Standing order: book the most worn truck past the warning for tomorrow's overhaul, one a day.
+  const worn = state.autoOverhaul && state.cash >= OVERHAUL_COST &&
+    state.fleet.filter(t => !t.shopDays && wearKm(t) >= WEAR_WARNING).sort((a, b) => wearKm(b) - wearKm(a))[0];
+  if (worn) {
+    worn.shopJob = 'overhaul';
+    worn.shopDays = 1;
+    state.report.service += OVERHAUL_COST;
+    event(state, 'service', `Truck #${worn.id} booked for overhaul`,
+      `Standing order · $${OVERHAUL_COST} at ${wearKm(worn)} km of wear. One operating day in the shop restores it to zero.`, DEPOT_IDS[0]);
   }
   state.report.profit = state.report.revenue - state.report.fuel - state.report.service + state.report.contracts;
   state.cash += state.report.profit;
