@@ -39,7 +39,7 @@ export function splitOrders(state, orders) {
     const leading = Object.entries(totals).sort((a, b) => b[1] - a[1])[0];
     const source = leading?.[1] ? ` Largest account: ${leading[0]} (${leading[1]} pallets).` : '';
     state.report.events.push({ day: state.day, type: 'contract', title: `Tideway ${base > previous ? 'adds' : 'releases'} six daily spaces`,
-      detail: `${avg.toFixed(1)} regular pallets carried per day across the last five operating days.${source} Fleet capacity ${previous} → ${base}.${previous === 24 ? ' It now bids for Lakeside beams, covers depot food closures via Cedar, and reserves spaces to bid at Westbank.' : base === 24 ? ' Lakeside beam bids, bypass coverage and Westbank sample priority end.' : ''}` });
+      detail: `${avg.toFixed(1)} regular pallets carried per day across the last five operating days.${source} Fleet capacity ${previous} → ${base}.${previous === 24 ? ' It now bids for Chapelton beams, covers depot food closures via Cedar, and reserves spaces to bid at Westbank.' : base === 24 ? ' Chapelton beam bids, bypass coverage and Westbank sample priority end.' : ''}` });
   }
   state.tidewayBase = base;
   const capacity = state.weather === 'rain' ? base - 4 : state.weather === 'fuel-spike' ? Math.floor(base / 1.35) : base;
@@ -85,14 +85,14 @@ export function dispatchRival(state, incidents) {
     if (job.status !== 'failed' || job.resolvedDay !== state.day || !['rush', 'surplus'].includes(job.kind)) continue;
     const progress = job.kind === 'rush' ? state.report.marketDeliveries[job.nodeId][job.cargo] : job.delivered;
     bid(job.nodeId, `crossroads-${job.nodeId}-${job.cargo}`, job.cargo, job.quantity - progress,
-      job.kind === 'rush' ? 'bridge crew balance' : 'Lakeside fair balance');
+      job.kind === 'rush' ? 'bridge crew balance' : 'Chapelton fair balance');
   }
   // Expired crew and fair offers precede unfilled spot beams.
   for (const offer of state.offers) {
     if (!regionOf(offer.nodeId).story) continue;
     if (offer.expiresDay !== state.day - 1 || !['rush', 'surplus'].includes(offer.kind)) continue;
     bid(offer.nodeId, `crossroads-${offer.nodeId}-${offer.cargo}`, offer.cargo, offer.quantity,
-      offer.kind === 'rush' ? 'bridge crew order' : 'Lakeside fair order');
+      offer.kind === 'rush' ? 'bridge crew order' : 'Chapelton fair order');
   }
   const targets = Object.keys(state.report.demand).sort((a, b) =>
     state.nodes[a].reputation - state.nodes[b].reputation || a.localeCompare(b));
@@ -115,7 +115,7 @@ export function dispatchRival(state, incidents) {
   }
   // A satellite route reserves sample space ahead of regular work once Tideway expands.
   if (rival.base >= 30 && !state.growth?.tidewayFirst) westbankRun();
-  // The expanded fleet can supply Lakeside food directly when the depot bridge closes.
+  // The expanded fleet can supply Chapelton food directly when the depot bridge closes.
   for (const route of rival.routes) {
     if (rival.base >= 30 && route.lane === 'crossroads-lakeside-food' && incidents.some(i => i.lane === route.lane)) {
       route.lane = 'cedar-lakeside';

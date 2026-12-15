@@ -158,7 +158,7 @@ def gestures(browser, url):
     expect(page.locator('.load-chart')).to_contain_text("12 short")
     action(page, "tab", "fleet").tap()
     truck = page.locator('.roster-row[data-key="9"]')
-    expect(truck).to_contain_text("Cedar → Lakeside")
+    expect(truck).to_contain_text("Cedar → Chapelton")
     truck.tap()
     page.locator('dialog [data-act="move"][data-key="idle"]').tap()
     expect(truck).to_contain_text("Idle reserve")

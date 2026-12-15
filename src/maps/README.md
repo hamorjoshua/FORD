@@ -38,8 +38,8 @@ All art is optional while a map is being built:
 
 - **Atlas:** `atlas.image` names the base painting in `src/art/print/`. Optional
   `atlas.imageFor(state)` selects a variant when expansions open. The WebP names match the
-  [route plans](../../docs/design/map/route-plans/). The Valley plan's Essex is the game's
-  Lakeside. Trace junctions and roads on the fully expanded painting and keep them in the
+  [route plans](../../docs/design/map/route-plans/).
+  Trace junctions and roads on the fully expanded painting and keep them in the
   same position across variants. Without `atlas.hubs` and `tracks`,
   places sit at their `x`/`y` and roads run straight between towns. `atlas.labels` moves each
   place's tag off its junction (default: just below it).

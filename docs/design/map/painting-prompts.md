@@ -72,12 +72,12 @@ named in each step, and the approved style reference for the region
 >   houses.
 > - **Bayport** (20%, 72%): a harbour on a bay that opens off the left edge, with a crane,
 >   a brick warehouse, a pier and a moored steamer.
-> - **Essex** (36%, 76%): an inland market town with a white church, houses and a green.
+> - **Chapelton** (36%, 76%): an inland market town with a white church, houses and a green.
 > - **Slate Quarry** (69%, 85%): a grey stone cut stepped into a hillside, with a crane, stacked
 >   slate and a loading yard.
 >
-> Two long roads wrap the valley: one from Cedar Farms round the west side to Essex, one from
-> Steelworks down the east side to Essex. Let a river or streams run through the valley where it
+> Two long roads wrap the valley: one from Cedar Farms round the west side to Chapelton, one from
+> Steelworks down the east side to Chapelton. Let a river or streams run through the valley where it
 > suits the roads, with bridges where roads cross. Fill the land between roads with woods,
 > pasture and gold cropland.
 

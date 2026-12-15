@@ -86,7 +86,7 @@ try {
   const office = await game(letters);
   await action(office, 'tab', 'contract').click();
   const senders = [
-    ...letters.offers.map((o) => [o.id, o.nodeId === 'northmarket' ? 'Northmarket' : 'Lakeside']),
+    ...letters.offers.map((o) => [o.id, o.nodeId === 'northmarket' ? 'Northmarket' : 'Chapelton']),
     ['fairhaven', 'Fairhaven Foods'], ['quarry', 'Slate Quarry'],
     ['westbank', 'Westbank'], ['relief', 'Crossroads Wholesale'],
   ];
@@ -238,7 +238,7 @@ try {
   assert.match(explanation, /Northmarket · 6 food short/);
   assert.doesNotMatch(explanation, /enough food for both towns/);
   assert.match(explanation, /Move truck .* from .*loses/);
-  assert.match(explanation, /direct Lakeside run frees depot food for Northmarket/);
+  assert.match(explanation, /direct Chapelton run frees depot food for Northmarket/);
   assert.match(await heatAtlas.locator('.body-capacity').innerText(), /Refrigerated 10.*Standard 7/);
   await close(heatAtlas);
   await action(heatAtlas, 'routes').click();

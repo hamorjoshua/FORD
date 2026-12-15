@@ -24,7 +24,7 @@ const orderTitle = (order) =>
   order.nodeId === 'garrison' ? 'Convoy requisition' : order.kind === 'rush'
     ? 'Bridge crew booking'
     : order.kind === 'surplus'
-      ? 'Lakeside fair'
+      ? 'Chapelton fair'
       : cargoName[order.cargo] + ' order';
 
 export function mail(state) {
@@ -137,7 +137,7 @@ function booking(state, order) {
   const term = rush
     ? 'Carry the full consignment on any one operating day by the deadline.'
     : surplus
-      ? 'Fill Lakeside’s regular food order first. Only the extra fair deliveries count toward this booking.'
+      ? 'Fill Chapelton’s regular food order first. Only the extra fair deliveries count toward this booking.'
       : 'Deliver the stated quantity by the due day to earn the completion bonus.';
   const plan = open ? acceptContract(state, order.id) : state;
   const due = contractPallets(forecastDay(plan), order);

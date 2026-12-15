@@ -455,7 +455,7 @@ function samples() {
   const risk = { ...state.fleet[0], wear: 5500 },
     warn = { ...risk, wear: 4500 };
   return `<main class="standards paper">${title('Regional dispatch', 'Control sheet')}
-   <section><h2>Atlas controls</h2><div class="sample-map">${shortageAlert(1, 'Lakeside')}${marker(DEPOT_IDS[0], names[DEPOT_IDS[0]], 48, 36)}</div></section>
+   <section><h2>Atlas controls</h2><div class="sample-map">${shortageAlert(1, 'Chapelton')}${marker(DEPOT_IDS[0], names[DEPOT_IDS[0]], 48, 36)}</div></section>
    <section><h2>Dispatch actions</h2><div class="sample-line">${ctl('workshop', 'Workshop', 'wrench', '')}${button('none', 'Booked', '', 'control', 'disabled')}</div></section>
    <section><h2>Contract marks</h2><div class="sample-line">${stamp(false, state.day, Boolean(state.nodes.fairhaven))}${stamp(true, 30)}</div></section>
    <section><h2>Truck entry &amp; condition</h2>${row(state.fleet[0], state)}<div class="sample-line conditions">${wear(state.fleet[0])}${wear(warn)}${wear(risk)}${wear({ shopDays: 1 })}</div></section>
@@ -912,7 +912,7 @@ function panelContent(kind, key) {
       : forecast.demand[key]
       ? `<section class="conf-card" aria-label="Customer confidence and unlocks"><div class="conf-head"><span class="kicker">Confidence</span><span class="conf-score"><b>${rep}</b> / 100</span></div><div class="conf-bar" aria-hidden="true"><i style="width:${rep}%"></i></div><div class="thresholds" aria-label="Confidence unlocks">${
       milestone('40/70','Beams',70,'From day 15, at 40 confidence this market orders a steel beam after receiving 18 materials over three days. At 70 it orders two after 33 (27 in a strong materials season).')}${
-      milestone(65,'Westbank',65,'Westbank’s route invitation needs Lakeside at 65 confidence and 620 materials delivered to Northmarket and Lakeside.')}${
+      milestone(65,'Westbank',65,'Westbank’s route invitation needs Chapelton at 65 confidence and 620 materials delivered to Northmarket and Chapelton.')}${
       milestone(80,'Site orders',80,'At 80 confidence, with two or three optional sites open, this market adds 3 or 6 daily pallets of each cargo it orders, and new special bookings grow.')}${
       milestone(82,'Expansion',82,'At 82 confidence this market adds 4 daily food pallets (materials at Westbank) until its confidence falls below 70.')}</div>${risks}</section>`
       : '';
@@ -1027,7 +1027,7 @@ function panelContent(kind, key) {
       '<p>This replaces your saved trucking company on this device, including its fleet, contracts and ledger. This cannot be undone.</p>' +
         button('rules', 'Cancel', '', 'control') + button('replace-game', 'Replace save and start', '', 'control solid'),
     ];
-  if (kind === 'short-note') return ['Route distance', '<p>Cedar Farms to Lakeside is 113 km each way.</p>'];
+  if (kind === 'short-note') return ['Route distance', '<p>Cedar Farms to Chapelton is 113 km each way.</p>'];
   return ['', ''];
 }
 // The route screen, over the atlas with its road picked out. A shortage key, when given,

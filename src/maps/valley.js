@@ -18,7 +18,7 @@ export default {
     { id: 'bayport', name: 'Bayport', kind: 'port', x: 18, y: 73, icon: 'anchor' },
     { id: 'crossroads', name: 'Crossroads Depot', kind: 'depot', x: 48, y: 48, icon: 'warehouse' },
     { id: 'northmarket', name: 'Northmarket', kind: 'market', x: 83, y: 50, icon: 'building-2' },
-    { id: 'lakeside', name: 'Lakeside', kind: 'market', x: 65, y: 81, icon: 'store' },
+    { id: 'lakeside', name: 'Chapelton', kind: 'market', x: 65, y: 81, icon: 'store' },
   ],
   lanes: [
     { id: 'cedar-crossroads', from: 'cedar', to: 'crossroads', cargo: 'food', km: 66 },
@@ -68,10 +68,10 @@ export default {
       node: { id: 'quarry', name: 'Slate Quarry', kind: 'mill', icon: 'factory', x: 88, y: 74 },
       lanes: [{ id: 'quarry-lakeside', from: 'quarry', to: 'lakeside', cargo: 'materials', km: 58 }],
       cost: 3400,
-      terms: 'The quarry reserves 12 materials a day for your trucks and stores up to 36. Its direct road to Lakeside bypasses Crossroads. Both routes fill the same Lakeside order.',
+      terms: 'The quarry reserves 12 materials a day for your trucks and stores up to 36. Its direct road to Chapelton bypasses Crossroads. Both routes fill the same Chapelton order.',
       offer: {
         ready: (s) => (s.growth?.mill ?? 0) >= 230 && (s.growth?.lakeService ?? 0) >= 3,
-        progress: (s) => `${s.growth?.mill ?? 0}/230 pallets collected at Steelworks · ${s.growth?.lakeService ?? 0}/3 qualifying Lakeside materials days in the last seven`,
+        progress: (s) => `${s.growth?.mill ?? 0}/230 pallets collected at Steelworks · ${s.growth?.lakeService ?? 0}/3 qualifying Chapelton materials days in the last seven`,
       },
     },
     westbank: {
@@ -81,7 +81,7 @@ export default {
       terms: 'Westbank starts with a base order of 14 materials a day. Its trucks load from Crossroads alongside the existing markets and share the depot crew during shortages.',
       offer: {
         ready: (s) => (s.growth?.regional ?? 0) >= 620 && s.nodes.lakeside.reputation >= 65,
-        progress: (s) => `${s.growth?.regional ?? 0}/620 materials delivered to Northmarket and Lakeside · Lakeside confidence ${s.nodes.lakeside.reputation}/65`,
+        progress: (s) => `${s.growth?.regional ?? 0}/620 materials delivered to Northmarket and Chapelton · Chapelton confidence ${s.nodes.lakeside.reputation}/65`,
       },
     },
   },
@@ -93,7 +93,7 @@ export default {
 
   // Names: the short label each place goes by, and one name per road.
   short: {
-    crossroads: 'Crossroads', cedar: 'Cedar', quarry: 'Quarry', steelworks: 'Steelworks', lakeside: 'Lakeside',
+    crossroads: 'Crossroads', cedar: 'Cedar', quarry: 'Quarry', steelworks: 'Steelworks', lakeside: 'Chapelton',
     northmarket: 'Northmarket', bayport: 'Bayport', fairhaven: 'Fairhaven', westbank: 'Westbank',
   },
   roadNames: {
