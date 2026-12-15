@@ -172,6 +172,51 @@ named in each step, and the approved style reference for the region
 > Then do a version where there is no Ridge Dump and no roads to it. Where they were, the ridge
 > is plain: rough grass, scattered trees and a few shell holes. Change nothing else.
 
+### If the Front struggles: alternative prompt
+
+Eleven places, a six-way hub and short gaps make the Front harder to read from the plan alone.
+This version spells the network out as a list, lets the roads wander freely (the game traces
+them afterwards) and names the mistakes to avoid. Use it with the same shared rules and attach
+`front-ridge.png`.
+
+> Paint open Midwestern farm country at the edge of a war, in autumn, matching the attached style
+> reference. The plan is a guide for where places sit; the road **list** below is what matters.
+>
+> Places (across, down): Convoy Yard, parked army trucks behind wire (16%, 29%) · Harlow Rail, a
+> short siding with a goods shed and wagons (66%, 30%) · Ordnance Stores, earth-banked bunkers
+> (75%, 38%) · Railhead Depot, a brick depot with a broad open yard (44%, 48%) · Dispensary, a white
+> clinic with a red cross (15%, 52%) · Ridge Dump, sandbagged stacks and a lookout on a ridge
+> (84%, 63%) · West Dump, tarpaulined stacks (22%, 65%) · East Dump, stacks among shattered trees
+> (65%, 67%) · Fort Ash Garrison, an earthwork fort with a flag (83%, 75%) · Field Hospital, white
+> tents with red crosses (46%, 79%) · Millbrook Relief, a damaged small town (20%, 81%).
+>
+> Paint exactly these 12 roads and no others:
+>
+> 1. Railhead Depot – Convoy Yard
+> 2. Railhead Depot – Harlow Rail
+> 3. Railhead Depot – Ordnance Stores
+> 4. Railhead Depot – Dispensary (a long loop around the clinic's field, not a short straight)
+> 5. Railhead Depot – West Dump
+> 6. Railhead Depot – East Dump
+> 7. Railhead Depot – Ridge Dump
+> 8. Ridge Dump – Fort Ash Garrison
+> 9. East Dump – Fort Ash Garrison
+> 10. East Dump – Field Hospital
+> 11. West Dump – Field Hospital
+> 12. West Dump – Millbrook Relief
+>
+> Six roads fan out from the depot yard like spokes and meet at one point in it. Each road
+> wanders gently around shell holes, fields and copses, and keeps well apart from the others.
+> Millbrook Relief, Convoy Yard, Harlow Rail, Ordnance Stores and the Dispensary are dead ends:
+> nothing continues past them. No road runs off the edge of the map, no road loops around the
+> fort, and no tent or building stands on its own road. Roads enter Fort Ash through its gate.
+>
+> Put the worst damage near the dumps and the fort: shell holes holding rainwater, a collapsed
+> barn, a broken orchard. Keep the farmland toward the top calmer.
+
+If it still fights, a fallback is two steps: first the land and places with **no roads**, then
+"now add exactly these 12 roads" on that image.
+
 ## After painting
 
 Check each painting against its plan at phone size: every dot lands on its place, every road is
