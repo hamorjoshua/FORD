@@ -478,6 +478,8 @@ dialog .panel-body:has(> .route-sheet) { padding-top: 0; }
 .letter > p, .letter .letterhead + p { margin: 0 0 14px; }
 .letter .salute { display: flex; justify-content: space-between; margin: 0 0 8px; font-weight: 700; }
 .letter .forecast-note { margin: 0 0 12px; padding: 8px 10px; border-left: 3px solid var(--cargo-mat); background: var(--paper-200); font: 600 12.5px/16px var(--sans); }
+.shop-note { margin: 4px 0 0; font: 600 11.5px/15px var(--sans); color: var(--ink-600); }
+.letter .forecast-note.short { border-left-color: var(--status-red); color: var(--status-red); }
 .letter .terms { margin: 0; border: 0; border-top: 1px solid var(--rule-hard); }
 .letter .terms .formline:last-child { border-bottom: 1px solid var(--rule-hard); }
 .letter .terms dd b { font-weight: 700; }
