@@ -1,14 +1,14 @@
 import { day } from './offers.js';
 
-const frostportFuelRoad = [[28.4, 57.3], [28, 58.2], [27.1, 59.1], [26.3, 60.3], [25.9, 61.5], [26.1, 62.9], [26.9, 64.4], [28.2, 65.6], [29.1, 66.8], [29.3, 68.2], [27.2, 70.7], [24.3, 72.3], [20.8, 73.5], [17.2, 74.7], [15.4, 76.3], [15.1, 78.3], [15.8, 80.3], [16.9, 82.3], [18.3, 83.7], [19.5, 84]];
-
-const oilworksRoad = [[43.5, 32.2], [43.1, 33.2], [43.8, 34.8], [45.6, 36.4], [46.7, 38], [45.9, 39.6], [43.5, 41], [41, 42.1], [39.2, 43.5], [38.5, 45.1], [38.1, 46.7], [36.4, 48.3], [33.5, 49.5], [30.7, 50.7], [28.9, 52.3], [28.2, 54.3], [28.1, 55.9], [28.4, 57.3]];
-
-const hollowSummitRoad = [[60.8, 61.2], [58.5, 61.2], [56, 61], [53.4, 60.6], [51, 60], [48, 59.6], [45, 59.3], [42.1, 58.9], [39.2, 58.4], [36.3, 57.9], [32, 58.1], [28.4, 57.3]];
-
-const pinecrestRoad = [[20.8, 38.8], [21.3, 39.6], [21.5, 40.8], [21.1, 42], [19.7, 43.5], [18.6, 44.7], [17.9, 45.9], [18.6, 47.5], [20.4, 49.1], [22.5, 50.7], [24.3, 52.3], [25.7, 53.9], [27, 55.5], [28.4, 57.3]];
-
-const ridgeMillRoad = [[66.5, 44.8], [66.3, 46.5], [66.8, 48.3], [67.9, 50.2], [68.4, 51.4], [67.9, 52.7], [66.2, 54], [63.4, 55.2], [61.2, 56.2], [60.3, 57.1], [60.1, 58.7], [60.6, 60], [60.8, 61.2]];
+// Every road follows open ground in the painted atlas (north.webp); see the tracks below.
+// Each is drawn from its first place to its second; a lane the other way runs it reversed.
+const pinecrestRoad = [[24, 36.5], [21, 38.5], [17.5, 41], [16, 44], [17.5, 48], [19, 52], [22, 55.5], [28, 56.8], [33, 57], [38, 56]]; // State Route 16
+const oilworksRoad = [[68, 32], [63, 32.6], [58.5, 33.2], [54.5, 34], [50, 35.5], [46, 37.8], [42.5, 40.8], [39.5, 44], [36.5, 47.3], [34.2, 50.5], [34.2, 53.8], [36, 55.4], [38, 56]]; // State Route 8, fording the upper river below the oilworks
+const ridgeMillRoad = [[70, 39.5], [73, 42], [75, 45.5], [74, 49], [71, 52.5], [68, 56], [66.5, 58.5], [66, 61.5]]; // State Route 28
+const summitHollowRoad = [[38, 56], [40, 57.3], [41.5, 58.2], [47.5, 59.3], [54, 60.6], [57.5, 61.3], [61.5, 61.6], [66, 61.5]]; // US 2, over the gorge bridge
+const frostportRoad = [[38, 56], [35, 58.5], [30, 60.5], [25.5, 63], [21.5, 66.5], [19, 70], [16.5, 73.5], [15, 77], [16, 80.5], [19.5, 83], [24, 84]]; // US 41, down the west bank to the harbor
+const alderFallsRoad = [[66, 61.5], [64, 63.5], [62.5, 66.5], [61.5, 70], [62.5, 74.2], [67, 75.5], [72, 76]]; // US 53, down the east bank
+const springPassRoad = [[68, 32], [73, 33], [78, 34.5], [82.5, 37], [85.5, 41], [87.5, 46], [89, 51.5], [89.5, 57], [89, 62], [87, 66.5], [83.5, 69.5], [80.5, 72], [79, 74.5], [76, 75.8], [72, 76]]; // County Road 32, round the eastern ridge and above the falls
 
 export default {
   id: 'north',
@@ -140,46 +140,46 @@ export default {
     // Each place's tag sits off its junction by [dx, dy] (map %), clear of the painted place, with a
     // leader back to a pin on the junction. See tagAt in src/dispatch/map.js.
     labels: {
-      'oilworks': [3, -1],
-      'pinecrest': [0, -6],
-      'ridgemill': [3, 2],
-      'summit': [0, 3],
-      'hollow': [3, 2],
-      'frostport': [0, -4],
-      'alderfalls': [-5, -2.5],
+      'oilworks': [3, -4],
+      'pinecrest': [2.5, -3],
+      'ridgemill': [-3, 3],
+      'summit': [2, 4.5],
+      'hollow': [2, 2],
+      'frostport': [3, 4],
+      'alderfalls': [-5, 2.5],
     },
     // Every road into a place ends at that place's one junction point.
     hubs: {
-      'oilworks': [43.5, 32.2],
-      'pinecrest': [20.8, 38.8],
-      'ridgemill': [66.5, 44.8],
-      'summit': [28.4, 57.3],
-      'hollow': [60.8, 61.2],
-      'frostport': [19.5, 84],
-      'alderfalls': [68.6, 85.6],
+      'oilworks': [68, 32],
+      'pinecrest': [24, 36.5],
+      'ridgemill': [70, 39.5],
+      'summit': [38, 56],
+      'hollow': [66, 61.5],
+      'frostport': [24, 84],
+      'alderfalls': [72, 76],
     },
-    // Each road follows the road painted in the art, traced point by point.
+    // The art has no roads painted in: each road is traced over open ground, fords and the gorge bridge.
     tracks: {
       'pinecrest-summit': pinecrestRoad,
       'summit-pinecrest-heatingFuel': [...pinecrestRoad].reverse(),
       'ridgemill-hollow': ridgeMillRoad,
       'hollow-ridgemill-heatingFuel': [...ridgeMillRoad].reverse(),
-      'summit-hollow-food': [[28.4, 57.3], [32, 58.1], [36.3, 57.9], [39.2, 58.4], [42.1, 58.9], [45, 59.3], [48, 59.6], [51, 60], [53.4, 60.6], [56, 61], [58.5, 61.2], [60.8, 61.2]],
-      'hollow-summit-materials': hollowSummitRoad,
-      'summit-frostport-food': [[28.4, 57.3], [28, 58.2], [27.1, 59.1], [26.3, 60.3], [25.9, 61.5], [26.1, 62.9], [26.9, 64.4], [28.2, 65.6], [29.1, 66.8], [29.3, 68.2], [27.2, 70.7], [24.3, 72.3], [20.8, 73.5], [17.2, 74.7], [15.4, 76.3], [15.1, 78.3], [15.8, 80.3], [16.9, 82.3], [18.3, 83.7], [19.5, 84]],
-      'summit-frostport-materials': [[28.4, 57.3], [28, 58.2], [27.1, 59.1], [26.3, 60.3], [25.9, 61.5], [26.1, 62.9], [26.9, 64.4], [28.2, 65.6], [29.1, 66.8], [29.3, 68.2], [27.2, 70.7], [24.3, 72.3], [20.8, 73.5], [17.2, 74.7], [15.4, 76.3], [15.1, 78.3], [15.8, 80.3], [16.9, 82.3], [18.3, 83.7], [19.5, 84]],
-      'hollow-alderfalls-food': [[60.8, 61.2], [59.1, 62.4], [56.6, 64], [54.9, 66.4], [54.5, 68.4], [55.9, 70.4], [59.1, 72.3], [60.5, 74.3], [61.2, 76.7], [63, 79.5], [65.5, 81.9], [67.6, 84.3], [68.6, 85.6]],
-      'hollow-alderfalls-materials': [[60.8, 61.2], [59.1, 62.4], [56.6, 64], [54.9, 66.4], [54.5, 68.4], [55.9, 70.4], [59.1, 72.3], [60.5, 74.3], [61.2, 76.7], [63, 79.5], [65.5, 81.9], [67.6, 84.3], [68.6, 85.6]],
-      'oilworks-summit-heatingFuel': oilworksRoad,
+      'summit-hollow-food': summitHollowRoad,
+      'hollow-summit-heatingFuel': [...summitHollowRoad].reverse(),
+      'hollow-summit-materials': [...summitHollowRoad].reverse(),
+      'summit-frostport-food': frostportRoad,
+      'summit-frostport-materials': frostportRoad,
+      'hollow-alderfalls-food': alderFallsRoad,
+      'hollow-alderfalls-materials': alderFallsRoad,
       'summit-oilworks-heatingFuel': [...oilworksRoad].reverse(),
       'summit-oilworks-food': [...oilworksRoad].reverse(),
       'summit-oilworks-materials': [...oilworksRoad].reverse(),
-      'hollow-summit-heatingFuel': hollowSummitRoad,
-      'summit-hollow-heatingFuel': [[28.4, 57.3], [32, 58.1], [36.3, 57.9], [39.2, 58.4], [42.1, 58.9], [45, 59.3], [48, 59.6], [51, 60], [53.4, 60.6], [56, 61], [58.5, 61.2], [60.8, 61.2]],
-      'summit-frostport-heatingFuel': frostportFuelRoad,
-      'frostport-summit-heatingFuel': [...frostportFuelRoad].reverse(),
-      'hollow-alderfalls-heatingFuel': [[60.8, 61.2], [59.1, 62.4], [56.6, 64], [54.9, 66.4], [54.5, 68.4], [55.9, 70.4], [59.1, 72.3], [60.5, 74.3], [61.2, 76.7], [63, 79.5], [65.5, 81.9], [67.6, 84.3], [68.6, 85.6]],
-      'spring-pass': [[43.5, 32.2], [46, 32], [50.3, 32], [53.1, 31.9], [55.9, 31.6], [59.5, 30.2], [63, 30], [67.3, 30.7], [71.5, 31.3], [75.1, 32.6], [77.4, 33.6], [80, 34], [82.9, 35.2], [84.3, 37.2], [85, 39.2], [84.7, 41.6], [84.9, 43.9], [84.7, 46.7], [82.9, 49.1], [80.8, 51.1], [79.3, 53.1], [79, 55.5], [79.7, 57.9], [82.2, 60.8], [83.9, 63.2], [84.7, 66], [83.6, 68.4], [80.8, 70.4], [78.6, 72.3], [77.2, 74.7], [76.5, 77.1], [75.4, 79.5], [73, 81.9], [70.5, 83.9], [68.6, 85.6]],
+      'oilworks-summit-heatingFuel': oilworksRoad,
+      'summit-hollow-heatingFuel': summitHollowRoad,
+      'frostport-summit-heatingFuel': [...frostportRoad].reverse(),
+      'summit-frostport-heatingFuel': frostportRoad,
+      'hollow-alderfalls-heatingFuel': alderFallsRoad,
+      'spring-pass': springPassRoad,
     },
   },
 };
