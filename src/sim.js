@@ -1071,6 +1071,48 @@ function closeDay(state, depotFoodLossFactor) {
   state.history = [...state.report.events, ...state.history].slice(0, 64);
 }
 
+// The final contract. Once the Front opens, the Office of Transport judges the company on a rolling
+// window: every region must fill enough of its orders, and the Front enough of its critical orders.
+// Meeting it ends the campaign with a grade by the day it was reached; play can carry on after.
+export const FINALE = { window: 14, fill: 0.65, critical: 0.8, grades: [['Gold', 160], ['Silver', 190], ['Bronze', Infinity]] };
+const FINAL_REGION = REGIONS.at(-1);
+
+export function finaleService(state) {
+  const window = state.finale?.window ?? [];
+  const sum = (key) => window.reduce(([a, b], day) => [a + day[key][0], b + day[key][1]], [0, 0]);
+  const ratio = ([a, b]) => (b ? a / b : 1);
+  return {
+    days: window.length,
+    regions: Object.fromEntries(REGIONS.map((r) => [r.id, ratio(sum(r.id))])),
+    critical: ratio(sum('critical')),
+  };
+}
+
+export function finaleMet(service) {
+  return service.days >= FINALE.window && Object.values(service.regions).every((v) => v >= FINALE.fill) && service.critical >= FINALE.critical;
+}
+
+function reviewFinale(state) {
+  if (REGIONS.length < 2 || !state.nodes[FINAL_REGION.nodes[0].id] || state.finale?.completed) return;
+  const day = { critical: [state.report.retainer?.met ?? 0, state.report.retainer?.orders.length ?? 0] };
+  for (const r of REGIONS) day[r.id] = [0, 0];
+  for (const [id, order] of Object.entries(state.report.orders)) {
+    const pair = day[regionOf(id).id];
+    for (const [cargo, quantity] of Object.entries(order)) {
+      pair[0] += Math.min(quantity, state.report.marketDeliveries[id]?.[cargo] ?? 0);
+      pair[1] += quantity;
+    }
+  }
+  state.finale = { window: [...(state.finale?.window ?? []), day].slice(-FINALE.window) };
+  const service = finaleService(state);
+  if (!finaleMet(service)) return;
+  const [grade] = FINALE.grades.find(([, by]) => state.day <= by);
+  state.finale.completed = { day: state.day, grade, cash: state.cash, trucks: state.trucks, service };
+  event(state, 'contract', 'The Office of Transport completes your contract',
+    `Every region held its service for ${FINALE.window} days. ${grade} grade on day ${state.day}. Read the final report in Letters.`);
+  state.history = [state.report.events.at(-1), ...state.history].slice(0, 64);
+}
+
 export function advanceDay(previous, { depotFoodLossFactor = 1, projectedWeather, projectedRegionWeather, announce = true, breakdownRoll = liveBreakdownRoll } = {}) {
   if (!Number.isFinite(depotFoodLossFactor) || depotFoodLossFactor < 0 || depotFoodLossFactor > 1) {
     throw new RangeError('Depot food loss factor must be a number between 0 and 1.');
@@ -1152,6 +1194,7 @@ export function advanceDay(previous, { depotFoodLossFactor = 1, projectedWeather
   }];
   reviewThreats(state, event);
   closeDay(state, depotFoodLossFactor);
+  reviewFinale(state);
   for (const region of AWAY_REGIONS) {
     const offer = region.unlock;
     if (!offer || state.nodes[region.nodes[0].id] || state.regionOffers?.[region.id] || state.cash < offer.cash) continue;
