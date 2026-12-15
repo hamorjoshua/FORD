@@ -137,6 +137,45 @@ named in each step, and the approved style reference for the region
 > the ridge is unbroken: continuous high ground, snowfields and spruce, with no notch and no
 > switchbacks. Change nothing else.
 
+### If the North struggles: alternative prompt
+
+Gives every place its own silhouette and building material, so no two read alike at phone size,
+and lists the roads outright. Use it with the shared rules and attach `north-spring.png`.
+
+> Paint a northern valley in deep winter, matching the attached winter style reference. Snow with
+> blue shadows, dark spruce, bare alpine peaks in the far distance, open water a mineral teal with
+> ice along the edges. Every place must be recognisable at a glance from its landmark, and no two
+> places share a building style. Only Summit Depot is brick.
+>
+> - **Pinecrest Farms** (17%, 30%): a big red barn with a tall grain silo and a windmill, fenced
+>   snowy fields.
+> - **Pass Oilworks** (66%, 33%): a tall black timber oil derrick and two round silver tanks.
+> - **Ridge Mill** (71%, 55%): a sawmill with a large wooden waterwheel, log piles and a frozen
+>   mill pond, on a terrace above the river.
+> - **Summit Depot** (52%, 59%): the largest place: a long brick freight shed, a tall water tower
+>   and rows of parked trucks.
+> - **Alder Falls** (82%, 76%): a white church with a tall steeple beside a frozen waterfall, a few
+>   houses.
+> - **Hollow Depot** (30%, 84%): a small grey log-cabin depot with stacked crates and a timber crane.
+> - **Frostport** (15%, 87%): a harbour with a lighthouse, a pier, a steamer and a white clapboard
+>   warehouse, on water that opens off the left and bottom edges.
+>
+> Paint exactly these 7 roads and no others:
+>
+> 1. Pinecrest Farms – Summit Depot
+> 2. Pass Oilworks – Summit Depot
+> 3. Summit Depot – Frostport
+> 4. Summit Depot – Hollow Depot
+> 5. Hollow Depot – Ridge Mill (crosses the river on a bridge, then climbs to the mill terrace)
+> 6. Hollow Depot – Alder Falls
+> 7. Pass Oilworks – Alder Falls: the Spring Pass, down the right-hand ridge through a notch cut
+>    between snowy peaks, with switchbacks on the steep parts
+>
+> Every road ends at a place at both ends: no road or bridge stops in the open. Wherever a road
+> crosses the river, paint a bridge.
+
+Step 2 is the same as above: no Pass Oilworks – Alder Falls road, the ridge unbroken.
+
 ## The Front
 
 | Step | Version | From | Plan to attach |
