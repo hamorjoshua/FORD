@@ -111,41 +111,17 @@ named in each step, and the approved style reference for the region
 | 1 | With Spring Pass | new | `north-spring.png` |
 | 2 | No Spring Pass | 1 | `north-base.png` |
 
+The first attempt made three depots that looked alike, left Ridge Mill without a road (its bridge
+stopped on the far bank) and skipped the pass. So every place gets its own landmark and material,
+and the roads are listed outright.
+
 ### Step 1 · With Spring Pass
 
 > Paint a northern valley in deep winter, matching the attached winter style reference. Snow with
 > blue shadows, dark spruce, bare alpine peaks in the far distance, open water a mineral teal with
-> ice along the edges. Follow the attached plan for every place and road:
->
-> - **Pinecrest Farms** (17%, 30%): a sheltered farmstead with a red barn, a farmhouse and fenced
->   fields under snow.
-> - **Pass Oilworks** (66%, 33%): a timber derrick, two storage tanks and a pump house with smoke.
-> - **Ridge Mill** (71%, 55%): a sawmill with stacked logs and a mill pond, on a stepped terrace.
-> - **Summit Depot** (52%, 59%): a brick freight depot with a water tower and a truck yard.
-> - **Alder Falls** (82%, 76%): a village with a church beside a frozen waterfall.
-> - **Hollow Depot** (30%, 84%): a timber freight depot with a fenced crate yard.
-> - **Frostport** (15%, 87%): a small icy harbour on water that opens off the left and bottom
->   edges, with a warehouse, a pier and a steamer.
->
-> The road from Pass Oilworks round the east side to Alder Falls climbs through a mountain pass
-> along the right-hand ridge: a notch cut between snowy peaks, with switchbacks on the steep
-> parts. A river can wind through the valley, with bridges where roads cross it.
-
-### Step 2 · No Spring Pass
-
-> Then do a version where there is no road from Pass Oilworks to Alder Falls. Where the pass was,
-> the ridge is unbroken: continuous high ground, snowfields and spruce, with no notch and no
-> switchbacks. Change nothing else.
-
-### If the North struggles: alternative prompt
-
-Gives every place its own silhouette and building material, so no two read alike at phone size,
-and lists the roads outright. Use it with the shared rules and attach `north-spring.png`.
-
-> Paint a northern valley in deep winter, matching the attached winter style reference. Snow with
-> blue shadows, dark spruce, bare alpine peaks in the far distance, open water a mineral teal with
-> ice along the edges. Every place must be recognisable at a glance from its landmark, and no two
-> places share a building style. Only Summit Depot is brick.
+> ice along the edges. The plan shows where places sit; the road **list** below is what matters.
+> Every place must be recognisable at a glance from its landmark, and no two places share a
+> building style. Only Summit Depot is brick.
 >
 > - **Pinecrest Farms** (17%, 30%): a big red barn with a tall grain silo and a windmill, fenced
 >   snowy fields.
@@ -166,15 +142,20 @@ and lists the roads outright. Use it with the shared rules and attach `north-spr
 > 2. Pass Oilworks – Summit Depot
 > 3. Summit Depot – Frostport
 > 4. Summit Depot – Hollow Depot
-> 5. Hollow Depot – Ridge Mill (crosses the river on a bridge, then climbs to the mill terrace)
+> 5. Hollow Depot – Ridge Mill (crosses the river on a bridge, then climbs all the way up to the
+>    mill terrace)
 > 6. Hollow Depot – Alder Falls
 > 7. Pass Oilworks – Alder Falls: the Spring Pass, down the right-hand ridge through a notch cut
 >    between snowy peaks, with switchbacks on the steep parts
 >
 > Every road ends at a place at both ends: no road or bridge stops in the open. Wherever a road
-> crosses the river, paint a bridge.
+> crosses the river, paint a bridge. Roads keep well apart from each other.
 
-Step 2 is the same as above: no Pass Oilworks – Alder Falls road, the ridge unbroken.
+### Step 2 · No Spring Pass
+
+> Then do a version with no road from Pass Oilworks to Alder Falls. Where the pass was, the ridge
+> is unbroken: continuous high ground, snowfields and spruce, with no notch and no switchbacks.
+> Keep the other 6 roads and every place exactly as they are. Change nothing else.
 
 ## The Front
 
@@ -183,51 +164,30 @@ Step 2 is the same as above: no Pass Oilworks – Alder Falls road, the ridge un
 | 1 | With Ridge Dump | new | `front-ridge.png` |
 | 2 | No Ridge Dump | 1 | `front-base.png` |
 
+The first attempts added spur roads, missed the depot–West Dump road, and when asked to remove
+Ridge Dump also removed East Dump and every road to the fort. So the roads are listed, the three
+dumps look different, and step 2 says exactly what goes and what stays.
+
 ### Step 1 · With Ridge Dump
 
 > Paint open Midwestern farm country at the edge of a war, in autumn, matching the attached style
-> reference. Autumn gold, sage, dusty blue water, russet brick, and charcoal around the ruins.
-> Follow the attached plan for every place and road:
+> reference. Autumn gold, sage, dusty blue water, russet brick, and charcoal around the ruins. The
+> plan shows where places sit; the road **list** below is what matters. Every place must be
+> recognisable at a glance, and the three dumps must look different from each other.
 >
-> - **Convoy Yard** (16%, 29%): rows of parked army trucks behind a wire fence.
-> - **Harlow Rail** (66%, 30%): a rail siding with a goods shed and wagons. Show only the siding
->   itself, not a railway line running off across the map.
-> - **Ordnance Stores** (75%, 38%): earth-banked bunkers and stacked crates, well spaced.
-> - **Railhead Depot** (44%, 48%): the main depot, with platforms, sheds and a broad yard where
->   six roads meet.
-> - **Dispensary** (15%, 52%): a white clinic building with a red cross on the roof.
-> - **Ridge Dump** (84%, 63%): a small dump dug into a ridge, with sandbagged stacks and a lookout.
-> - **West Dump** (22%, 65%): a forward supply dump of tarpaulined stacks and sandbags.
-> - **East Dump** (65%, 67%): a second forward dump among shattered trees.
-> - **Fort Ash Garrison** (83%, 75%): an earthwork fort with barracks and a flag.
+> - **Convoy Yard** (16%, 29%): rows of parked olive army trucks behind a wire fence.
+> - **Harlow Rail** (66%, 30%): a short rail siding with a goods shed and red wagons. No railway
+>   line runs off across the map.
+> - **Ordnance Stores** (75%, 38%): grass-covered earth bunkers with arched doors.
+> - **Railhead Depot** (44%, 48%): the largest place: a brick depot with a tall chimney and a broad
+>   open yard.
+> - **Dispensary** (15%, 52%): a white clinic with a red cross on the roof.
+> - **Ridge Dump** (84%, 63%): a wooden lookout tower and sandbagged stacks on a rocky ridge.
+> - **West Dump** (22%, 65%): long open sheds and timber stacks by the river.
+> - **East Dump** (65%, 67%): green tarpaulined crate stacks among shattered trees.
+> - **Fort Ash Garrison** (83%, 75%): an earthwork fort with brick barracks, a flag and one gate.
 > - **Field Hospital** (46%, 79%): rows of white tents with red crosses.
 > - **Millbrook Relief** (20%, 81%): a damaged small town with a relief tent at its edge.
->
-> Put the worst damage near the dumps and the garrison: shell holes holding rainwater, a
-> collapsed barn, a broken orchard. Keep the farmland toward the top calmer.
-
-### Step 2 · No Ridge Dump
-
-> Then do a version where there is no Ridge Dump and no roads to it. Where they were, the ridge
-> is plain: rough grass, scattered trees and a few shell holes. Change nothing else.
-
-### If the Front struggles: alternative prompt
-
-Eleven places, a six-way hub and short gaps make the Front harder to read from the plan alone.
-This version spells the network out as a list, lets the roads wander freely (the game traces
-them afterwards) and names the mistakes to avoid. Use it with the same shared rules and attach
-`front-ridge.png`.
-
-> Paint open Midwestern farm country at the edge of a war, in autumn, matching the attached style
-> reference. The plan is a guide for where places sit; the road **list** below is what matters.
->
-> Places (across, down): Convoy Yard, parked army trucks behind wire (16%, 29%) · Harlow Rail, a
-> short siding with a goods shed and wagons (66%, 30%) · Ordnance Stores, earth-banked bunkers
-> (75%, 38%) · Railhead Depot, a brick depot with a broad open yard (44%, 48%) · Dispensary, a white
-> clinic with a red cross (15%, 52%) · Ridge Dump, sandbagged stacks and a lookout on a ridge
-> (84%, 63%) · West Dump, tarpaulined stacks (22%, 65%) · East Dump, stacks among shattered trees
-> (65%, 67%) · Fort Ash Garrison, an earthwork fort with a flag (83%, 75%) · Field Hospital, white
-> tents with red crosses (46%, 79%) · Millbrook Relief, a damaged small town (20%, 81%).
 >
 > Paint exactly these 12 roads and no others:
 >
@@ -235,7 +195,7 @@ them afterwards) and names the mistakes to avoid. Use it with the same shared ru
 > 2. Railhead Depot – Harlow Rail
 > 3. Railhead Depot – Ordnance Stores
 > 4. Railhead Depot – Dispensary (a long loop around the clinic's field, not a short straight)
-> 5. Railhead Depot – West Dump
+> 5. Railhead Depot – West Dump (its own road from the depot yard down to the sheds by the river)
 > 6. Railhead Depot – East Dump
 > 7. Railhead Depot – Ridge Dump
 > 8. Ridge Dump – Fort Ash Garrison
@@ -244,17 +204,25 @@ them afterwards) and names the mistakes to avoid. Use it with the same shared ru
 > 11. West Dump – Field Hospital
 > 12. West Dump – Millbrook Relief
 >
-> Six roads fan out from the depot yard like spokes and meet at one point in it. Each road
+> Seven roads fan out from the depot yard like spokes and meet at one point in it. Each road
 > wanders gently around shell holes, fields and copses, and keeps well apart from the others.
-> Millbrook Relief, Convoy Yard, Harlow Rail, Ordnance Stores and the Dispensary are dead ends:
-> nothing continues past them. No road runs off the edge of the map, no road loops around the
-> fort, and no tent or building stands on its own road. Roads enter Fort Ash through its gate.
+> Convoy Yard, Harlow Rail, Ordnance Stores, the Dispensary and Millbrook Relief are dead ends:
+> nothing continues past them. Every road ends at a place at both ends; none runs off the edge of
+> the map or stops in the open. No road loops around the fort; roads enter it through its gate.
+> No tent or building stands on a road.
 >
 > Put the worst damage near the dumps and the fort: shell holes holding rainwater, a collapsed
 > barn, a broken orchard. Keep the farmland toward the top calmer.
 
-If it still fights, a fallback is two steps: first the land and places with **no roads**, then
-"now add exactly these 12 roads" on that image.
+Before step 2, check all 12 roads are there. If one is missing, ask for it alone: "Add one road
+from X to Y, keeping clear of the other roads. Change nothing else."
+
+### Step 2 · No Ridge Dump
+
+> Then do a version with no Ridge Dump: remove the lookout tower and its stacks, the road from the
+> depot to it, and the road from it to the fort. The ridge becomes rough grass, scattered trees and
+> a few shell holes. Keep East Dump, West Dump, the fort and every other road exactly as they are:
+> the fort still has its road from East Dump. 10 roads remain. Change nothing else.
 
 ## After painting
 
