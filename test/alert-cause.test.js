@@ -12,7 +12,7 @@ function foodCause(state) {
 }
 
 test('day 10 opens the unstaffed Cedar bypass that can fill Chapelton’s three-pallet shortfall', () => {
-  let state = newGame();
+  let state = newGame(undefined, { pacing: false });
   while (state.day < 10) state = advanceDay(state);
   const forecast = forecastDay(state);
   const bypass = 'cedar-lakeside';
@@ -62,7 +62,7 @@ test('30-day replay: every alert and docket recommendation strictly reduces two-
     const following = advanceDay(next, { breakdownRoll: () => 1, announce: false });
     return [...next.report.shortage, ...following.report.shortage].reduce((sum, gap) => sum + gap.quantity, 0);
   };
-  let state = newGame();
+  let state = newGame(undefined, { pacing: false });
   let applied = 0;
   for (let day = 1; day <= 30; day++) {
     const baseline = forecastDay(state);
@@ -98,7 +98,7 @@ test('30-day replay: every alert and docket recommendation strictly reduces two-
 });
 
 test('day 3 materials alert opens the feeder without blaming it for shared depot stock', () => {
-  const state = advanceDay(advanceDay(newGame()));
+  const state = advanceDay(advanceDay(newGame(undefined, { pacing: false })));
   const forecast = forecastDay(state);
   const gap = forecast.shortage.find(g => g.nodeId === 'lakeside' && g.cargo === 'materials');
   const cause = shortageCause(state, forecast, gap);
@@ -108,7 +108,7 @@ test('day 3 materials alert opens the feeder without blaming it for shared depot
 });
 
 test('day-7 heatwave weighs the depot feeder and explains a direct run to the other town', () => {
-  let state = newGame();
+  let state = newGame(undefined, { pacing: false });
   while (state.day < 7) state = advanceDay(state);
   state = moveTruck(state, 9, 'crossroads-northmarket-food');
   // Recreate the reported orders and thirteen available depot pallets.
@@ -132,7 +132,7 @@ test('day-7 heatwave weighs the depot feeder and explains a direct run to the ot
 });
 
 test('day 12 rejects stripping the Cedar feeder for a one-day improvement', () => {
-  let state = newGame();
+  let state = newGame(undefined, { pacing: false });
   while (state.day < 12) state = advanceDay(state);
   const forecast = forecastDay(state);
   const bypass = activeLanes(state).find(l => l.id === 'cedar-lakeside');

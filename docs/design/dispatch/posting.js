@@ -3,7 +3,7 @@ import { overhaulTruck, wearKm, WEAR_WARNING } from '../../../src/upkeep.js';
 
 // Deterministic day-30 posting for review captures and live-interface checks.
 export function tendedPosting() {
-  let state = newGame(0);
+  let state = newGame(0, { pacing: false });
   while (state.day < 30) {
     if (state.day === 24) {
       state.growth.offers.quarry = state.day;

@@ -1,11 +1,15 @@
 import { regionOf } from './maps/index.js';
 // Tideway buys its own freight and shares one daily dispatch budget across all customers.
-export const RIVAL_DAY = 16;
+// Tideway starts bidding on day 4 in a paced game (new games since the opening tutorial) and on
+// day 16 in saves from before it.
+export const RIVAL_DAY = 4;
+export const LEGACY_RIVAL_DAY = 16;
+export const rivalDay = state => state.pacing ? RIVAL_DAY : LEGACY_RIVAL_DAY;
 const cargos = ['food', 'materials'];
 const initial = () => ({ allotment: 0, misses: 0, full: 0, opening: false });
 
 export function splitOrders(state, orders) {
-  if (state.day < RIVAL_DAY) return;
+  if (state.day < rivalDay(state)) return;
   const routes = [];
   for (const [market, demand] of Object.entries(orders)) {
     if (!regionOf(market).story) continue;
@@ -157,7 +161,7 @@ function transferablePallets(route) {
 // Remaining short-service days if the current terms and route eligibility persist.
 export function daysUntilTransfer(state, route) {
   const misses = state.nodes[route.market]?.tideway?.[route.cargo]?.misses;
-  if (state.day < RIVAL_DAY || !misses || !transferablePallets(route)) return null;
+  if (state.day < rivalDay(state) || !misses || !transferablePallets(route)) return null;
   return Math.max(0, transferThreshold(state, route.market).required - misses);
 }
 

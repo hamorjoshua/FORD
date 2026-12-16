@@ -1,0 +1,79 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { advanceDay, forecastDay, newGame, FIRST_OFFER_DAY, FIRST_RAIN_DAY, OPENING_CLEAR_DAYS } from '../src/sim.js';
+import { RIVAL_DAY, LEGACY_RIVAL_DAY } from '../src/rival.js';
+import { HINTS, nextHint, seedHints } from '../src/dispatch/hints.js';
+
+const run = (state, day) => { while (state.day < day) state = advanceDay(state); return state; };
+const tidewayTook = state => Object.values(state.nodes).some(n => Object.values(n.tideway ?? {}).length);
+
+test('a new game opens with clear days, then rain, and the forecast shows it the evening before', () => {
+  let state = newGame(0);
+  assert.equal(state.pacing, true);
+  for (let day = 1; day <= OPENING_CLEAR_DAYS; day++) {
+    assert.equal(state.weather, 'clear', 'day ' + day);
+    if (day === OPENING_CLEAR_DAYS) assert.equal(forecastDay(state).weather, 'rain');
+    state = advanceDay(state);
+  }
+  assert.equal(state.day, FIRST_RAIN_DAY);
+  assert.equal(state.weather, 'rain');
+});
+
+test('later weather follows the same draws as before pacing', () => {
+  const paced = run(newGame(0), 30);
+  const legacy = run(newGame(0, { pacing: false }), 30);
+  assert.equal(paced.weather, legacy.weather);
+  assert.equal(paced.seed, legacy.seed);
+});
+
+test('bookings start on day 6 in a paced game and on day 1 in the old opening', () => {
+  let state = newGame(0);
+  while (state.day < FIRST_OFFER_DAY) {
+    assert.deepEqual(state.offers, [], 'day ' + state.day);
+    state = advanceDay(state);
+  }
+  assert.ok(state.offers.length > 0);
+  assert.ok(newGame(0, { pacing: false }).offers.length > 0);
+});
+
+test('Tideway bids from day 4 in a paced game, announced the day before', () => {
+  let state = run(newGame(0), RIVAL_DAY - 1);
+  assert.ok(state.report.events.some(e => /Tideway begins bidding/.test(e.title)));
+  assert.ok(!tidewayTook(state));
+  state = advanceDay(state);
+  assert.ok(tidewayTook(state));
+});
+
+test('a save from before pacing keeps Tideway on day 16', () => {
+  const { pacing, ...old } = newGame(0);
+  const state = run(old, LEGACY_RIVAL_DAY - 1);
+  assert.ok(!tidewayTook(state));
+  assert.ok(tidewayTook(advanceDay(state)));
+});
+
+test('tips are unique and open with the office, then the clock', () => {
+  assert.equal(new Set(HINTS.map(h => h.id)).size, HINTS.length);
+  let state = newGame(0);
+  const forecast = forecastDay(state);
+  assert.equal(nextHint(state, forecast).id, 'welcome');
+  state = { ...state, readMemos: ['welcome'] };
+  assert.equal(nextHint(state, forecast).id, 'clock');
+  assert.equal(nextHint({ ...state, hintsOff: true }, forecast), null);
+});
+
+test('the rain tip shows the evening before the first rain', () => {
+  let state = run(newGame(0), OPENING_CLEAR_DAYS);
+  state = { ...state, readMemos: HINTS.filter(h => h.id !== 'rain').map(h => h.id) };
+  assert.equal(nextHint(state, forecastDay(state))?.id, 'rain');
+});
+
+test('an older save files the tips that already apply but keeps the ones still to come', () => {
+  const { pacing, ...old } = run(newGame(0, { pacing: false }), 20);
+  const seeded = seedHints(old, forecastDay(old));
+  assert.equal(seeded.hintEdition, 1);
+  for (const id of ['welcome', 'clock', 'board', 'season']) assert.ok(seeded.readMemos.includes(id), id);
+  assert.ok(!seeded.readMemos.includes('north'));
+  assert.ok(!seeded.readMemos.includes('front'));
+  const fresh = newGame(0);
+  assert.deepEqual(seedHints(fresh, forecastDay(fresh)).readMemos, []);
+});

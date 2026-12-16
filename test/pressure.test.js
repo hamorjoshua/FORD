@@ -11,7 +11,7 @@ function until(state, day) {
 }
 
 test('regular receipts fund a real alternate route; declining business closes it again', () => {
-  const base = until(newGame(0), 18);
+  const base = until(newGame(0, { pacing: false }), 18);
   base.disruptions = [{ kind: 'bridge', start: 19, end: 23 }];
   base.nodes.lakeside.tideway.food.allotment = 6;
   base.tidewayBase = 24;
@@ -32,7 +32,7 @@ test('regular receipts fund a real alternate route; declining business closes it
 });
 
 test('otherwise identical missed shipments transfer later when Tideway has missed other customers', () => {
-  let base = until(newGame(0), 18);
+  let base = until(newGame(0, { pacing: false }), 18);
   base = moveTruck(base, roster(base, 'crossroads-northmarket-food')[0].id, 'idle');
   Object.assign(base.nodes.northmarket.tideway.food, { misses: 2, allotment: 0 });
   base.nodes.northmarket.reputation = 40;
@@ -47,7 +47,7 @@ test('otherwise identical missed shipments transfer later when Tideway has misse
 
 test('transfer countdown reaches the day the customer shifts freight', () => {
   for (const [reputation, wary, remaining] of [[40, false, 2], [90, false, 4], [40, true, 5]]) {
-    let state = until(newGame(0), 18);
+    let state = until(newGame(0, { pacing: false }), 18);
     for (const truck of roster(state, 'crossroads-northmarket-food')) {
       state = moveTruck(state, truck.id, 'idle');
     }
@@ -72,7 +72,7 @@ test('transfer countdown reaches the day the customer shifts freight', () => {
 });
 
 test('workshop timing reverses the seven-day cash result for the same working truck', () => {
-  let state = until({ ...newGame(0), seed: 1 }, 8);
+  let state = until({ ...newGame(0, { pacing: false }), seed: 1 }, 8);
   state = signFairhaven(state, 'idle');
   for (const day of [32, 33]) {
     state = until(state, day);
@@ -105,7 +105,7 @@ test('workshop timing reverses the seven-day cash result for the same working tr
 });
 
 test('quarry judges actual materials service as well as collections; legacy invitations remain valid', () => {
-  const opening = { ...newGame(0), priority: 'steelworks-crossroads' };
+  const opening = { ...newGame(0, { pacing: false }), priority: 'steelworks-crossroads' };
   const neglect = moveTruck(opening, 8, 'crossroads-northmarket-materials');
   assert.ok(until(neglect, 17).growth.mill >= 230);
   assert.ok(until(opening, 17).growth.mill >= 230);
@@ -117,7 +117,7 @@ test('quarry judges actual materials service as well as collections; legacy invi
 });
 
 test('a trusted expanded network draws larger standing orders and new bookings in live play', () => {
-  let state = { ...newGame(0), seed: 29 };
+  let state = { ...newGame(0, { pacing: false }), seed: 29 };
   const large = [];
   while (state.day < 60) {
     if (state.growth.offers.westbank && !state.nodes.westbank) state = openSite(state, 'westbank', 9, true);
@@ -134,7 +134,7 @@ test('a trusted expanded network draws larger standing orders and new bookings i
 });
 
 test('an expanded carrier can bid at the Chapelton beam site that its original fleet skips', () => {
-  const base = until(newGame(0), 19);
+  const base = until(newGame(0, { pacing: false }), 19);
   base.offers = [];
   base.nodes.northmarket.reputation = 35;
   base.nodes.lakeside.reputation = 75;
@@ -151,7 +151,7 @@ test('an expanded carrier can bid at the Chapelton beam site that its original f
 });
 
 test('forecast odds are blind to live breakdown rolls, but known repairs appear on their booked days', () => {
-  const state = newGame(0);
+  const state = newGame(0, { pacing: false });
   const truck = roster(state, 'crossroads-northmarket-food')[0];
   truck.wear = 7100;
   state.priority = 'crossroads-northmarket-food';
@@ -179,7 +179,7 @@ test('forecast odds are blind to live breakdown rolls, but known repairs appear 
 });
 
 test('used starting trucks reach risk at different times and a newly purchased truck starts fresh', () => {
-  let state = newGame(0);
+  let state = newGame(0, { pacing: false });
   assert.equal(new Set(state.fleet.map(wearKm)).size, state.fleet.length);
   assert.equal(wearKm(buyTruck({ ...state, cash: 9999 }).fleet.at(-1)), 0);
   const crossed = new Map();

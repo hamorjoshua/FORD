@@ -1,4 +1,7 @@
 import { acceptContract, advanceDay, assignTrucks, contractPallets, forecastDay, newGame } from '../src/sim.js';
+// --old-opening replays the opening from before the tutorial days (Tideway on day 16, weather and
+// bookings from day 1), for comparison.
+const OPENING = { pacing: !process.argv.includes('--old-opening') };
 
 const lanes = { rush: 'crossroads-northmarket-materials', surplus: 'cedar-lakeside' };
 const horizon = 60;
@@ -17,7 +20,7 @@ function forecastChoice(state, offers) {
 }
 
 function runCampaign(policy, seed) {
-  let state = newGame(0);
+  let state = newGame(0, OPENING);
   if (seed !== undefined) state.seed = seed;
   let spareLane = null;
   let bookedDeadline = 0;

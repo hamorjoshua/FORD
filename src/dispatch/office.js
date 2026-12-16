@@ -1,6 +1,7 @@
 import { FAIRHAVEN_COST, roster, advanceDay, DISRUPTIONS, networkNotices, DEPOT_IDS, REGIONS, FINALE, finaleService } from '../sim.js';
 
 import { wearKm } from '../upkeep.js';
+import { HINTS } from './hints.js';
 import { money, short, button } from './paper.js';
 
 export function goals(state) {
@@ -89,17 +90,8 @@ export function commitments(state) {
   }
   return cards.length?`<div class="board-commitments">${cards.join('')}</div>`:'';
 }
-export const memos = [
-  ['stock','Overnight staging','Freight collected today stays in the depot bins until the next dispatch. Compare both days before moving a supply truck.',(s,f)=>f.shortage.some(g=>DEPOT_IDS.reduce((n,id)=>n+(s.nodes[id]?.stock[g.cargo]??0),0)<g.quantity)],
-  ['priority','First dispatch','Depots supply downstream depots first, then share stock by order size within each priority group. First dispatch gives a route earlier access to the loading crew without changing its stock allocation.',(s,f)=>Object.values(f.lanes).some(l=>l.blocked==='crew'||l.blocked==='stock')],
-  ['rain','Wet roads','Rain takes two spaces per truck. Check each load before promising the balance.',(s,f)=>s.day>1&&f.weather==='rain'],
-  ['ice','Long food runs','Ice takes space on long food runs. Refrigerated bodies keep their food capacity.',(s,f)=>Object.values(f.lanes).some(l=>l.longHaulIce&&l.dispatched)],
-  ['wear','Workshop call','Wear starts raising breakdown risk at 5,400 km. An overhaul costs one shop day.',s=>s.fleet.some(t=>wearKm(t)>=4400)],
-  ['incident','Notice from the road office','Check the start and end days. A direct road can bypass a depot restriction.',s=>networkNotices(s).length],
-  ['beams','Construction docket','A beam occupies eight pallet spaces and travels by flatbed from Steelworks.',(s,f)=>Object.values(f.beams).some(b=>b.ordered)],
-  ['rival','Tideway account review','Repeated short deliveries can transfer part of the order to Tideway. A trial can earn it back.',s=>Object.values(s.nodes).some(n=>Object.values(n.tideway??{}).some(a=>a.misses>=3))],
-  ['season','Seasonal order book','The regional cycle lasts six weeks. Read Market service to compare the next week with this one.',s=>s.day>=30],
-];
+// The office memos are the first-time tips (see hints.js), shown on the board when tips are off.
+export const memos = HINTS.map(h => [h.id, h.title, h.text, h.applies]);
 export function interruption(state,f) {
   if(state.finale?.completed?.day===state.day) return {level:'stop',text:'Contract complete · '+state.finale.completed.grade+' grade. Read the final report in Letters.'};
   const breakdown=state.report.events.find(e=>e.title.includes('broke down'));

@@ -8,7 +8,7 @@ const westbank = 'crossroads-westbank-materials';
 const lakeside = 'crossroads-lakeside-materials';
 
 function campaign(seed) {
-  const state = newGame(0);
+  const state = newGame(0, { pacing: false });
   if (seed !== undefined) state.seed = seed;
   return state;
 }

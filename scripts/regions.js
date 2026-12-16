@@ -4,6 +4,9 @@ import { FAIRHAVEN_COST, FAIRHAVEN_DAY, newGame, advanceDay, signFairhaven, buyR
   assignRoadTruck, regionOf, truckCapacity } from '../src/sim.js';
 import { overhaulTruck, wearKm } from '../src/upkeep.js';
 import { currentThreat } from '../src/threats.js';
+// --old-opening replays the opening from before the tutorial days (Tideway on day 16, weather and
+// bookings from day 1), for comparison.
+const OPENING = { pacing: !process.argv.includes('--old-opening') };
 
 const north = [
   ['summit-pinecrest-heatingFuel', 'pinecrest-summit'],
@@ -28,7 +31,7 @@ const front = [
 ];
 
 function campaign(seed) {
-  let s = moveTruck({ ...newGame(0), seed }, 9, 'steelworks-northmarket');
+  let s = moveTruck({ ...newGame(0, OPENING), seed }, 9, 'steelworks-northmarket');
   const queue = [];
   const opened = { north: null, front: null };
   const totals = { valley: [0, 0], north: [0, 0], front: [0, 0] };
@@ -84,6 +87,6 @@ function campaign(seed) {
     critical: percent(met, critical), jobs };
 }
 
-const days = Number(process.argv[2] ?? 180);
+const days = Number(process.argv.slice(2).find(a => !a.startsWith('--')) ?? 180);
 if (!Number.isSafeInteger(days) || days < 2) throw new Error('Supply an ending day of 2 or later.');
 console.table([88913, 17, 42, 101, 2025, 123456].map(campaign));

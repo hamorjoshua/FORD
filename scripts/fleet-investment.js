@@ -3,6 +3,9 @@ import {
   LOADING_DOCK_COST, acceptContract, advanceDay, assignTrucks, buyLoadingDock, buyTruck, contractPallets, forecastDay,
   idleTrucks, newGame, setPriority, truckPrice,
 } from '../src/sim.js';
+// --old-opening replays the opening from before the tutorial days (Tideway on day 16, weather and
+// bookings from day 1), for comparison.
+const OPENING = { pacing: !process.argv.includes('--old-opening') };
 
 const horizon = 60;
 const bridge = 'crossroads-northmarket-materials';
@@ -44,7 +47,7 @@ function chooseBookings(state, offers, lanes, dayOptions) {
 }
 
 export function runFleet(seed, investment, bookAll, { lanes = contractLanes, startingCash, secondDockDelay, choosePriority } = {}) {
-  let state = newGame(0);
+  let state = newGame(0, OPENING);
   if (seed !== undefined) state.seed = seed;
   if (startingCash !== undefined) state.cash = startingCash;
   const starting = state;

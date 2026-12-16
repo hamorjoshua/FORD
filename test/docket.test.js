@@ -26,7 +26,7 @@ test('conditions explain the applicable cooling spaces per truck', () => {
 });
 
 test('truck segments account for every shipped pallet and every unused space', () => {
-  let state = newGame();
+  let state = newGame(undefined, { pacing: false });
   let partial = false, empty = false, loaded = false, mixedShortfall = false;
   for (let day = 1; day <= 15; day++) {
     for (const run of Object.values(forecastDay(state).lanes)) {
@@ -51,7 +51,7 @@ test('truck segments account for every shipped pallet and every unused space', (
 test('routes into the depot are measured against supply, not empty depot space', async () => {
   const { allLanes, advanceDay, forecastDay, newGame } = await import('../src/sim.js');
   const { laneTarget, docketLimit } = await import('../src/dispatch/docket.js');
-  let state = newGame(0);
+  let state = newGame(0, { pacing: false });
   for (let day = 0; day < 3; day++) state = advanceDay(state, { announce: false });
   const lane = allLanes.find(l => l.from === 'bayport' && l.to === 'crossroads');
   const run = forecastDay(state).lanes[lane.id];

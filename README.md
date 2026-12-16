@@ -98,7 +98,7 @@ From day 10, the regional report lists Valley incidents one or two operating day
 
 A materials strike at either Bayport or Steelworks shifts pickup capacity to the other supplier. During Cedar harvest shortages, Letters offers one wholesale food lot per day for Crossroads and previews the cash and deliveries with or without it. Crossroads crew shortages limit outbound loads. Away work advances neither notice periods nor disruptions.
 
-After the first two weeks, regional orders follow a six-week seasonal cycle. At 82 confidence a market expands its standing food order. From day 16, customers can move regular freight to Tideway, a second carrier operating on the same roads. Previously agreed suspensions in older saves finish on their posted date.
+After the first two weeks, regional orders follow a six-week seasonal cycle. At 82 confidence a market expands its standing food order. From day 4, customers can move regular freight to Tideway, a second carrier operating on the same roads. Saves from before the tutorial opening keep the earlier start on day 16. Previously agreed suspensions in older saves finish on their posted date.
 
 ## Competing with Tideway
 

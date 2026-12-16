@@ -2,6 +2,9 @@
 // Shortlist moves using tomorrow's dispatch and two ordinary days. Compare finalists
 // using the player-visible weekly forecast. Never simulate future announcements.
 import { advanceDay, assignTrucks, CEDAR_ORDER, forecastWeek, newGame, regularPallets, signFairhaven } from '../src/sim.js';
+// --old-opening replays the opening from before the tutorial days (Tideway on day 16, weather and
+// bookings from day 1), for comparison.
+const OPENING = { pacing: !process.argv.includes('--old-opening') };
 
 function moves(state) {
   const plans = [state];
@@ -82,8 +85,9 @@ function campaign(state, recordPlan) {
   return { delivered, ordered, fill: (100 * delivered / ordered).toFixed(1) + '%', cash: state.cash, withheld, pausedMarketDays, changes };
 }
 
-let opening = newGame(0);
-if (process.argv[2]) opening.seed = Number(process.argv[2]) >>> 0;
+let opening = newGame(0, OPENING);
+const seedArg = process.argv.slice(2).find(a => !a.startsWith('--'));
+if (seedArg) opening.seed = Number(seedArg) >>> 0;
 while (opening.day < 8) opening = advanceDay(opening);
 opening = signFairhaven(opening, 'idle');
 const early = replan(opening);
@@ -97,5 +101,5 @@ const adaptive = campaign(early, plan => alternatives.push({ ...opening,
   lanes: plan.lanes, priority: plan.priority, serviceLane: plan.serviceLane, cedarFirst: plan.cedarFirst }));
 const unique = new Map(alternatives.map(plan => [JSON.stringify([plan.lanes, plan.priority, plan.serviceLane, plan.cedarFirst]), plan]));
 const comparisons = [...unique.values()].map(plan => campaign(plan));
-console.log({ seed: process.argv[2] ?? 'default', held: fixed, fixedPlans: unique.size,
+console.log({ seed: seedArg ?? 'default', held: fixed, fixedPlans: unique.size,
   bestFixedByDeliveries: comparisons.sort((a, b) => b.delivered - a.delivered)[0], adaptive });

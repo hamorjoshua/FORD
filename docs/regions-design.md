@@ -16,16 +16,20 @@ The same six seeds and purchase queue reached the North on Days 44–86 before t
 
 Pinecrest now packs 28 food pallets against 25 in base orders. Oilworks needs six materials pallets instead of eight, easing recovery while Ridge Mill restarts. Front medicine and ammunition producers each pack 12 per day, enough for standing critical orders at base demand. A simultaneous six-pallet rear requisition can require stored stock. Hospital and Millbrook food orders start at seven and ten pallets respectively.
 
-| Seed | North opens | Front opens | Valley fill | North fill | Front fill | Critical orders met | Cash on Day 180 |
-| ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| 88913 | 41 | 104 | 77% | 67% | 52% | 77% | $32,665 |
-| 17 | 40 | 118 | 77% | 66% | 42% | 80% | $13,338 |
-| 42 | 69 | 162 | 75% | 58% | 14% | 54% | $10,483 |
-| 101 | 46 | 108 | 76% | 68% | 49% | 75% | $22,035 |
-| 2025 | 39 | 111 | 76% | 66% | 51% | 79% | $25,408 |
-| 123456 | 48 | 116 | 76% | 67% | 46% | 82% | $9,092 |
+| Seed | North opens | Front opens | Finished | Valley fill | North fill | Front fill | Critical orders met | Cash on Day 180 |
+| ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 88913 | 36 | 115 | 169 (Silver) | 76% | 64% | 42% | 77% | $11,070 |
+| 17 | 39 | 118 | 179 (Silver) | 76% | 62% | 33% | 69% | $6,218 |
+| 42 | 47 | 163 | — | 76% | 56% | 13% | 50% | $6,922 |
+| 101 | 44 | 122 | 177 (Silver) | 76% | 64% | 37% | 74% | $4,245 |
+| 2025 | 38 | 115 | 173 (Silver) | 74% | 64% | 43% | 73% | $5,928 |
+| 123456 | 39 | 125 | — | 75% | 61% | 30% | 71% | $5,399 |
 
-Fill counts customer pallets delivered against road orders through Day 180, including the time spent building routes. Critical service counts fully met retainer orders. Seed 42 had only 18 dispatch days on the Front. By Day 300 all six fleets had 43 trucks, cumulative Front fill was 62–69% and critical service was 76–81%. Cash grew to $93,935–$267,814 after purchases stopped. These runs measure expansion pacing under one strategy. They leave late-game cash accumulation and the slowest opening as areas to watch.
+Fill counts customer pallets delivered against road orders through Day 180, including the time spent building routes. Critical service counts fully met retainer orders. By Day 300 all six fleets had 43 trucks and every seed had finished: five with Silver on Days 169–184 and seed 42 with Bronze on Day 241. Cumulative Front fill was 58–67% and critical service 72–77%. Cash grew to $47,970–$201,219 after purchases stopped. These runs measure expansion pacing under one strategy. They leave late-game cash accumulation and the slowest opening as areas to watch.
+
+### The tutorial opening
+
+The table uses the paced opening that new games start with: clear weather on Days 1–4, the first rain on Day 5, bookings from Day 6 and Tideway from Day 4 (see [the unlock schedule](design/unlock-schedule.md)). Add `--old-opening` to either command to replay the previous opening. Against it, the same six seeds opened the North on Days 36–47 instead of 39–69, and the Front on Days 115–163 instead of 116–180. Seed 17 finished on Day 179 instead of 186, and seed 42 reached the Front by Day 180 and finished on Day 241 instead of 263. Grades did not change. Day-180 cash was lower on five seeds, most likely because the earlier openings spent it on regional trucks sooner.
 
 ## Original design brief
 

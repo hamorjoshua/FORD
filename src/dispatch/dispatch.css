@@ -1705,3 +1705,18 @@ dialog[open] {
 .station-detail .trial-bid { display:flex; align-items:center; gap:10px; padding:4px 0 6px; }
 .station-detail .trial-bid .control { flex:none; min-height:36px; padding:4px 12px; }
 .station-detail .trial-bid small { font:600 12px/1.25 var(--label); color:#3b4a4f; }
+
+/* First-time tips (hints.js): a paper note pinned beside the element it explains. */
+#hint {position:fixed;z-index:30;box-sizing:border-box;padding:14px 16px 12px;color:var(--ink);background:var(--ivory);border:1px solid var(--rule);border-top:4px solid var(--brass);box-shadow:0 10px 28px rgb(25 42 51 / .35);font:400 14px/1.45 var(--label)}
+#hint .hint-kicker {display:block;font:700 11px var(--label);letter-spacing:.12em;text-transform:uppercase;color:var(--red)}
+#hint h2 {margin:2px 0 6px;font:400 20px/1.15 var(--display)}
+#hint p {margin:0 0 12px}
+#hint .hint-actions {display:flex;justify-content:flex-end;align-items:center;gap:10px}
+#hint .hint-actions .control {min-width:96px}
+#hint .hint-arrow {position:absolute;left:calc(var(--arrow) - 8px);width:14px;height:14px;background:var(--ivory);border:1px solid var(--rule);transform:rotate(45deg)}
+#hint[data-side="below"] .hint-arrow {top:-10px;border-right:0;border-bottom:0;background:var(--brass);border-color:var(--brass)}
+#hint[data-side="above"] .hint-arrow {bottom:-8px;border-left:0;border-top:0}
+#hint[data-side="none"] .hint-arrow {display:none}
+.hint-target {outline:3px solid var(--brass);outline-offset:3px;border-radius:2px}
+@media (prefers-reduced-motion: no-preference) {#hint {animation:hint-in .18s ease-out}}
+@keyframes hint-in {from {opacity:0;transform:translateY(4px)}}

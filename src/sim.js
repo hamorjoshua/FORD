@@ -2,7 +2,7 @@ import { activeThreat, prepareRaid, reviewThreats, startCampaign } from './threa
 import { allocateStock, redistributeReturns } from './allocation.js';
 import { recordWear, wearKm, WEAR_WARNING, REPAIR_COST, OVERHAUL_COST } from './upkeep.js';
 import { SITES, reviewGrowth, reviewExpansions, siteOpen } from './growth.js';
-import { RIVAL_DAY, splitOrders, dispatchRival, reviewShares } from './rival.js';
+import { rivalDay, splitOrders, dispatchRival, reviewShares } from './rival.js';
 import { MAP, HOME, REGIONS, regionOf, DEPOT_IDS, isDepot, depotLimit } from './maps/index.js';
 export { MAP, HOME, REGIONS, regionOf, DEPOT_IDS, isDepot, depotLimit };
 export const DAY_MS = 18_000;
@@ -66,6 +66,19 @@ export const FAIRHAVEN = { id: 'fairhaven', name: 'Fairhaven Foods', kind: 'mark
 export const FAIRHAVEN_ROUTE = { id: 'cedar-fairhaven', from: 'cedar', to: 'fairhaven', cargo: 'food', km: 47 };
 export const FAIRHAVEN_COST = 4200;
 export const FAIRHAVEN_DAY = 8;
+// The opening days teach the basics. In a paced game on the Valley story map, days 1–4 are clear,
+// day 5 brings the first rain, and freight bookings start on day 6. Later days draw weather as
+// usual. New games are paced; saves from before pacing (no `pacing` field) keep the old opening.
+// Pass { pacing: false } to newGame for the old opening.
+export const OPENING_CLEAR_DAYS = 4;
+export const FIRST_RAIN_DAY = 5;
+export const FIRST_OFFER_DAY = 6;
+const paced = state => Boolean(state.pacing && MAP.story);
+function openingWeather(state) {
+  if (!paced(state)) return null;
+  const { day } = state;
+  return day <= OPENING_CLEAR_DAYS ? 'clear' : day === FIRST_RAIN_DAY ? 'rain' : null;
+}
 // Fairhaven belongs to the valley's story. Every region's expansions (src/maps) are places and
 // roads the game knows from the start, though they join a save only when opened.
 const SITE_LIST = Object.values(SITES);
@@ -254,7 +267,7 @@ export function idleTrucks(state) {
   return state.trucks - Object.values(state.lanes).reduce((total, lane) => total + lane.trucks, 0);
 }
 
-export function newGame(now = Date.now()) {
+export function newGame(now = Date.now(), { pacing = true } = {}) {
   const opening = {
     version: 1, mapId: MAP.id, day: 0, savedAt: now, speed: 0, liveRate: 1, elapsed: 0, awayEnabled: true, awayElapsed: 0, seed: 88913,
     cash: 2360, trucks: BASE_FLEET, odometer: 0, serviceDue: 0,
@@ -264,7 +277,7 @@ export function newGame(now = Date.now()) {
       return [node.id, { stock, demand: { ...cargoCounts(), ...ORDERS[node.id] }, reputation: 60 }];
     })),
     lanes: Object.fromEntries(LANES.map((lane, index) => [lane.id, { trucks: STARTING_ASSIGNMENTS[index] ?? 0 }])),
-    offers: [], contracts: [], history: [], report: null,
+    offers: [], contracts: [], history: [], report: null, pacing,
   };
   const state = migrateFleet(opening);
   // The opening roster is used equipment. Routine service meters start fresh.
@@ -989,7 +1002,8 @@ function refreshOffers(state) {
       kind: 'rush', quantity: 10, reward: 820, penalty: 240, reputationReward: 4,
       dueDay: state.day + 4, expiresDay: state.day + 1, delivered: 0, status: 'open' });
   }
-  if (state.offers.some(o => regionOf(o.nodeId) === HOME) || state.day % 3 !== 1) return;
+  const firstOffer = paced(state) ? FIRST_OFFER_DAY : 1;
+  if (state.offers.some(o => regionOf(o.nodeId) === HOME) || state.day < firstOffer || (state.day - firstOffer) % 3 !== 0) return;
   const proposals = state.day % 2 === 1 ? [['northmarket', 'food'], ['lakeside', 'materials']] : [['northmarket', 'materials'], ['lakeside', 'food']];
   for (const [nodeId, cargo] of proposals) {
     if (state.nodes[nodeId].pausedThrough >= state.day) continue;
@@ -1130,7 +1144,9 @@ export function advanceDay(previous, { depotFoodLossFactor = 1, projectedWeather
   }
   const state = structuredClone(migrateFleet(previous));
   state.day++;
-  state.weather = projectedWeather ?? weatherForDraw(random(state));
+  // The live draw is still taken on scripted days so later days keep their usual weather.
+  const drawn = projectedWeather ?? weatherForDraw(random(state));
+  state.weather = openingWeather(state) ?? drawn;
   state.regionWeather = {};
   AWAY_REGIONS.forEach((region, index) => {
     if (state.nodes[region.nodes[0].id]) state.regionWeather[region.id] = projectedRegionWeather?.[region.id]
@@ -1192,7 +1208,7 @@ export function advanceDay(previous, { depotFoodLossFactor = 1, projectedWeather
     const entry = { day: state.day, rival: state.report.rival?.routes.filter(r => r.market === market), missed, demand, withheld: state.report.withheld[market], terms: state.nodes[market].terms, poorDays: state.nodes[market].poorDays, pausedThrough: state.nodes[market].pausedThrough, serviceChange, before: previous.nodes[market].reputation, after: state.nodes[market].reputation };
     state.marketHistory[market] = [...(state.marketHistory[market] ?? []).slice(-6), entry];
   }
-  if (MAP.story && state.day === RIVAL_DAY - 1) {
+  if (MAP.story && state.day === rivalDay(state) - 1) {
     event(state, 'contract', 'Tideway begins bidding tomorrow', 'Short service can shift daily orders to Tideway. Its 24 pallet spaces cover the whole network, including special bids.');
   }
   if (MAP.story && state.day === FAIRHAVEN_DAY && !state.nodes.fairhaven) {
