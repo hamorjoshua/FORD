@@ -1075,7 +1075,7 @@ function refreshPanel(reset = false) {
   if (!content) return close();
   let [heading, body] = content;
   const pinned = kind === 'assign'
-    ? `<div class="assign-pinned"><div class="station-detail">${routeLoadCargo(laneById(key), forecast, { focused: true, sheet: false })}</div></div>`
+    ? `<div class="assign-pinned"><div class="station-detail">${routeLoadCargo(laneById(key), forecast, { focused: true, sheet: false, removable: new Set(state.fleet.filter(t => truckLane(state, t.id) === key).map(t => t.id)) })}</div></div>`
     : '';
   if(kind==='rules') body=pick('clock-settings','','Clock and board','Settings')+'<details><summary>Tips</summary>'+memos.filter(([id])=>state.readMemos?.includes(id)).map(([,name,copy])=>'<h3>'+name+'</h3><p>'+copy+'</p>').join('')+'</details>'+body;
   const back = panelHistory.length
@@ -1612,6 +1612,8 @@ document.addEventListener('keydown', e => {
 
 document.addEventListener('click', (e) => {
   if (e.target.closest('.haul-slot.covering')) return; // opens its own note
+  const slot = e.target.closest('.haul-slot.removable');
+  if (slot) { tapAssign(Number(slot.dataset.truck)); return; }
   const el = e.target.closest('[data-act]');
   if (!el || el.disabled || false) return;
   if (!suspended) tick(Date.now());
@@ -1632,7 +1634,7 @@ document.addEventListener('touchend',e=>{
 },{passive:true});
 document.addEventListener('keydown', (e) => {
   if(e.target.id==='notice' && ['Enter',' '].includes(e.key)){e.preventDefault();take('receipt');return;}
-  if (e.target.matches('.haul-slot.covering') && ['Enter', ' '].includes(e.key)) { e.preventDefault(); e.target.click(); return; }
+  if (e.target.matches('.haul-slot.covering, .haul-slot.removable') && ['Enter', ' '].includes(e.key)) { e.preventDefault(); e.target.click(); return; }
   if (e.target.matches('.road-hit, .load-open') && ['Enter', ' '].includes(e.key)) {
     e.preventDefault();
     take(e.target.dataset.act, e.target.dataset.key);
