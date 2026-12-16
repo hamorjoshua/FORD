@@ -1,6 +1,6 @@
 import { currentThreat } from '../threats.js';
 import { goals, contracts, commitments, memos, interruption, seasonDial, pausesFor } from './office.js';
-import { nextHint, seedHints } from './hints.js';
+import { nextHint, readHint, seedHints } from './hints.js';
 import { decisionLens, reconcile } from './planning.js';
 import {
   activeLanes,
@@ -1237,11 +1237,11 @@ function take(a, k) {
     return;
   }
 
-  if (a==='hint-ok') { update({...state,readMemos:[...(state.readMemos??[]),k]}); if (hintResume && !nextHint(state,forecast)) { update({...state,speed:hintResume}); hintResume=0; } return; }
+  if (a==='hint-ok') { update(readHint(state,k)); if (hintResume && !nextHint(state,forecast)) { update({...state,speed:hintResume}); hintResume=0; } return; }
   if (a==='hint-off') { update({...state,hintsOff:true,...(hintResume?{speed:hintResume}:{})}); hintResume=0; announce('Tips off · turn them back on in Rules → Clock and board'); return; }
   if (a==='hints') { update({...state,hintsOff:!state.hintsOff}); refreshPanel(); return; }
   if (a==='hints-reset') { update({...state,hintsOff:false,readMemos:[]}); refreshPanel(); announce('Every tip will show again'); return; }
-  if (a==='memo') { close(); update({...state,readMemos:[...(state.readMemos??[]),k]}); announce('Memo filed in Rules'); return; }
+  if (a==='memo') { close(); update(readHint(state,k)); announce('Memo filed in Rules'); return; }
   if (a==='clear-stop') {close();update({...state,stopCard:null});return;}
   if (a==='back-board') {close();visit('map');return;}
   if (a==='clock-settings') {openPanel(a);return;}

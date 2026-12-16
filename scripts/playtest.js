@@ -5,7 +5,7 @@
 //   node scripts/playtest.js [seeds=30] [--days=300]
 import { campaign } from './regions.js';
 import { forecastDay, networkNotices, regionOf, DISRUPTIONS } from '../src/sim.js';
-import { nextHint } from '../src/dispatch/hints.js';
+import { nextHint, readHint } from '../src/dispatch/hints.js';
 import { revealControls } from '../src/dispatch/unlocks.js';
 
 const args = process.argv.slice(2);
@@ -16,6 +16,7 @@ const OPENING_END = 40;
 
 function playtest(seed) {
   const read = new Set();
+  let tipDay;
   const out = { seed, cashOn: {}, tipsByDay: {}, tipNames: {}, valley: [[0, 0], [0, 0]], regions: {} };
   let unlocked = {};
   const firstNotice = { valley: null };
@@ -27,7 +28,11 @@ function playtest(seed) {
       if (day > OPENING_END && !Object.values(s.regionOpened ?? {}).some(d => day - d <= 7)) return;
       const forecast = forecastDay(s);
       const names = [];
-      for (let hint; (hint = nextHint({ ...s, readMemos: [...read] }, forecast));) { read.add(hint.id); names.push(hint.id); }
+      // Read every tip the board would show today, one after another, as the game files them.
+      for (let hint; (hint = nextHint({ ...s, readMemos: [...read], tipDay }, forecast));) {
+        if (readHint({ ...s, readMemos: [] }, hint.id).tipDay !== undefined) tipDay = day;
+        read.add(hint.id); names.push(hint.id);
+      }
       if (names.length) { out.tipsByDay[day] = names.length; out.tipNames[day] = names; }
       return;
     }
