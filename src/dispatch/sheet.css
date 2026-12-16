@@ -1159,8 +1159,13 @@ dialog:has(.route-sheet) .modal-head h2 {
 .sheet-row > :not(.row-open) { position: relative; pointer-events: none; }
 .sheet-row .slot:empty { display: none; }
 .roster-row .assignment .ends { color: var(--ink-600); }
-/* In the assignment screen, a covering truck's slot opens a note on tap. */
-.haul-slot.covering { cursor: pointer; }
+/* In the assignment screen, a truck based on the route is sent to Reserve on tap,
+   and a covering truck's slot opens a note. */
+.haul-slot.removable, .haul-slot.covering { cursor: pointer; }
+.haul-slot.removable .slot-x { display: inline-flex; vertical-align: -2px; margin-left: 3px; color: var(--ink-600); }
+.haul-slot.removable .slot-x svg { width: 11px; height: 11px; }
+.haul-slot.removable:hover .slot-x, .haul-slot.removable:focus-visible .slot-x { color: var(--status-red); }
+.haul-slot.removable:focus-visible { outline: 2px solid var(--chrome-800); outline-offset: 1px; }
 .haul-slot.covering { border-style: dashed; }
 
 /* Fleet list: the row opens the truck; the Workshop button at the right books an overhaul. */
