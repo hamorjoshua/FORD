@@ -233,8 +233,6 @@ dialog .panel-body > :first-child { margin-top: 0; }
 .roster-row .odometer small { padding: 0 2px 0 3px; color: #c9bfa6; font: 600 8.5px/15px var(--sans); text-transform: uppercase; letter-spacing: .04em; }
 .roster-row .engine-light { display: inline-flex; width: 26px; height: 18px; }
 .roster-row .engine-light img { width: 26px; height: 18px; object-fit: contain; }
-.roster-row .engine-light.lit-amber { filter: drop-shadow(0 0 2px rgba(214, 150, 40, .45)); }
-.roster-row .engine-light.lit-red { filter: drop-shadow(0 0 2px rgba(190, 60, 40, .5)); }
 .roster-row .condition .tag.shop { justify-self: start; }
 .roster-row .wear-track { width: 70px; height: 4px; border-radius: 2px; background: linear-gradient(90deg, var(--status-green) 62.8%, var(--status-amber) 62.8% 77%, var(--status-red) 77%); }
 .roster-row .wear-track i { top: -2px; width: 2px; height: 8px; background: var(--ink-900); }
