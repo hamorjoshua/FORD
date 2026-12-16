@@ -20,7 +20,7 @@ A plan to pace the Valley's mechanics so a new player meets them one at a time.
 
 **Seen in playtests and balance runs:**
 - With the opening assignments untouched, Tideway takes part of a town's order on day 6. The Tideway warning tip fires one short day before any transfer, so the player always gets a day to react.
-- The first truck reaches the 4,400 km wear warning on day 6, earlier than the 10–14 estimated below.
+- With the original mileage (300–3,750 km), the first truck reached the 4,400 km wear warning on day 6, earlier than the 10–14 estimated below. **Built:** new games start No. 5 at 2,800 km and the rest under 1,000 km (`pacedOpeningWear` in `src/maps/valley.js`), so the first warning comes around day 11, one truck at a time.
 
 ## Why
 

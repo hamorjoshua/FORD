@@ -413,8 +413,7 @@ function fleetScreen() {
   }
   return `<main class="fleet-page"><header class="fleet-mast"><div class="paper-title"><h1>Fleet roster</h1></div><div class="fleet-totals">${state.trucks} units <i>/</i> ${idle} idle</div></header>
   <div class="tools">${button('workshop', icon('wrench') + 'Workshop', '', 'control')}${button('buy', icon('plus') + 'Purchases', '', 'control')}${ctl('policy', 'Policy', 'route', '')}</div>
-  <div class="roster-labels"><span>Unit</span><span>Route &amp; load</span><span>Wear</span></div>
-  <div class="roster">${[...groups].filter(([,ts])=>ts.length).map(([name,ts])=>'<h3 class="group-head group-'+slugs[name]+'"><span>'+name+'</span><b>'+ts.length+'</b></h3>'+ts.sort((a,b)=>truckLane(state,a.id).localeCompare(truckLane(state,b.id))).map(t=>row(t,state,'truck',forecast,recommendations.get(t.id),t.id===fleetFocus?'focus-truck':'')).join('')).join('')}</div></main>`;
+  <div class="roster">${[...groups].filter(([,ts])=>ts.length).map(([name,ts])=>'<h3 class="group-head group-'+slugs[name]+'"><span>'+name+'</span><b>'+ts.length+'</b></h3><div class="roster-labels" aria-hidden="true"><span>Truck</span><span>Odometer</span><span>Route &amp; load</span></div>'+ts.sort((a,b)=>truckLane(state,a.id).localeCompare(truckLane(state,b.id))).map(t=>row(t,state,'truck',forecast,recommendations.get(t.id),t.id===fleetFocus?'focus-truck':'')).join('')).join('')}</div></main>`;
 }
 function ledger() {
   const report = state.report;

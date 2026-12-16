@@ -207,27 +207,35 @@ dialog .panel-body > :first-child { margin-top: 0; }
 .station-detail .trial-bid small { font: 400 11.5px/15px var(--sans); color: var(--ink-600); }
 
 /* ---------- Standard truck row ---------- */
-.roster-row { display: grid !important; grid-template-columns: 52px 1fr 76px; align-items: center; gap: 0; min-height: 0; padding: 10px 0 !important;
+.roster-row { display: grid !important; grid-template-columns: 52px 100px minmax(0, 1fr); align-items: center; gap: 0; min-height: 0; padding: 10px 0 !important;
   border: 0; border-bottom: 1px solid var(--rule-soft); background: none !important; text-align: left; font-family: var(--sans); }
 .roster-row:nth-child(even) { background: none !important; }
 .roster-row .unit { position: relative; display: block; width: 52px; height: 36px; }
 .roster-row .unit .truck-art { width: 46px; height: auto; display: block; }
 .roster-row .unit b { position: absolute; left: 0; bottom: -2px; min-width: 20px; padding: 0 4px; border-radius: 3px; background: var(--chrome-900); color: #fff;
   font: 700 10px/15px var(--sans); text-align: center; }
-.roster-row .assignment { display: grid; grid-template-rows: 18px 15px 16px; padding: 0 10px; min-width: 0; gap: 0; }
+.roster-row .assignment { display: grid; grid-template-rows: 18px 15px 16px; justify-items: end; padding: 0 0 0 10px; min-width: 0; gap: 0; text-align: right; }
 .roster-row .assignment strong { font: 600 13px/18px var(--sans); color: var(--ink-900); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .roster-row .assignment > small { font: 400 11.5px/15px var(--sans); color: var(--ink-600); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.roster-row .slot { display: flex; align-items: center; gap: 6px; min-width: 0; height: 16px; overflow: hidden; }
+.roster-row .slot { display: flex; align-items: center; justify-content: flex-end; gap: 6px; min-width: 0; max-width: 100%; height: 16px; overflow: hidden; }
 .roster-row .slot small { font: 400 11.5px/16px var(--sans); color: var(--ink-600); white-space: nowrap; }
 .roster-row .slot progress { width: 46px; height: 3px; flex: none; accent-color: var(--chrome-800); }
 .roster-row .tag { display: inline-flex; align-items: center; gap: 3px; height: 16px; padding: 0 5px; border-radius: 2px; font: 600 10.5px/16px var(--sans); font-style: normal; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .roster-row .tag svg { width: 11px; height: 11px; }
 .roster-row .tag.shop { background: var(--status-amber-tint); color: #8a5a10; }
 .roster-row .tag.hint { background: var(--status-amber-tint); color: #8a5a10; }
-.roster-row .mileage { display: grid; justify-items: end; gap: 5px; text-align: right; }
-.roster-row .mileage b { font: 600 12px var(--sans); color: var(--ink-900); }
-.roster-row .mileage.wear-risk b { color: var(--status-amber); }
-.roster-row .mileage.wear-high b { color: var(--status-red); }
+.roster-row .condition { display: grid; justify-items: start; gap: 5px; padding-left: 4px; }
+.roster-row .odo-line { display: flex; align-items: center; gap: 5px; }
+/* A simplified mechanical odometer: five drum digits in a dark bezel, the unit beside them. */
+.roster-row .odometer { display: inline-flex; align-items: center; gap: 1px; padding: 2px; border-radius: 2px; background: #1b2a33; box-shadow: inset 0 1px 2px rgba(0, 0, 0, .6); }
+.roster-row .odometer i { width: 10px; height: 15px; border-radius: 1px; background: linear-gradient(#2c3c46, #0f1a20 45%, #0f1a20 55%, #2c3c46); color: #f2ead6;
+  font: 600 11px/15px var(--mono, 'IBM Plex Mono', monospace); font-style: normal; text-align: center; }
+.roster-row .odometer small { padding: 0 2px 0 3px; color: #c9bfa6; font: 600 8.5px/15px var(--sans); text-transform: uppercase; letter-spacing: .04em; }
+.roster-row .engine-light { display: inline-flex; width: 18px; height: 18px; }
+.roster-row .engine-light svg { width: 18px; height: 18px; stroke-width: 2.25; }
+.roster-row .engine-light.lit-amber { color: var(--status-amber); filter: drop-shadow(0 0 2px rgba(214, 150, 40, .55)); }
+.roster-row .engine-light.lit-red { color: var(--status-red); filter: drop-shadow(0 0 2px rgba(190, 60, 40, .6)); }
+.roster-row .condition .tag.shop { justify-self: start; }
 .roster-row .wear-track { width: 70px; height: 4px; border-radius: 2px; background: linear-gradient(90deg, var(--status-green) 62.8%, var(--status-amber) 62.8% 77%, var(--status-red) 77%); }
 .roster-row .wear-track i { top: -2px; width: 2px; height: 8px; background: var(--ink-900); }
 
@@ -545,15 +553,17 @@ dialog .panel-body:has(> .route-sheet) { padding-top: 0; }
 .fleet-page .tools .control::before, .fleet-page .tools .control::after { content: none !important; }
 .fleet-page .tools .control + .control { border-left: 1px solid var(--rule-soft) !important; }
 .fleet-page .tools svg { width: 15px; height: 15px; }
-.fleet-page .roster-labels { display: grid; grid-template-columns: 52px 1fr 76px; height: 24px; align-items: center; padding: 0 var(--gutter); background: none; border: 0; color: var(--ink-600);
+.fleet-page .roster-labels { display: grid; grid-template-columns: 52px 100px minmax(0, 1fr); height: 24px; align-items: center; padding: 0 var(--gutter); background: none; border: 0; color: var(--ink-600);
   font: 700 10px var(--sans); letter-spacing: .07em; text-transform: uppercase; }
-.fleet-page .roster-labels span:nth-child(2) { padding-left: 10px; }
+.fleet-page .roster-labels span:nth-child(2) { padding-left: 4px; }
 .fleet-page .roster-labels span:last-child { text-align: right; }
 .fleet-page .roster { overflow: visible; padding: 0 var(--gutter) 20px; background: none; }
 .fleet-page .roster .group-head { display: flex; justify-content: space-between; align-items: baseline; margin: 14px 0 0; padding: 0 0 4px; border: 0; border-bottom: 1px solid var(--rule-hard);
   background: none; font: 700 11px/14px var(--sans); letter-spacing: .07em; text-transform: uppercase; color: var(--ink-900); }
 .fleet-page .roster .group-head:first-child { margin-top: 4px; }
 .fleet-page .roster .group-head b { font: 600 11px var(--sans); color: var(--ink-600); }
+/* Column labels repeat under each group heading, so every group reads as its own small table. */
+.fleet-page .roster .roster-labels { height: 20px; padding: 0; border-bottom: 1px solid var(--rule-soft); font-size: 9px; }
 .notice-entry { border-top: 0 !important; }
 
 /* ---------- Truck screen ---------- */
@@ -944,12 +954,14 @@ dialog .assign-pinned .load-head { padding-top: 4px; }
 /* Route-sheet truck rows: the row opens the fleet; 'To Reserve' is its own button at the right. */
 .roster-item { position: relative; border-bottom: 1px solid var(--rule-soft); }
 .roster-item .roster-row { border-bottom: 0 !important; }
-.roster-item .to-reserve { position: absolute; right: 0; bottom: 6px; min-height: 0; height: 24px; margin: 0; padding: 0 9px; border: 1px solid var(--rule-hard); border-radius: 12px;
+/* The truck's route and load now fill the row's right edge, so its button sits on its own line beneath. */
+.roster-item { display: flex; flex-direction: column; }
+.roster-item > .to-reserve { align-self: flex-end; margin-bottom: 8px !important; }
+.roster-item .to-reserve { position: static; right: 0; bottom: 6px; min-height: 0; height: 24px; margin: 0; padding: 0 9px; border: 1px solid var(--rule-hard); border-radius: 12px;
   background: var(--paper-050); box-shadow: none; color: var(--ink-900); font: 600 11.5px/22px var(--sans); cursor: pointer; }
 .return-actions { display: flex; justify-content: flex-end; gap: 6px; padding-bottom: 6px; }
 .roster-item .return-actions .to-reserve { position: static; height: 32px; }
 .roster-item .to-reserve::before, .roster-item .to-reserve::after { content: none !important; }
-.roster-item .roster-row .mileage { align-self: start; padding-top: 2px; }
 /* Fleet screen: the truck you came to see. */
 .roster-row.focus-truck { background: var(--status-amber-tint) !important; box-shadow: inset 3px 0 0 var(--status-amber); }
 

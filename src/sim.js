@@ -281,7 +281,8 @@ export function newGame(now = Date.now(), { pacing = true } = {}) {
   };
   const state = migrateFleet(opening);
   // The opening roster is used equipment. Routine service meters start fresh.
-  state.fleet.forEach((truck, index) => { truck.wear = MAP.openingWear?.[index] ?? 0; });
+  const wear = (pacing && MAP.pacedOpeningWear) || MAP.openingWear;
+  state.fleet.forEach((truck, index) => { truck.wear = wear?.[index] ?? 0; });
   state.fleet.at(-1).type = 'flatbed';
   return advanceDay(state);
 }
