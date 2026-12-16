@@ -231,10 +231,8 @@ dialog .panel-body > :first-child { margin-top: 0; }
 .roster-row .odometer i { width: 10px; height: 15px; border-radius: 1px; background: linear-gradient(#2c3c46, #0f1a20 45%, #0f1a20 55%, #2c3c46); color: #f2ead6;
   font: 600 11px/15px var(--mono, 'IBM Plex Mono', monospace); font-style: normal; text-align: center; }
 .roster-row .odometer small { padding: 0 2px 0 3px; color: #c9bfa6; font: 600 8.5px/15px var(--sans); text-transform: uppercase; letter-spacing: .04em; }
-.roster-row .engine-light { display: inline-flex; width: 18px; height: 18px; }
-.roster-row .engine-light svg { width: 18px; height: 18px; stroke-width: 2.25; }
-.roster-row .engine-light.lit-amber { color: var(--status-amber); filter: drop-shadow(0 0 2px rgba(214, 150, 40, .55)); }
-.roster-row .engine-light.lit-red { color: var(--status-red); filter: drop-shadow(0 0 2px rgba(190, 60, 40, .6)); }
+.roster-row .engine-light { display: inline-flex; width: 26px; height: 18px; }
+.roster-row .engine-light img { width: 26px; height: 18px; object-fit: contain; }
 .roster-row .condition .tag.shop { justify-self: start; }
 .roster-row .wear-track { width: 70px; height: 4px; border-radius: 2px; background: linear-gradient(90deg, var(--status-green) 62.8%, var(--status-amber) 62.8% 77%, var(--status-red) 77%); }
 .roster-row .wear-track i { top: -2px; width: 2px; height: 8px; background: var(--ink-900); }
