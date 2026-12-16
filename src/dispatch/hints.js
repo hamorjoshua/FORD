@@ -7,7 +7,7 @@
 // Each tip: id, title, text, applies(state, forecast), and optionally anchor (a CSS selector
 // for the element the bubble points at, or a function of the state that returns one; without one, or if it is not on screen, the bubble sits
 // above the tabs) and tutorial (opening tips, skipped in older saves).
-import { CONDITIONS, DEPOT_IDS, FAIRHAVEN_DAY, FINALE, networkNotices, truckPrice, weatherOf, REGIONS } from '../sim.js';
+import { CONDITIONS, DEPOT_IDS, FAIRHAVEN_DAY, FINALE, networkNotices, seasonStart, truckPrice, weatherOf, REGIONS } from '../sim.js';
 import { rivalDay, daysUntilTransfer } from '../rival.js';
 import { wearKm, WEAR_WARNING, WEAR_RISK, OVERHAUL_COST, REPAIR_COST } from '../upkeep.js';
 import { currentThreat } from '../threats.js';
@@ -76,8 +76,8 @@ export const HINTS = [
   { id: 'stock', anchor: DEPOT, title: 'Overnight staging',
     text: 'Freight collected today stays in the depot bins until the next dispatch. Compare both days before moving a supply truck.',
     applies: (s, f) => f.shortage.some(g => DEPOT_IDS.reduce((n, id) => n + (s.nodes[id]?.stock[g.cargo] ?? 0), 0) < g.quantity) },
-  { id: 'priority', anchor: DEPOT, title: 'First dispatch',
-    text: 'Depots supply downstream depots first, then share stock by order size within each priority group. First dispatch gives a route earlier access to the loading crew without changing its stock allocation.',
+  { id: 'priority', anchor: DEPOT, title: 'Short at the depot',
+    text: 'Depots supply downstream depots first, then share what is left by order size. When a route comes up short, more trucks on it will not help: move a supply truck to refill the depot, or let the larger order take the stock.',
     applies: (s, f) => Object.values(f.lanes).some(l => l.blocked === 'crew' || l.blocked === 'stock') },
   { id: 'ice', title: 'Long food runs',
     text: 'Food trucks on runs of 100 km or more keep five spaces for ice in all weather. Refrigerated bodies keep their food capacity.',
@@ -108,7 +108,7 @@ export const HINTS = [
     applies: (s, f) => Object.values(f.beams).some(b => b.ordered) },
   { id: 'season', anchor: BOARD, title: 'Seasonal order book',
     text: 'Orders now follow a six-week seasonal cycle. Read Market service in Ledger to compare the next week with this one.',
-    applies: s => s.day >= 15 },
+    applies: s => s.day >= seasonStart(s) },
   { id: 'expansion', anchor: tab('contract'), title: 'An invitation',
     text: 'A new site invites a carrier. Its letter compares seven days with and without it, including the truck it would take from another road.',
     applies: s => Object.keys(s.growth?.offers ?? {}).length },

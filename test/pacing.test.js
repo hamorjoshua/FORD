@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { acceptContract, advanceDay, forecastDay, newGame, FIRST_OFFER_DAY, FIRST_RAIN_DAY, OPENING_CLEAR_DAYS } from '../src/sim.js';
+import { acceptContract, advanceDay, forecastDay, newGame, FIRST_OFFER_DAY, FIRST_RAIN_DAY, OPENING_CLEAR_DAYS, DISRUPTIONS, networkNotices, seasonalChange, seasonStart, PACED_SEASON_START, CALM_ROADS_UNTIL } from '../src/sim.js';
 import { RIVAL_DAY, LEGACY_RIVAL_DAY } from '../src/rival.js';
 import { HINTS, nextHint, seedHints } from '../src/dispatch/hints.js';
 
@@ -113,4 +113,44 @@ test('a paced fleet meets its first workshop warning around day 11, one truck at
   assert.equal(state.fleet.filter(t => wearKm(t) >= WEAR_WARNING).length, 1);
   // The old opening keeps its used fleet (No. 8 started at 3,750 km before day 1's run).
   assert.ok(newGame(0, { pacing: false }).fleet[7].wear > 3750);
+});
+
+test('a paced game keeps the roads calm until day 20 and starts the seasons on day 22', () => {
+  for (const seed of [88913, 17, 42, 101, 2025, 123456]) {
+    let state = { ...newGame(0), seed, incidentSeed: undefined };
+    const seen = new Map();
+    while (state.day < 40) {
+      state = advanceDay(state);
+      for (const n of networkNotices(state)) if (!DISRUPTIONS[n.kind].region) seen.set(n.kind + n.start, n);
+    }
+    const notices = [...seen.values()].sort((a, b) => a.announced - b.announced);
+    assert.ok(notices.length, `seed ${seed} has road notices`);
+    assert.match(notices[0].kind, /^repairs-/, `seed ${seed}: the first notice is a road repair`);
+    for (const n of notices.filter(n => n.announced < CALM_ROADS_UNTIL)) {
+      assert.ok(!['harvest', 'depot'].includes(n.kind), `seed ${seed}: no crew or harvest shortage before day 20`);
+      assert.ok(!notices.some(o => o !== n && o.announced < CALM_ROADS_UNTIL && o.start <= n.end && n.start <= o.end),
+        `seed ${seed}: no overlapping notices before day 20`);
+    }
+  }
+  const state = newGame(0);
+  assert.equal(seasonStart(state), PACED_SEASON_START);
+  for (let day = 1; day < PACED_SEASON_START; day++) assert.equal(seasonalChange(day, 'northmarket', 'materials', seasonStart(state)), 0);
+  assert.ok([...Array(42).keys()].some(i => seasonalChange(PACED_SEASON_START + i, 'northmarket', 'materials', seasonStart(state)) !== 0));
+  assert.equal(seasonStart(newGame(0, { pacing: false })), 15);
+});
+
+test('purchases and the workshop stay hidden until they matter, and stay shown after', async () => {
+  const { shows, revealControls, PURCHASES_DAY } = await import('../src/dispatch/unlocks.js');
+  let state = revealControls(newGame(0));
+  assert.ok(!shows(state, 'buy') && !shows(state, 'workshop'));
+  let workshopDay;
+  while (state.day < 30) {
+    state = revealControls(advanceDay(state));
+    assert.equal(shows(state, 'buy'), state.day >= PURCHASES_DAY);
+    if (!workshopDay && shows(state, 'workshop')) workshopDay = state.day;
+  }
+  assert.ok(workshopDay >= 8 && workshopDay <= 14, `workshop appears with the first wear warning (day ${workshopDay})`);
+  const overhauled = { ...state, fleet: state.fleet.map(t => ({ ...t, wear: 0 })) };
+  assert.ok(shows(revealControls(overhauled), 'workshop'), 'a shown control stays shown');
+  assert.ok(shows(newGame(0, { pacing: false }), 'buy') && shows(newGame(0, { pacing: false }), 'workshop'));
 });

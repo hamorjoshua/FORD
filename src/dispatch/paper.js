@@ -1,6 +1,7 @@
 import { allLanes, allNodes, truckLane, TRUCK_TYPES, MAP, CARGOS, cargoWord } from '../sim.js';
 import { condition, wearKm, overhaulTruck, OVERHAUL_COST, WEAR_RISK, WEAR_WARNING } from '../upkeep.js';
 import { icon } from '../icons.js';
+import { shows } from './unlocks.js';
 import engineAmber from '../art/icons/engine-amber.webp';
 import engineRed from '../art/icons/engine-red.webp';
 import { mark } from './marks.js';
@@ -107,7 +108,7 @@ function row(truck, state, action = 'truck', forecast, suggestion, cls = '', dis
     const book = button('repair', icon('wrench') + 'Workshop', truck.id, 'shop-button',
       (why || overhaulTruck(state, truck.id) === state ? `disabled title="${why}"` : `title="Overhaul · $${number(OVERHAUL_COST)}"`) +
       ` aria-label="Send No. ${no(truck.id)} to the workshop${why ? ': ' + why : ''}"`);
-    return `<div class="roster-row sheet-row fleet-row${cls ? ' ' + cls : ''}">${button(action, '', truck.id, 'row-open', label)}${unit}${gauge}<span class="assignment">${book}</span></div>`;
+    return `<div class="roster-row sheet-row fleet-row${cls ? ' ' + cls : ''}">${button(action, '', truck.id, 'row-open', label)}${unit}${gauge}<span class="assignment">${shows(state, 'workshop') ? book : ''}</span></div>`;
   }
   // Route sheets: a full-row button opens the fleet. Trucks leave the route from the forecast bar above.
   const open = button('fleet-truck', '', truck.id, 'row-open', `aria-label="Show No. ${no(truck.id)} in the fleet"`);

@@ -73,7 +73,10 @@ export const FAIRHAVEN_DAY = 8;
 export const OPENING_CLEAR_DAYS = 4;
 export const FIRST_RAIN_DAY = 5;
 export const FIRST_OFFER_DAY = 6;
-const paced = state => Boolean(state.pacing && MAP.story);
+export const paced = state => Boolean(state.pacing && MAP.story);
+// Paced games hold the seasonal cycle until day 22 and keep road incidents simple until day 20.
+export const SEASON_START = 15, PACED_SEASON_START = 22, CALM_ROADS_UNTIL = 20;
+export const seasonStart = state => paced(state) ? PACED_SEASON_START : SEASON_START;
 function openingWeather(state) {
   if (!paced(state)) return null;
   const { day } = state;
@@ -137,7 +140,7 @@ function constructionOrder(state, market) {
   const recentMaterials = (state.dispatchHistory ?? []).slice(-3).reduce((sum, record) =>
     sum + inbound.reduce((n, lane) => n + (record.lanes?.[lane.id]?.quantity ?? 0), 0), 0);
   const confidence = state.nodes[market].reputation;
-  const secondThreshold = seasonalChange(state.day, market, 'materials') >= 2 ? 27 : 33;
+  const secondThreshold = seasonalChange(state.day, market, 'materials', seasonStart(state)) >= 2 ? 27 : 33;
   const active = state.day >= 15 && !(state.day <= state.nodes[market].pausedThrough);
   let ordered = 0;
   if (active && confidence >= 40 && recentMaterials >= 18) {
@@ -385,19 +388,25 @@ function updateDisruptions(state, announce) {
   const notices = networkNotices(state).filter(n => n.end >= state.day);
   delete state.disruption;
   const earliest = state.nextNotice ?? 10;
-  if (announce && state.day >= earliest && notices.filter(n => !DISRUPTIONS[n.kind].region).length < 2) {
+  // Paced games: one Valley incident at a time before day 20, the first a plain road repair,
+  // and no crew or harvest shortages until day 20.
+  const calm = paced(state) && state.day < CALM_ROADS_UNTIL;
+  if (announce && state.day >= earliest && notices.filter(n => !DISRUPTIONS[n.kind].region).length < (calm ? 1 : 2)) {
     // Use a separate stream so changing fleet decisions cannot change the incident draw.
     const rng = { seed: state.incidentSeed ?? state.seed };
     const pick = n => Math.floor(random(rng) * n);
     const available = incidentPool.filter(kind => kind !== 'beam-limit' || state.day + 2 >= 15).filter(kind => !notices.some(n => n.kind === kind ||
       (DISRUPTIONS[n.kind].relief && DISRUPTIONS[kind].relief) ||
-      (DISRUPTIONS[n.kind].shift && DISRUPTIONS[kind].shift && DISRUPTIONS[n.kind].cargo === DISRUPTIONS[kind].cargo)));
+      (DISRUPTIONS[n.kind].shift && DISRUPTIONS[kind].shift && DISRUPTIONS[n.kind].cargo === DISRUPTIONS[kind].cargo)))
+      .filter(kind => !calm || !['harvest', 'depot'].includes(kind))
+      .filter(kind => !paced(state) || state.firstNotice || kind.startsWith('repairs-'));
     const kind = available[pick(available.length)];
     const start = state.day + 1 + pick(2);
     const end = start + 3 + pick(5);
     notices.push({ kind, announced: state.day, start, end });
     state.nextNotice = state.day + 3 + pick(7);
     state.incidentSeed = rng.seed;
+    if (paced(state)) state.firstNotice = true;
     const info = DISRUPTIONS[kind];
     event(state, 'operations', info.name, `Days ${start}–${end}. ${info.detail}`);
   }
@@ -408,11 +417,11 @@ function updateDisruptions(state, announce) {
 }
 
 // A six-week cycle ramps into and out of food and construction seasons.
-export function seasonalChange(day, market, cargo) {
-  if (regionOf(market) !== HOME || day <= 14) return 0;
+export function seasonalChange(day, market, cargo, start = SEASON_START) {
+  if (regionOf(market) !== HOME || day < start) return 0;
   const offset = market === 'lakeside' ? 14 : market === 'fairhaven' ? 7 : 0;
-  const phase = ((day - 15 + offset) % 42) / 42;
-  const wave = Math.sin(phase * 2 * Math.PI) * Math.min(1, (day - 14) / 7);
+  const phase = ((day - start + offset) % 42) / 42;
+  const wave = Math.sin(phase * 2 * Math.PI) * Math.min(1, (day - start + 1) / 7);
   const swing = wave * (cargo === 'food' ? -4 : 5);
   return Math.round(market === 'northmarket' && swing > 0 ? swing * 0.5 : swing);
 }
@@ -466,7 +475,7 @@ function readyOrders(state) {
       if (cargo === 'heatingFuel' && weatherOf(state, market) === 'deep-freeze') baseline += 8;
       const temperature = weatherOf(state, market) === 'heatwave' && cargo === 'food' ? 2 : 0;
       const standing = terms === 'expanded' && cargo === (market === 'westbank' ? 'materials' : 'food') ? 4 : 0;
-      const usual = Math.max(4, seasonalChange(state.day, market, cargo) + standing + 3 * tier + baseline + localCycle + loyalCustomers + temperature);
+      const usual = Math.max(4, seasonalChange(state.day, market, cargo, seasonStart(state)) + standing + 3 * tier + baseline + localCycle + loyalCustomers + temperature);
       const operating = cargo === 'heatingFuel' ? regionOf(market).operatingFuel?.[market] ?? 0 : 0;
       // Keep critical supplies deliverable even when commercial orders pause.
       const critical = regionOf(market).dependencies?.[market]?.needs.includes(cargo);

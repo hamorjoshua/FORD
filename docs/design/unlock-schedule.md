@@ -13,9 +13,11 @@ A plan to pace the Valley's mechanics so a new player meets them one at a time.
 - First-time tips for every mechanic, as bubbles pointing at the screen element they explain (`src/dispatch/hints.js`). They can be switched off. See [Tips](#tips).
 - Balance results for both openings: [regional](../regions-design.md#the-tutorial-opening) and [Valley](../balance.md#the-tutorial-opening).
 
+- Quiet gates (`src/dispatch/unlocks.js`): Purchases and the Loading dock appear on day 7; the Workshop button and the per-truck Workshop buttons appear with the first wear warning (around day 11), or by day 20 at the latest. Once shown, a control stays. Starting cash already covers a truck, so the "earlier once affordable" trigger below was dropped. The First dispatch control was already removed from the route sheets, so it needs no gate.
+- Calm roads until day 20 (`CALM_ROADS_UNTIL` in `src/sim.js`): one Valley incident at a time, the first a road repair, and no crew or harvest shortages.
+- The seasonal cycle starts on day 22 (`PACED_SEASON_START`), and its tip fires the day it starts.
+
 **Not built yet:**
-- Quiet gates: hiding First dispatch, the workshop and purchases until they unlock. Today the tips explain them, but the controls are visible from day 1.
-- Moving the seasonal cycle to day 22, and the incident rules (single first incident, no overlaps before day 20).
 - Extra grace days and staged tips for the North and the Front.
 
 **Seen in playtests and balance runs:**

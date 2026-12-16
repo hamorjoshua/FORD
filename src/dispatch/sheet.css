@@ -547,7 +547,7 @@ dialog .panel-body:has(> .route-sheet) { padding-top: 0; }
 .fleet-page .fleet-mast h1 { font: 400 18px/21px var(--display); color: #fff; }
 .fleet-page .fleet-totals { position: static; margin: 0; padding: 3px 8px; border-radius: 3px; background: rgba(31, 43, 52, .88); color: #f3ead6;
   font: 600 11.5px/18px var(--sans); }
-.fleet-page .tools { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0; height: 40px; padding: 0; background: var(--paper-200); border-bottom: 1px solid var(--rule-hard); }
+.fleet-page .tools { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 0; height: 40px; padding: 0; background: var(--paper-200); border-bottom: 1px solid var(--rule-hard); }
 .fleet-page .tools .control { height: 40px; min-height: 40px; margin: 0; padding: 0 6px; border: 0 !important; border-radius: 0; background: none; box-shadow: none; color: var(--ink-900);
   font: 600 13px var(--sans); justify-content: center; gap: 6px; }
 .fleet-page .tools .control::before, .fleet-page .tools .control::after { content: none !important; }
@@ -1159,13 +1159,9 @@ dialog:has(.route-sheet) .modal-head h2 {
 .sheet-row > :not(.row-open) { position: relative; pointer-events: none; }
 .sheet-row .slot:empty { display: none; }
 .roster-row .assignment .ends { color: var(--ink-600); }
-/* Forecast-bar slots for trucks based on the route: tap to send the truck to Reserve. */
-.haul-slot.removable, .haul-slot.covering { cursor: pointer; }
+/* In the assignment screen, a covering truck's slot opens a note on tap. */
+.haul-slot.covering { cursor: pointer; }
 .haul-slot.covering { border-style: dashed; }
-.haul-slot.removable .slot-x { display: inline-flex; vertical-align: -2px; margin-left: 3px; color: var(--ink-600); }
-.haul-slot.removable .slot-x svg { width: 11px; height: 11px; }
-.haul-slot.removable:hover .slot-x, .haul-slot.removable:focus-visible .slot-x { color: var(--status-red); }
-.haul-slot.removable:focus-visible { outline: 2px solid var(--chrome-800); outline-offset: 1px; }
 
 /* Fleet list: the row opens the truck; the Workshop button at the right books an overhaul. */
 .fleet-row .assignment { align-self: center; }

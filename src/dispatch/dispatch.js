@@ -47,6 +47,7 @@ import {
   cargosInPlay,
   truckCapacity,
 } from '../sim.js';
+import { shows, revealControls } from './unlocks.js';
 import { backupText, backupName, readBackup, backupSummary } from '../backup.js';
 import { condition, overhaulTruck, wearKm, inShop, shopTotal, OVERHAUL_COST, WEAR_WARNING, REPAIR_COST } from '../upkeep.js';
 // Share of a shop job done, counting the part of today already run.
@@ -352,7 +353,6 @@ function roadForecast(lanes) {
     const chain = cause?.lane.id===l.id ? `<p class="alert-chain">${alertChain(gap,l)}</p>` : '';
     return routeLoadCargo(l,forecast,{
       focused: l.id===laneId, priority: state.priority===l.id,
-      removable: new Set(state.fleet.filter(t=>truckLane(state,t.id)===l.id).map(t=>t.id)),
       content: pillRow(pills[i].filter(p=>!sharedPills.includes(p)))+list(notices[i].filter(item=>!shared.includes(item)))+chain,
     }) + routeRoster(l);
   }).join('');
@@ -395,7 +395,7 @@ function fleetScreen() {
   const idle = roster(state, 'idle').length;
   const trucks = [...state.fleet].sort((a, b) => wearKm(b) - wearKm(a) || a.id - b.id); // most worn first
   return `<main class="fleet-page"><header class="fleet-mast"><div class="paper-title"><h1>Fleet roster</h1></div><div class="fleet-totals">${state.trucks} units <i>/</i> ${idle} idle</div></header>
-  <div class="tools">${button('workshop', icon('wrench') + 'Workshop', '', 'control')}${button('buy', icon('plus') + 'Purchases', '', 'control')}${ctl('policy', 'Policy', 'route', '')}</div>
+  <div class="tools">${shows(state, 'workshop') ? button('workshop', icon('wrench') + 'Workshop', '', 'control') : ''}${shows(state, 'buy') ? button('buy', icon('plus') + 'Purchases', '', 'control') : ''}${ctl('policy', 'Policy', 'route', '')}</div>
   <div class="roster"><div class="roster-labels" aria-hidden="true"><span>Truck</span><span>Odometer</span><span></span></div>${trucks.map(t=>row(t,state,'truck',forecast,null,t.id===fleetFocus?'focus-truck':'')).join('')}</div></main>`;
 }
 function ledger() {
@@ -606,7 +606,7 @@ function announce(message, frequency = 1400, volume = .08) {
 
 }
 function update(next) {
-  state = next;
+  state = revealControls(next);
   save();
   forecast = forecastDay(state);
   render();
@@ -691,7 +691,7 @@ function depotOps(id) {
   return '<section class="depot-ops"><h3>Depot operations</h3>'+
     fact('Shop',forecast.shop.length?forecast.shop.map(t=>'No. '+t.id).join(', '):'None')+
     fact('Loading crew',loaded+(Number.isFinite(limit)?' of '+limit:'')+' plt'+(state.loadingDock?' · Dock +2':''))+
-    pick('away','','Away work',state.awayEnabled?'On':'Off')+pick('buy','','Loading dock',state.loadingDock?'Built':money(LOADING_DOCK_COST))+'</section>';
+    pick('away','','Away work',state.awayEnabled?'On':'Off')+(shows(state,'buy')?pick('buy','','Loading dock',state.loadingDock?'Built':money(LOADING_DOCK_COST)):'')+'</section>';
 }
 // The truck screen names its road, the road's ends in brackets, and the cargo.
 function truckRoute(lane) {
@@ -1633,7 +1633,7 @@ document.addEventListener('touchend',e=>{
 document.addEventListener('keydown', (e) => {
   if(e.target.id==='notice' && ['Enter',' '].includes(e.key)){e.preventDefault();take('receipt');return;}
   if (e.target.matches('.haul-slot.covering') && ['Enter', ' '].includes(e.key)) { e.preventDefault(); e.target.click(); return; }
-  if (e.target.matches('.road-hit, .load-open, .haul-slot.removable') && ['Enter', ' '].includes(e.key)) {
+  if (e.target.matches('.road-hit, .load-open') && ['Enter', ' '].includes(e.key)) {
     e.preventDefault();
     take(e.target.dataset.act, e.target.dataset.key);
   }
@@ -1703,7 +1703,7 @@ function tick(now) {
   showArrivals(previous, Math.min(state.elapsed, DAY_MS));
   const advanced = state.elapsed >= DAY_MS;
   while (state.elapsed >= DAY_MS) {
-    state = advanceDay({ ...state, elapsed: state.elapsed - DAY_MS });
+    state = revealControls(advanceDay({ ...state, elapsed: state.elapsed - DAY_MS }));
     const event=interruption(state,forecastDay(state))??{level:'note',text:'Day '+state.day+' deliveries posted'};
     if(pausesFor(state,event.level,state.speed)) {
       state={...state,elapsed:0,speed:0,stopCard:event.text}; announce('Clock stopped · '+event.text); noise(event.level==='stop'?560:1100,event.level==='stop'?.3:.16); break;
@@ -1780,7 +1780,7 @@ export function startDispatch(initial, options = {}) {
   if (new URLSearchParams(location.search).get('regions') === 'all') for (const r of REGIONS) state = openRegion(state, r.id);
   sound = state.dispatchSound ?? true;
   forecast = forecastDay(state);
-  state = seedHints(state, forecast);
+  state = revealControls(seedHints(state, forecast));
   current = allowedView(location.hash.slice(1)) ? location.hash.slice(1) : 'map';
   alertKey = null;
   laneId = null;
