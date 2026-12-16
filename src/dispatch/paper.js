@@ -1,6 +1,8 @@
 import { allLanes, allNodes, truckLane, TRUCK_TYPES, MAP, CARGOS, cargoWord } from '../sim.js';
 import { condition, wearKm, overhaulTruck, OVERHAUL_COST, WEAR_RISK, WEAR_WARNING } from '../upkeep.js';
 import { icon } from '../icons.js';
+import engineAmber from '../art/icons/engine-amber.webp';
+import engineRed from '../art/icons/engine-red.webp';
 import { mark } from './marks.js';
 import { engraving } from '../art.js';
 import volume from 'lucide-static/icons/volume-2.svg?raw';
@@ -91,7 +93,7 @@ function row(truck, state, action = 'truck', forecast, suggestion, cls = '', dis
   const light = km >= WEAR_RISK ? 'lit-red' : km >= WEAR_WARNING ? 'lit-amber' : '';
   const digits = String(Math.min(99999, Math.round(km))).padStart(5, '0').split('').map(d => `<i>${d}</i>`).join('');
   const gauge = `<span class="condition ${risk}"><span class="odo-line"><span class="odometer">${digits}<small>km</small></span>` +
-    (light ? `<span class="engine-light ${light}" title="${light === 'lit-red' ? 'Breakdown risk: book an overhaul' : 'Service due soon'}">${icon('check-engine')}</span>` : '') + '</span>' +
+    (light ? `<span class="engine-light ${light}" title="${light === 'lit-red' ? 'Breakdown risk: book an overhaul' : 'Service due soon'}"><img src="${light === 'lit-red' ? engineRed : engineAmber}" alt=""></span>` : '') + '</span>' +
     (truck.shopDays ? `<em class="tag shop">${icon('wrench')}In shop · ${truck.shopDays} ${truck.shopDays === 1 ? 'day' : 'days'}</em>`
       : `<span class="wear-track"><i style="left:${Math.min(100, km / 70)}%"></i></span>`) + '</span>';
   const route = !lane ? '<strong>Reserve</strong>' :

@@ -89,8 +89,6 @@ const icons = { info, snowflake, flatbed, beam,
   'warehouse': warehouse,
   'wheat': wheat,
   'wrench': wrench,
-  // The dashboard check-engine symbol (Lucide has none), in Lucide's stroke style.
-  'check-engine': '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 10v5"/><path d="M2 12.5h3"/><path d="M5 9h2.5l1.5-2h5.5l1.5 2H18v2h2V9h2v7h-2v-2h-2v3h-3l-2 2H9.5L8 17H5z"/><path d="M9.5 4.5h4.5"/><path d="M11.75 4.5V7"/></svg>',
   'x': x,
 };
 
