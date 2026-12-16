@@ -385,7 +385,7 @@ function mapScreen() {
     <div class="atlas-pill"><small class="atlas-date" aria-label="Day ${forecast.day} forecast: ${CONDITIONS[weatherOf(forecast, region.nodes[0].id)].name}">Day ${forecast.day} · ${CONDITIONS[weatherOf(forecast, region.nodes[0].id)].name}</small><h1 class="sr-only">Freight atlas</h1></div>
     <div class="atlas-tools">${debugMode ? button('debug', 'Debug', '', 'frame-button debug-button') : ''}${button('board',boardLabel,'','frame-button'+(state.stopCard?' caution':'')+(notices?' has-notices':''),'aria-label="Dispatch board, '+(state.stopCard?'clock stopped: '+escapeText(state.stopCard)+', ':'')+notices+' road notices"')}
     </div></header>
-    ${atlas(state,forecast,laneId,region,painting ? atlasArt[`../art/print/${painting}`] : null)}${regionArrows(regions, regionIndex)}</main>`;
+    ${atlas(state,forecast,region,painting ? atlasArt[`../art/print/${painting}`] : null)}${regionArrows(regions, regionIndex)}</main>`;
 }
 function fleetScreen() {
   const idle = roster(state, 'idle').length;
@@ -650,13 +650,10 @@ function nearestRoad(hit, x, y) {
 let receiptTimer;
 const isRoadPanel = kind => ['route', 'assign'].includes(kind);
 let routeView = false;
-function syncRoadHighlight(kind, key) {
-  const route = isRoadPanel(kind);
-  const lane = route ? key : null;
-  if (routeView === route && laneId === lane) return;
-  routeView = route;
-  laneId = lane;
-  render();
+// Track the road an open panel shows. The map does not mark it, so nothing is redrawn.
+function syncPanelRoad(kind, key) {
+  routeView = isRoadPanel(kind);
+  laneId = routeView ? key : null;
 }
 const delta = n => (n > 0 ? '+' : '') + number(n);
 function lensRow(before, after) {
@@ -1073,7 +1070,7 @@ function refreshPanel(reset = false) {
   const opened = reset ? [] : [...dialog.querySelectorAll('details[open] summary')].map((el) => el.textContent);
   const focused = document.activeElement?.closest('[data-act]');
   const chip = !reset && document.activeElement?.dataset.truck;
-  syncRoadHighlight(kind, key);
+  syncPanelRoad(kind, key);
   const content = panelContent(kind, key);
   if (!content) return close();
   let [heading, body] = content;
@@ -1098,7 +1095,7 @@ function close() {
   if (dialog.open) dialog.close();
   details = null;
   panelHistory = [];
-  syncRoadHighlight(null);
+  syncPanelRoad(null);
 }
 function noise(frequency = 1100, volume = 0.55) {
   if (!sound) return;
