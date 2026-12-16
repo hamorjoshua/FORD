@@ -1157,7 +1157,6 @@ function take(a, k) {
   }
   if (a === 'assign' || a === 'assign-lane') { openPanel('assign', k); return; }
   if (a === 'fleet-truck') { showInFleet(k); return; }
-  if (a === 'cover-note') { const [cover, home] = k.split('/'); announce('No. ' + no(cover) + ' is covering from Reserve while No. ' + no(home) + ' is in the shop.', 2400); return; }
   const pending = details;
   if (a === 'unassign-truck' && isRoadPanel(pending?.kind)) {
     const id = Number(k);
@@ -1592,6 +1591,7 @@ document.addEventListener('keydown', e => {
 });
 
 document.addEventListener('click', (e) => {
+  if (e.target.closest('.haul-slot.covering')) return; // opens its own note
   const el = e.target.closest('[data-act]');
   if (!el || el.disabled || false) return;
   if (!suspended) tick(Date.now());
@@ -1612,7 +1612,8 @@ document.addEventListener('touchend',e=>{
 },{passive:true});
 document.addEventListener('keydown', (e) => {
   if(e.target.id==='notice' && ['Enter',' '].includes(e.key)){e.preventDefault();take('receipt');return;}
-  if (e.target.matches('.road-hit, .load-open, .haul-slot.removable, .haul-slot.covering') && ['Enter', ' '].includes(e.key)) {
+  if (e.target.matches('.haul-slot.covering') && ['Enter', ' '].includes(e.key)) { e.preventDefault(); e.target.click(); return; }
+  if (e.target.matches('.road-hit, .load-open, .haul-slot.removable') && ['Enter', ' '].includes(e.key)) {
     e.preventDefault();
     take(e.target.dataset.act, e.target.dataset.key);
   }

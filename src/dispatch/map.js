@@ -204,15 +204,8 @@ function routeTarget(lane, run) {
   return `<span class="route-target">${cargoAmount(lane.cargo, need)}<small class="route-cap${short ? ' short' : ''}">(${run.truckCapacity} cap)</small></span>`;
 }
 
-// Tomorrow's workshop visits from this route: who goes in and which truck, if any, fills in.
-// The bar above shows the trucks that actually run, so this says why a number there changed.
-function shopNote(forecast, lane) {
-  const visits = (forecast.shop ?? []).filter(v => v.home === lane.id);
-  if (!visits.length) return '';
-  return `<p class="shop-note">${visits.map(v => `No. ${no(v.id)} is in the shop tomorrow${v.cover ? ` · No. ${no(v.cover)} covers` : ' · no truck covers'}`).join('. ')}.</p>`;
-}
 // On a route sheet, tapping a slot for a truck based on this route sends it to Reserve.
-// A truck covering for a workshop visit stays in Reserve; tapping it says so.
+// A truck covering for a workshop visit stays in Reserve; tapping it opens a note that says so.
 function carryBar(run, lane, removable, covers) {
   const unit = unitShort(lane.cargo);
   const gap = Math.max(0, laneTarget(lane, run).target - run.truckCapacity);
@@ -221,8 +214,8 @@ function carryBar(run, lane, removable, covers) {
     const off = removable?.has(t.id);
     const covering = removable && covers?.get(t.id);
     const act = off ? ` data-act="unassign-truck" data-key="${t.id}" role="button" tabindex="0"`
-      : covering ? ` data-act="cover-note" data-key="${t.id}/${covering}" role="button" tabindex="0"` : '';
-    return `<span class="haul-slot${t.loaded < t.capacity ? ' partial' : ''}${t.loaded ? '' : ' empty'}${off ? ' removable' : ''}${covering ? ' covering' : ''}" style="flex-grow:${Math.max(1,t.capacity)}" title="${off ? 'Send to Reserve' : label}" aria-label="${off ? label + '. Send to Reserve' : label}"${act}>
+      : covering ? ` data-note="No. ${no(t.id)} is filling in from Reserve while No. ${no(covering)} is in the shop. It goes back to Reserve when No. ${no(covering)} returns." role="button" tabindex="0"` : '';
+    return `<span class="haul-slot${t.loaded < t.capacity ? ' partial' : ''}${t.loaded ? '' : ' empty'}${off ? ' removable' : ''}${covering ? ' covering stock-peek' : ''}" style="flex-grow:${Math.max(1,t.capacity)}" title="${off ? 'Send to Reserve' : label}" aria-label="${off ? label + '. Send to Reserve' : label}"${act}>
       <i class="haul-fill" style="width:${t.capacity ? 100*t.loaded/t.capacity : 0}%"></i><em>#${no(t.id)} <b>${t.loaded}/${t.capacity}</b>${off ? `<span class="slot-x" aria-hidden="true">${icon('x')}</span>` : ''}</em></span>`;
   });
   if (!slots.length) slots.push(`<span class="haul-empty">${run.assigned ? 'No trucks available' : 'No trucks assigned'}</span>`);
@@ -282,7 +275,7 @@ export function routeLoadCargo(lane, forecast, { focused, content = '', sheet = 
     (cargo === 'beams' ? forecast.beams[to]?.ordered : forecast.demand[to]?.[cargo]);
   const order = ordered ? orderSummary(cargo, ordered, allLanes.filter(l =>
     l.to === to && l.cargo === cargo && forecast.lanes[l.id]), forecast) : '';
-  const load = `<div class="route-head load-head"><b>Ordered &amp; On-hand:</b>${routeTarget(lane, run)}</div>${carryBar(run,lane,sheet && removable,new Map((forecast.shop ?? []).filter(v => v.home === lane.id && v.cover).map(v => [v.cover, v.id])))}${shopNote(forecast, lane)}`;
+  const load = `<div class="route-head load-head"><b>Ordered &amp; On-hand:</b>${routeTarget(lane, run)}</div>${carryBar(run,lane,sheet && removable,new Map((forecast.shop ?? []).filter(v => v.home === lane.id && v.cover).map(v => [v.cover, v.id])))}`;
   const body = sheet
     ? `<div class="load-open" data-act="assign" data-key="${lane.id}" role="button" tabindex="0" aria-label="Assign trucks to ${bandName[lane.cargo]}">${load}</div>`
     : load;
