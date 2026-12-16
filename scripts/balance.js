@@ -2,6 +2,9 @@ import { LANES, acceptContract, contractPallets, advanceDay, assignTrucks, forec
 import { compareColdStorage, compareFleetInvestment, compareSecondDock } from './fleet-investment.js';
 import { compareCampaigns } from './competing-contracts.js';
 import { compareLakesidePriority } from './lakeside-priority.js';
+// --old-opening replays the opening from before the tutorial days (Tideway on day 16, weather and
+// bookings from day 1), for comparison.
+const OPENING = { pacing: !process.argv.includes('--old-opening') };
 
 // Keep the opening fleet. Compare parking the spare on day one with moving just that truck.
 function bestLane(state) {
@@ -17,7 +20,7 @@ function bestLane(state) {
 }
 
 function simulate(strategy) {
-  let state = newGame(0);
+  let state = newGame(0, OPENING);
   let spareLane = null;
   let moves = 0;
   let completed = 0;
@@ -63,7 +66,7 @@ function replayFair(opening, offer, accept, moveSpare) {
 }
 
 function compareFairOffers(seed) {
-  let state = newGame(0);
+  let state = newGame(0, OPENING);
   if (seed !== undefined) state.seed = seed;
   const offersSeen = new Set();
   const rows = [];

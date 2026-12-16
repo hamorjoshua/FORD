@@ -1,5 +1,6 @@
 import { currentThreat } from '../threats.js';
 import { goals, contracts, commitments, memos, interruption, seasonDial, pausesFor } from './office.js';
+import { nextHint, seedHints } from './hints.js';
 import { fleetMismatches, rankedMoves, decisionLens, reconcile } from './planning.js';
 import {
   activeLanes,
@@ -563,7 +564,46 @@ function render() {
     svg.setCurrentTime(MAP_CLOCK_LEAD + state.elapsed / 1000);
     svg.pauseAnimations();
   }
+  placeHint();
 }
+// The tip bubble (hints.js) sits beside the element it explains, or above the tabs.
+let hintResume = 0;
+function placeHint() {
+  let bubble = document.querySelector('#hint');
+  for (const el of root.querySelectorAll('.hint-target')) el.classList.remove('hint-target');
+  const hint = state && !dialog.open && current !== 'controls' ? nextHint(state, forecast) : null;
+  if (!hint) { bubble?.remove(); return; }
+  if (!bubble) {
+    bubble = Object.assign(document.createElement('aside'), { id: 'hint' });
+    bubble.setAttribute('aria-live', 'polite');
+    document.body.append(bubble);
+  }
+  if (bubble.dataset.id !== hint.id) {
+    bubble.dataset.id = hint.id;
+    bubble.innerHTML = '<small class="hint-kicker">Tip</small><h2>' + hint.title + '</h2><p>' + hint.text + '</p><div class="hint-actions">' +
+      button('hint-off', 'Turn off tips', '', 'quiet') + button('hint-ok', 'Got it', hint.id, 'control solid') + '</div><i class="hint-arrow" aria-hidden="true"></i>';
+  }
+  const anchor = typeof hint.anchor === 'function' ? hint.anchor(state) : hint.anchor;
+  const target = anchor && [...root.querySelectorAll(anchor)].find(el => el.getClientRects().length);
+  const width = Math.min(340, innerWidth - 24);
+  bubble.style.width = width + 'px';
+  const height = bubble.offsetHeight;
+  const tabs = root.querySelector('.tabs')?.getBoundingClientRect().top ?? innerHeight;
+  let top, left, side = 'none', arrow = 0;
+  if (target) {
+    target.classList.add('hint-target');
+    const r = target.getBoundingClientRect();
+    left = Math.min(Math.max(12, r.left + r.width / 2 - width / 2), innerWidth - width - 12);
+    arrow = Math.min(Math.max(18, r.left + r.width / 2 - left), width - 18);
+    if (r.bottom + 14 + height <= tabs - 8) { top = r.bottom + 14; side = 'below'; }
+    else if (r.top - 14 - height >= 8) { top = r.top - 14 - height; side = 'above'; }
+  }
+  if (top === undefined) { left = (innerWidth - width) / 2; top = Math.max(8, tabs - height - 12); side = 'none'; }
+  Object.assign(bubble.style, { left: left + 'px', top: top + 'px' });
+  bubble.dataset.side = side;
+  bubble.style.setProperty('--arrow', arrow + 'px');
+}
+addEventListener('resize', () => placeHint());
 function announce(message, frequency = 1400, volume = .08) {
   clearTimeout(receiptTimer);
   const notice = document.querySelector('#notice');
@@ -706,7 +746,7 @@ function panelContent(kind, key) {
       button('cancel-spend','Cancel','','control')+button('confirm-spend','Confirm · '+money(key.cost),'','control solid')+'</div>'];
   }
   if (kind === 'board') {
-    const memo=memos.find(([id,,,applies])=>!state.readMemos?.includes(id)&&applies(state,forecast));
+    const memo=state.hintsOff&&memos.find(([id,,,applies])=>!state.readMemos?.includes(id)&&applies(state,forecast));
     const stops = state.stopCard ? '<p>'+escapeText(state.stopCard)+'</p>'+button('clear-stop','Acknowledge','','control') : '';
     const note = memo ? '<details><summary>Office memo · '+memo[1]+'</summary><p>'+memo[2]+'</p>'+
       button('memo','File memo',memo[0],'quiet')+'</details>' : '';
@@ -733,7 +773,7 @@ function panelContent(kind, key) {
   }
   if (kind === 'goals') return ['Goals', goals(state)];
   if (kind === 'return') return ['Away dispatch', '<p>'+Math.floor((awayReport.duration??awayReport.blocks*300000)/60000)+' minutes away'+(awayReport.capped?' · eight-hour limit':'')+'</p>'+Object.entries(awayReport.moved).map(([c,q])=>line(c,q+' pallets to Crossroads')).join('')+'<p>'+Object.entries(awayReport.limits??{}).map(([l,v])=>l+' · '+v).join('<br>')+'</p><p>The operating day, accounts and deadlines held.</p>'+button('back-board','Back to the board','','control solid')];
-  if (kind==='clock-settings') return ['Clock and board',[1,4,10].map(rate=>'<h3>'+rate+'×</h3>'+['stop','notice','note'].map(level=>pick('clock-setting',rate+'/'+level,'Pause for '+level+' events',pausesFor(state,level,rate)?'On':'Off')).join('')).join('')+pick('quiet-board','','Quiet board',state.quietBoard?'On':'Off')];
+  if (kind==='clock-settings') return ['Clock and board','<h3>Tips</h3>'+pick('hints','','Tips for new events',state.hintsOff?'Off':'On')+pick('hints-reset','','Show every tip again','Reset')+[1,4,10].map(rate=>'<h3>'+rate+'×</h3>'+['stop','notice','note'].map(level=>pick('clock-setting',rate+'/'+level,'Pause for '+level+' events',pausesFor(state,level,rate)?'On':'Off')).join('')).join('')+pick('quiet-board','','Quiet board',state.quietBoard?'On':'Off')];
   if (kind === 'tray')
     return [
       'Correspondence tray',
@@ -1077,7 +1117,7 @@ function refreshPanel(reset = false) {
   const pinned = kind === 'assign'
     ? `<div class="assign-pinned"><div class="station-detail">${routeLoadCargo(laneById(key), forecast, { focused: true, sheet: false })}</div></div>`
     : '';
-  if(kind==='rules') body=pick('clock-settings','','Clock and board','Settings')+'<details><summary>Office memos</summary>'+memos.filter(([id])=>state.readMemos?.includes(id)).map(([,name,copy])=>'<h3>'+name+'</h3><p>'+copy+'</p>').join('')+'</details>'+body;
+  if(kind==='rules') body=pick('clock-settings','','Clock and board','Settings')+'<details><summary>Tips</summary>'+memos.filter(([id])=>state.readMemos?.includes(id)).map(([,name,copy])=>'<h3>'+name+'</h3><p>'+copy+'</p>').join('')+'</details>'+body;
   const back = panelHistory.length
     ? button('panel-back', icon('arrow-left'), '', 'square panel-back', 'aria-label="Back"')
     : '';
@@ -1096,6 +1136,7 @@ function close() {
   details = null;
   panelHistory = [];
   syncPanelRoad(null);
+  placeHint();
 }
 function noise(frequency = 1100, volume = 0.55) {
   if (!sound) return;
@@ -1242,6 +1283,10 @@ function take(a, k) {
     return;
   }
 
+  if (a==='hint-ok') { update({...state,readMemos:[...(state.readMemos??[]),k]}); if (hintResume && !nextHint(state,forecast)) { update({...state,speed:hintResume}); hintResume=0; } return; }
+  if (a==='hint-off') { update({...state,hintsOff:true,...(hintResume?{speed:hintResume}:{})}); hintResume=0; announce('Tips off · turn them back on in Rules → Clock and board'); return; }
+  if (a==='hints') { update({...state,hintsOff:!state.hintsOff}); refreshPanel(); return; }
+  if (a==='hints-reset') { update({...state,hintsOff:false,readMemos:[]}); refreshPanel(); announce('Every tip will show again'); return; }
   if (a==='memo') { close(); update({...state,readMemos:[...(state.readMemos??[]),k]}); announce('Memo filed in Rules'); return; }
   if (a==='clear-stop') {close();update({...state,stopCard:null});return;}
   if (a==='back-board') {close();visit('map');return;}
@@ -1667,6 +1712,8 @@ function tick(now) {
   }
   if (advanced) {
     forecast = forecastDay(state);
+    const tip = nextHint(state, forecast);
+    if (tip && state.speed && !document.querySelector('#hint[data-id="'+tip.id+'"]')) { hintResume = state.speed; state = {...state, speed: 0, elapsed: 0}; }
     // Expired return jobs must not be reopened from a stale assignment or Back.
     panelHistory = panelHistory.filter(p => !isRoadPanel(p.kind) || state.lanes[p.key]);
     if (routeView && !state.lanes[laneId]) close();
@@ -1733,6 +1780,7 @@ export function startDispatch(initial, options = {}) {
   if (new URLSearchParams(location.search).get('regions') === 'all') for (const r of REGIONS) state = openRegion(state, r.id);
   sound = state.dispatchSound ?? true;
   forecast = forecastDay(state);
+  state = seedHints(state, forecast);
   current = allowedView(location.hash.slice(1)) ? location.hash.slice(1) : 'map';
   alertKey = null;
   laneId = null;

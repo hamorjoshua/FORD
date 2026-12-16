@@ -1,5 +1,7 @@
 # Freight balance experiments
 
+The experiments below were measured on the opening from before the tutorial days, when weather and bookings started on day 1 and Tideway on day 16. Add `--old-opening` to `npm run balance` or `npm run balance:sweep` to reproduce them. New games now open with clear weather on days 1–4, the first rain on day 5, bookings from day 6 and Tideway from day 4. [The tutorial opening](#the-tutorial-opening) at the end compares the two.
+
 ## Chapelton fair contract experiment
 
 The first fair offer appears on day 4. The fair wants 16 food pallets above Chapelton’s regular food orders in three days. Each day’s regular food customers are served first. Surplus freight earns the normal rate, with a $382 completion bonus or a $360 fee for missing the deadline. The contract card forecasts qualifying pallets under the current assignments and with a spare on the Cedar Farms bypass. Use “Review route” to change the assignment. Existing offers and contracts in older saves retain their original terms.
@@ -145,3 +147,33 @@ With the original lanes and cash held, ordinary dispatch completed both orders i
 In a fresh game, pause and advance to day 4. Accept the Northmarket bridge and Chapelton fair orders. Assign the spare truck to Crossroads–Northmarket materials, then select Crossroads–Chapelton materials. For day 5 the outlook shows 13 regular pallets for Chapelton under current dispatch and 17 if its materials lane goes first. Northmarket stays at 26 regular pallets. The bridge crew’s best day drops from 22 of 22 to 18 of 22, and forecast operating profit falls from $1,057 to $796. The fair stays at 3 of 16 extra food pallets.
 
 The forecast updates when you change assignments or accept an order. A selected priority stays in effect across days and reloads until you clear it or select another lane. Selecting a lane to inspect its outlook leaves the current order in force. The simulation test checks the forecast against actual settlement. The mobile and desktop browser check covered inspecting, applying, replacing, clearing, reloading and advancing to day 5.
+
+## The tutorial opening
+
+New games follow the [unlock schedule](design/unlock-schedule.md). Days 1–4 are clear, day 5 brings the first rain, bookings start on day 6 and Tideway bids from day 4. Weather after day 5 follows the same draws as before.
+
+`npm run balance`, opening seed, day 60:
+
+| Strategy | Old opening cash | New opening cash | Old mean fill | New mean fill | Bookings completed / missed (new) |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Ignore | $5,510 | $6,162 | 77.8% | 80.2% | — |
+| Accept all | $0 | −$3,162 | 83.6% | 83.7% | 8 / 28 |
+| Fixed spare | $685 | $2,339 | 77.9% | 79.9% | — |
+| Move spare | $9,099 | $7,354 | 80.3% | 80.8% | — |
+
+`npm run balance:sweep`, mean day-60 cash over 16 seeds:
+
+| Policy | Old opening | New opening |
+| --- | ---: | ---: |
+| Pass both | $5,651 | $5,368 |
+| Bridge only | $8,931 | $10,101 |
+| Fair only | $163 | $1,254 |
+| Use forecasts | $7,877 | $9,441 |
+| Keep nine trucks | $10,253 | $10,960 |
+| Buy a truck | $10,542 | $10,671 |
+| Build the loading dock | $8,917 | $10,131 |
+
+`node scripts/changing-network.js` (opening seed, day 60) shows the cost of meeting Tideway twelve days earlier. The early plan withheld 1,307 pallets to Tideway instead of 842 and ended with $5,119 instead of $6,595. The highest-delivery fixed plan ended with $11,921 instead of $14,684.
+
+The first booking moved from day 4 to day 6. Neither version can be met. The old day-4 Chapelton fair offer forecast 6 extra pallets, and a spare on the bypass delivered 11 of the 16 required. Accepting it and moving the spare ended $526 behind doing nothing. The new day-6 offer forecasts 3, the bypass delivers 6 of 16, and accepting it ends $345 behind. A first booking the player can meet, as the unlock schedule intends, still needs its own terms.
+

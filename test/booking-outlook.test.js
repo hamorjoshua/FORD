@@ -9,7 +9,7 @@ const play = (state, id) => {
 };
 
 test('the booking outlook matches how the booking actually ends', () => {
-  const state = newGame(0);
+  const state = newGame(0, { pacing: false });
   for (const offer of state.offers) {
     const outlook = projectBooking(acceptContract(state, offer.id), offer.id);
     const result = play(state, offer.id);
@@ -19,7 +19,7 @@ test('the booking outlook matches how the booking actually ends', () => {
 });
 
 test('the opening Northmarket food booking is short at the starting dispatch, and an extra truck meets it', () => {
-  const state = newGame(0);
+  const state = newGame(0, { pacing: false });
   const id = 'day-1-northmarket-food';
   const short = projectBooking(acceptContract(state, id), id);
   assert.equal(short.met, false);
