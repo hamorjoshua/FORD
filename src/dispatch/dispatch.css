@@ -1427,7 +1427,6 @@ dialog[open] { bottom: max(7px, env(safe-area-inset-bottom)); }
 .station.future { background:#e9e1c8cf;border-style:dashed;min-width:0;color:#635c4b; }
 .station.depot { background:#253c41;color:#fff1cd; }
 .station.depot i {color:#f4c68f;font-style:normal}
-.station.destination { outline:2px solid #a17638; }
 .future-road {stroke:#736855;stroke-width:1.4px;stroke-dasharray:4 5;fill:none;vector-effect:non-scaling-stroke}
 .gap-strip,.commitments {display:flex;overflow:auto;gap:5px;scrollbar-width:thin;}
 .gap-strip {position:absolute;top:4px;left:4px;right:4px;pointer-events:none}

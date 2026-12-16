@@ -401,15 +401,12 @@ dialog .panel-body:has(> .route-sheet) { padding-top: 0; }
 /* Preserve the flatbed crossbars on assigned truck tokens. */
 .roads .assigned-tokens path { fill: none; stroke: #5b3f22; }
 
-/* Selected: the road itself turns gold, with no halo. */
-.roads .road.selected .casing { stroke: #1a1612; }
-.roads .road.selected .trace  { stroke: #e3b23c; }
 
 /* Shortage & Closed: vermilion end-cap or dashed crimson closure */
 .roads .road.closed .casing { stroke-dasharray: 5px 4px; }
 
 /* Generous invisible tap target on mobile */
-/* The tap target is never painted: selection shows only as the gold road colour. */
+/* The tap target is never painted. */
 .roads .road-hit, .roads .road-hit:focus, .roads .road-hit:focus-visible {
   stroke: transparent; stroke-width: 24px; cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent; }
 
@@ -455,7 +452,6 @@ dialog .panel-body:has(> .route-sheet) { padding-top: 0; }
 .map-page .station .depot-stock { background: #405967; color: #fff; font-variant-numeric: tabular-nums; }
 .map-page .station.depot { background: var(--chrome-900); border-color: var(--chrome-900); color: #fff; }
 .map-page .station.depot .field-mark { --mark-cut: var(--chrome-900); }
-.map-page .station.destination { outline: 2px solid var(--cargo-food); outline-offset: 1px; }
 
 /* ---------- Letters ---------- */
 .contract-page .tray-head { display: block; min-height: 38px; padding: 0; background: var(--paper-200); border-bottom: 1px solid var(--rule-hard); }

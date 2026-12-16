@@ -95,39 +95,34 @@ function tokenAnchor(lane) {
 }
 // The atlas shows one region: its places, its roads and its painting (a snowfield or plain paper
 // stands in until a region is painted). art is the painting's built URL, if it has one.
-function atlas(state, forecast, selected, region = HOME, art = null) {
+function atlas(state, forecast, region = HOME, art = null) {
   const here = id => regionOf(id).id === region.id;
   const lanes = activeLanes(state).filter(l => here(l.from) && here(l.to));
-  const chosen = lanes.find(l=>l.id===selected);
   const corridors = new Map();
   for (const lane of lanes) {
     const key = lane.from + '-' + lane.to;
     if (!corridors.has(key)) corridors.set(key, []);
     corridors.get(key).push(lane);
   }
-  const groups = [...corridors.values()].map(group => ({
-    group, lead: group.find(lane => lane.id === selected) ?? group[0],
-  })).sort((a,b) => Number(a.lead.id === selected) - Number(b.lead.id === selected));
+  const groups = [...corridors.values()].map(group => ({ group, lead: group[0] }));
   const roadParts = groups
     .map(({group, lead: l}) => {
-      const active = l.id === selected;
       const runs = group.map(lane => forecast.lanes[lane.id]);
       const kind = runs.every(run => run.blocked === 'closed') ? 'closed' : runs.some(run => run.dispatched) ? 'running' : 'reserve';
       const short = forecast.shortage.some((s) => s.nodeId === l.to && group.some(lane => lane.cargo === s.cargo));
       const d = path(l);
-      const cls = `road ${l.cargo} ${kind} ${active ? 'selected' : ''} ${short ? 'shortage' : ''}`;
-      return { active, casing: `<g class="${cls}"><path class="casing" d="${d}"/></g>`,
+      const cls = `road ${l.cargo} ${kind} ${short ? 'shortage' : ''}`;
+      return { casing: `<g class="${cls}"><path class="casing" d="${d}"/></g>`,
         trace: `<g class="${cls}"><path class="trace" d="${d}"/>${group.some(lane => lane.id === state.priority)?`<g class="assigned-tokens" transform="translate(${tokenAnchor(l)})"><text font-size="3">⚑</text></g>`:''}</g>` };
     });
   // All dark edges first, then all white centres, so roads that share a town join into one
-  // white junction instead of each edge cutting across the others. The selected road sits on top.
-  const layer = (list, part) => list.map(r => r[part]).join('');
-  const rest = roadParts.filter(r => !r.active), top = roadParts.filter(r => r.active);
-  const roads = layer(rest, 'casing') + layer(rest, 'trace') + layer(top, 'casing') + layer(top, 'trace');
+  // white junction instead of each edge cutting across the others.
+  const layer = part => roadParts.map(r => r[part]).join('');
+  const roads = layer('casing') + layer('trace');
   const keys = groups
     .map(
       ({lead: l}) =>
-        `<path class="road-hit" d="${path(l)}" data-act="route" data-key="${l.id}" tabindex="0" role="button" aria-pressed="${l.id === selected}" aria-label="Open ${roadName(l)}, ${townName[l.from]} to ${townName[l.to]}"/>`,
+        `<path class="road-hit" d="${path(l)}" data-act="route" data-key="${l.id}" tabindex="0" role="button" aria-label="Open ${roadName(l)}, ${townName[l.from]} to ${townName[l.to]}"/>`,
     )
     .join('');
   // Moving trucks run in their own drawing in true 9:16 units, so they turn without stretching.
@@ -177,7 +172,7 @@ function atlas(state, forecast, selected, region = HOME, art = null) {
       const opening = forecast.loadingStock[n.id][cargo] ?? 0;
       return `<strong class="depot-stock" data-stock="${cargo}" data-opening="${opening}"><span>${Math.max(0, opening)}</span> ${cargoWord(cargo)}<span class="sr-only"> in stock</span></strong>`;
     }).join('');
-    const cls = ['station', isDepot(n.id) ? 'depot' : '',chosen?.to===n.id?'destination':''].join(' ');
+    const cls = ['station', isDepot(n.id) ? 'depot' : ''].join(' ');
     const rows = stockRows + orderRows;
     const count = (rows.match(/<strong/g) ?? []).length;
     return button('town',`<span class="delivery-stack" aria-hidden="true"></span><b>${mark(n.id)}${townName[n.id]}</b>${rows ? `<span class="tag-rows${count > 3 ? ' paired' : ''}">${rows}</span>` : ''}`,n.id,cls,
