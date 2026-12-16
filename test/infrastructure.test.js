@@ -40,8 +40,8 @@ test('the mill restarts after two supplied days, including across a save reload'
   assert.equal(day(state).report.loadingStock.ridgemill.materials, 26);
 });
 
-test('Oilworks requires food and materials even when operating fuel is delivered', () => {
-  const state = moveTruck(north(), 1, 'summit-oilworks-heatingFuel');
+test('Oilworks requires food and materials but no fuel', () => {
+  const state = north();
   const short = day(state).report.infrastructure.oilworks;
   assert.match(short.cause, /Food/);
   assert.match(short.cause, /Materials/);

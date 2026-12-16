@@ -40,17 +40,17 @@ test('Railhead divides food by free dump space independently of the crew queue',
 });
 
 test('a paired return shares fuel with a main route and yields to a staffed depot shuttle', () => {
-  const back = 'summit-pinecrest-heatingFuel', main = 'summit-oilworks-heatingFuel';
-  const shuttle = 'summit-hollow-heatingFuel';
-  let state = moveTruck(openRegion(newGame(0), 'north'), 1, 'pinecrest-summit');
+  const back = 'hollow-ridgemill-heatingFuel', main = 'hollow-alderfalls-heatingFuel';
+  const shuttle = 'hollow-summit-heatingFuel';
+  let state = moveTruck(openRegion(newGame(0), 'north'), 1, 'ridgemill-hollow');
   state = moveTruck(assignRoadTruck(state, 1, back), 2, main);
-  state.nodes.summit.stock.heatingFuel = 5;
+  state.nodes.hollow.stock.heatingFuel = 5;
   const report = forecast(state);
   assert.deepEqual([back, main].map(id => report.lanes[id].quantity), [2, 3]);
   assert.equal(report.lanes[back].trucks[0].backhauling, true);
   assert.deepEqual(forecast(setPriority(state, back)).allocations, report.allocations);
   const blocked = forecastDay(state, { ...clear, projectedRegionWeather: { north: 'blizzard' } });
-  assert.equal(blocked.lanes[main].quantity, 4);
+  assert.equal(blocked.lanes[main].quantity, 5);
   state = moveTruck(state, 3, shuttle);
   const diverted = forecast(setPriority(state, main));
   assert.equal(diverted.lanes[shuttle].quantity, 5);

@@ -184,7 +184,6 @@ test('supplier towns need operating fuel without bookings, and a return delivery
   for (const [town, depot, outward] of [
     ['pinecrest', 'summit', 'pinecrest-summit'],
     ['ridgemill', 'hollow', 'ridgemill-hollow'],
-    ['oilworks', 'summit', 'oilworks-summit-heatingFuel'],
   ]) {
     const state = moveTruck(openRegion(newGame(0), 'north'), 1, outward);
     const baseline = advanceDay(state, options);
