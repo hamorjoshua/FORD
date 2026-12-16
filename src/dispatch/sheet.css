@@ -728,7 +728,6 @@ dialog .panel-body:has(> .route-sheet) { padding-top: 0; }
 .lr-days { height: 22px; align-items: center; font: 400 12px var(--sans); }
 
 /* ---------- Workshop, purchases, policy, rules ---------- */
-.shop-note { margin: -14px calc(-1 * var(--gutter)) 4px !important; padding: 8px var(--gutter); background: var(--paper-200); font: 400 12px var(--sans) !important; color: var(--ink-600); }
 .panel-body .pick.shop-row { padding: 10px 0 10px 0; }
 .panel-body .pick.shop-row.wear-risk, .panel-body .pick.shop-row.wear-high, .panel-body .pick.shop-row.booked { margin-left: calc(-1 * var(--gutter)); padding-left: calc(var(--gutter) - 3px); border-left: 3px solid var(--status-amber); width: calc(100% + var(--gutter)); }
 .panel-body .pick.shop-row.wear-high { border-left-color: var(--status-red); }
@@ -771,7 +770,6 @@ dialog .panel-body:has(> .route-sheet) { padding-top: 0; }
 .panel-body .pick.jump > span { margin-inline-end: 0; font-weight: 400; color: var(--ink-600); font-size: 12px; }
 .panel-body .pick.jump b { color: var(--cargo-mat); }
 .panel-body .pick.jump::after { content: none; }
-.shop-note { padding: 8px var(--gutter) !important; }
 .pick.shop-row .shop-line em { color: var(--ink-600); }
 .pick.shop-row.wear-risk .shop-line em { color: #8a5a10; }
 .control.apply-wide, .control.apply-wide:enabled { border: 0 !important; background: var(--chrome-900) !important; color: #fff !important; box-shadow: none !important; font: 700 14px var(--sans); }

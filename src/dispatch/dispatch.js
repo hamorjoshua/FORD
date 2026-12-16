@@ -392,7 +392,7 @@ function mapScreen() {
 }
 function fleetScreen() {
   const idle = roster(state, 'idle').length;
-  const trucks = [...state.fleet].sort((a, b) => a.id - b.id);
+  const trucks = [...state.fleet].sort((a, b) => wearKm(b) - wearKm(a) || a.id - b.id); // most worn first
   return `<main class="fleet-page"><header class="fleet-mast"><div class="paper-title"><h1>Fleet roster</h1></div><div class="fleet-totals">${state.trucks} units <i>/</i> ${idle} idle</div></header>
   <div class="tools">${button('workshop', icon('wrench') + 'Workshop', '', 'control')}${button('buy', icon('plus') + 'Purchases', '', 'control')}${ctl('policy', 'Policy', 'route', '')}</div>
   <div class="roster"><div class="roster-labels" aria-hidden="true"><span>Truck</span><span>Odometer</span><span></span></div>${trucks.map(t=>row(t,state,'truck',forecast,null,t.id===fleetFocus?'focus-truck':'')).join('')}</div></main>`;
