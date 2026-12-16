@@ -104,3 +104,13 @@ test('the first booking is one the trucks as they stand can meet', () => {
     assert.equal(run.contracts.find(c => c.id === offer.id).status, 'completed', 'seed ' + seed);
   }
 });
+
+test('a paced fleet meets its first workshop warning around day 11, one truck at a time', async () => {
+  const { wearKm, WEAR_WARNING } = await import('../src/upkeep.js');
+  let state = newGame(0);
+  while (!state.fleet.some(t => wearKm(t) >= WEAR_WARNING)) state = advanceDay(state);
+  assert.ok(state.day >= 10 && state.day <= 12, 'day ' + state.day);
+  assert.equal(state.fleet.filter(t => wearKm(t) >= WEAR_WARNING).length, 1);
+  // The old opening keeps its used fleet (No. 8 started at 3,750 km before day 1's run).
+  assert.ok(newGame(0, { pacing: false }).fleet[7].wear > 3750);
+});

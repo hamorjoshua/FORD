@@ -77,8 +77,9 @@ function wear(truck) {
   const label = { good: 'Sound', warning: 'Warning', risk: 'Risk' };
   return `<span class="wear ${cls}"><i></i>${label[cls]}</span>`;
 }
-// One truck, one fixed cadence: art and number | route, body, a third line that is always there
-// (load, shop, or a suggestion) | wear in km over its bar. Wear turns amber at 15% risk, red at 35%.
+// One truck, one fixed cadence: art and number | odometer (km since overhaul) with its check-engine
+// light, over the wear meter or the shop visit | route, body, and load or a suggestion, at the right.
+// The light shows amber at the 4,400 km warning and red from 5,400 km, when runs risk a breakdown.
 // A truck row. On route sheets (action 'unassign-truck') the row opens the fleet screen with this
 // truck marked, and 'To Reserve' is its own button; elsewhere the row runs the given action.
 function row(truck, state, action = 'truck', forecast, suggestion, cls = '', displayedLane) {
@@ -88,14 +89,21 @@ function row(truck, state, action = 'truck', forecast, suggestion, cls = '', dis
   const load = lane && forecast?.lanes[lane.id]?.trucks.find(t=>t.id===truck.id);
   const km = wearKm(truck);
   const risk = km >= 7000 ? 'wear-high' : km >= WEAR_RISK ? 'wear-risk' : '';
-  const slot = truck.shopDays ? `<em class="tag shop">${icon('wrench')}In shop</em>` :
+  // The route column carries only the work: load, a suggestion, or idle. The truck's own state
+  // (odometer, check-engine light, wear meter or shop visit) sits beside the truck.
+  const slot = truck.shopDays ? '' :
     (load ? `<em class="load-chip${load.loaded < load.capacity ? ' partial' : ''}">${load.loaded}/${load.capacity} ${unitShort(lane.cargo)}</em>` : '') +
     (suggestion ? `<em class="tag hint">${suggestion}</em>` : '') || (!lane ? '<small>Idle reserve</small>' : '');
+  const light = km >= WEAR_RISK ? 'lit-red' : km >= WEAR_WARNING ? 'lit-amber' : '';
+  const digits = String(Math.min(99999, Math.round(km))).padStart(5, '0').split('').map(d => `<i>${d}</i>`).join('');
+  const gauge = `<span class="condition ${risk}"><span class="odo-line"><span class="odometer">${digits}<small>km</small></span>` +
+    (light ? `<span class="engine-light ${light}" title="${light === 'lit-red' ? 'Breakdown risk: book an overhaul' : 'Service due soon'}">${icon('check-engine')}</span>` : '') + '</span>' +
+    (truck.shopDays ? `<em class="tag shop">${icon('wrench')}In shop · ${truck.shopDays} ${truck.shopDays === 1 ? 'day' : 'days'}</em>`
+      : `<span class="wear-track"><i style="left:${Math.min(100, km / 70)}%"></i></span>`) + '</span>';
   const entry = button(
     routeRow ? 'fleet-truck' : action,
-    `<span class="unit">${truckArt(truck.type)}<b>${no(truck.id)}</b></span>
-    <span class="assignment"><strong>${lane ? short[lane.from] + ' → ' + short[lane.to] : 'Reserve'}</strong><small>${TRUCK_TYPES[truck.type].label}${lane ? ' · ' + cargoName[lane.cargo] : ''}</small><span class="slot">${paired ? '<em class="tag hint">BACKHAULING</em>' : ''}${slot}</span></span>
-    <span class="mileage ${risk}"><b>${number(km)} km</b><span class="wear-track"><i style="left:${Math.min(100,km/70)}%"></i></span></span>`,
+    `<span class="unit">${truckArt(truck.type)}<b>${no(truck.id)}</b></span>${gauge}
+    <span class="assignment"><strong>${lane ? short[lane.from] + ' → ' + short[lane.to] : 'Reserve'}</strong><small>${TRUCK_TYPES[truck.type].label}${lane ? ' · ' + cargoName[lane.cargo] : ''}</small><span class="slot">${paired ? '<em class="tag hint">BACKHAULING</em>' : ''}${slot}</span></span>`,
     truck.id,
     'roster-row' + (cls ? ' ' + cls : ''),
     routeRow ? `aria-label="Show No. ${no(truck.id)} in the fleet"` :

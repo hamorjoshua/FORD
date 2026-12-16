@@ -35,6 +35,9 @@ export default {
   // Trucks on each lane at the start, in lane order, and the opening wear on each truck.
   startingAssignments: [2, 1, 1, 1, 1, 1, 1, 0, 0, 0],
   openingWear: [2600, 800, 3200, 1500, 2100, 300, 1100, 3750, 450],
+  // A paced game's fleet is lightly used except No. 5, one of the two busiest trucks, which reaches
+  // the 4,400 km warning around day 11: one truck, one first workshop visit.
+  pacedOpeningWear: [600, 300, 900, 500, 2800, 200, 400, 1000, 150],
   // The lane that sends trucks to the shop first unless the player picks another.
   serviceLane: 'cedar-crossroads',
 
