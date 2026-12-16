@@ -1004,6 +1004,8 @@ function refreshOffers(state) {
   }
   const firstOffer = paced(state) ? FIRST_OFFER_DAY : 1;
   if (state.offers.some(o => regionOf(o.nodeId) === HOME) || state.day < firstOffer || (state.day - firstOffer) % 3 !== 0) return;
+  // A paced game's first booking is posted at the end of the day (see firstBooking).
+  if (paced(state) && state.day === FIRST_OFFER_DAY) return;
   const proposals = state.day % 2 === 1 ? [['northmarket', 'food'], ['lakeside', 'materials']] : [['northmarket', 'materials'], ['lakeside', 'food']];
   for (const [nodeId, cargo] of proposals) {
     if (state.nodes[nodeId].pausedThrough >= state.day) continue;
@@ -1232,7 +1234,37 @@ export function advanceDay(previous, { depotFoodLossFactor = 1, projectedWeather
     state.history = [state.report.events.at(-1), ...state.history].slice(0, 64);
   }
   state.dispatchHistory.at(-1).profit=state.report.profit;
+  if (announce && paced(state) && state.day === FIRST_OFFER_DAY) firstBooking(state);
   return state;
+}
+
+// The first booking in a paced game teaches bookings with one the player can meet: a standard
+// order for whichever Valley market and cargo today's dispatch serves best, set to 90% of what
+// the trucks as they stand deliver by the deadline (projected with no breakdowns), and never
+// larger than the usual order.
+const FIRST_BOOKING_SHARE = 0.9;
+function firstBooking(state) {
+  let best = null;
+  for (const nodeId of ['northmarket', 'lakeside']) {
+    for (const cargo of ['food', 'materials']) {
+      if (state.nodes[nodeId].pausedThrough >= state.day) continue;
+      const usual = ORDERS[nodeId][cargo] * 3 - (nodeId === 'northmarket' ? 6 : 4);
+      const probe = { id: 'probe', nodeId, cargo, kind: 'standard', quantity: Infinity, reward: 0, penalty: 0,
+        dueDay: state.day + 3, expiresDay: state.day + 1, delivered: 0, status: 'open' };
+      const outcome = projectBooking(acceptContract({ ...state, offers: [probe] }, 'probe'), 'probe');
+      if (!outcome) continue;
+      const quantity = Math.min(usual, Math.floor(outcome.delivered * FIRST_BOOKING_SHARE));
+      const share = outcome.delivered / usual;
+      if (quantity > 0 && (!best || share > best.share)) best = { nodeId, cargo, quantity, share };
+    }
+  }
+  if (!best) return;
+  const { nodeId, cargo, quantity } = best;
+  state.offers.push({
+    id: `day-${state.day}-${nodeId}-${cargo}`, nodeId, cargo, kind: 'standard', first: true,
+    quantity, reward: 270 + quantity * 7, penalty: 120 + quantity * 4,
+    dueDay: state.day + 3, expiresDay: state.day + 1, delivered: 0, status: 'open',
+  });
 }
 
 export function assignTrucks(state, laneId, delta) {

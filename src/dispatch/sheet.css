@@ -1140,3 +1140,9 @@ dialog:has(.route-sheet) .modal-head h2 {
   margin: 6px 0 10px; padding: 7px 10px; border-left: 3px solid var(--rule-hard);
   background: var(--paper-200); color: var(--ink-900); font: 400 12px/1.4 var(--sans);
 }
+/* The booking verdict: the first thing a booking letter says. */
+.letter .verdict { margin: 0 0 12px; padding: 10px 12px; border-left: 4px solid var(--green, #355e4a); background: var(--paper-200); font: 500 14px/19px var(--sans); }
+.letter .verdict b { display: block; font: 700 16px/20px var(--sans); }
+.letter .verdict.on-track b { color: var(--green, #355e4a); }
+.letter .verdict.short { border-left-color: var(--status-red); }
+.letter .verdict.short b { color: var(--status-red); }

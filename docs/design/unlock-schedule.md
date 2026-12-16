@@ -6,7 +6,8 @@ A plan to pace the Valley's mechanics so a new player meets them one at a time.
 
 **Built:**
 - Clear weather on days 1–4 and the first rain on day 5 (`OPENING_CLEAR_DAYS`, `FIRST_RAIN_DAY` in `src/sim.js`). Later weather follows the same draws as before.
-- Bookings from day 6 (`FIRST_OFFER_DAY`).
+- Bookings from day 6 (`FIRST_OFFER_DAY`). The first is a single standard order sized from a no-breakdown projection so the trucks as they stand meet it (`firstBooking` in `src/sim.js`).
+- Booking letters lead with a plain verdict: "All 26 pallets arrive by Day 9" or "7 pallets short … add a truck to the Crossroads–Northmarket road". The two-day table shows only when accepting changes the next two days.
 - Tideway from day 4, announced on day 3 (`RIVAL_DAY` in `src/rival.js`).
 - New games carry `pacing: true`. Saves without it keep the old opening, including Tideway on day 16. `newGame(now, { pacing: false })` and the balance scripts' `--old-opening` flag replay the old opening.
 - First-time tips for every mechanic, as bubbles pointing at the screen element they explain (`src/dispatch/hints.js`). They can be switched off. See [Tips](#tips).
@@ -14,9 +15,7 @@ A plan to pace the Valley's mechanics so a new player meets them one at a time.
 
 **Not built yet:**
 - Quiet gates: hiding First dispatch, the workshop and purchases until they unlock. Today the tips explain them, but the controls are visible from day 1.
-- A first booking the player can meet. It now arrives on day 6, but it cannot be completed. See the balance notes.
 - Moving the seasonal cycle to day 22, and the incident rules (single first incident, no overlaps before day 20).
-- The plain-language booking verdict.
 - Extra grace days and staged tips for the North and the Front.
 
 **Seen in playtests and balance runs:**
@@ -61,8 +60,8 @@ Every mechanic has a first-time tip, as in most grand strategy games. A tip appe
 | Assign trucks to roads, fill rate, cash | Day 1 | Day 1 | — | Opening tips on days 1–2 (see below) |
 | Valley weather (rain, heatwave, fuel spike, port backlog) | Day 1, 40% of days non-clear | **Built.** Clear on days 1–4. Day 5 is scripted as the first rain day. Normal draws from day 6 | Off | Tip the evening before each kind first arrives |
 | Tideway competition | Day 16 | **Built.** Announced on day 3; Tideway active from day 4 | Off | Letter and tip on day 3 introducing Tideway and how customers move orders. Second tip on the first account review that counts a short day |
-| Freight bookings (Letters) | First offer day 1, every 3 days | **Built:** first offer day 6. Not yet sized so the network can meet it | Off | Tip explaining deadline, bonus and penalty |
-| Booking verdict on the letter | Two-day projection table | Lead with a plain verdict: "Your trucks will deliver 39 of 39 by day 4" or "7 short: add a truck to the Northmarket road" | — | Not gated: a fix that applies at every stage |
+| Freight bookings (Letters) | First offer day 1, every 3 days | **Built.** First offer day 6, sized so the trucks as they stand meet it | Off | Tip explaining deadline, bonus and penalty |
+| Booking verdict on the letter | Two-day projection table | **Built.** Lead with a plain verdict: "Your trucks will deliver 39 of 39 by day 4" or "7 short: add a truck to the Northmarket road" | — | Not gated: a fix that applies at every stage |
 | Purchases catalogue | Day 1 | Day 7, or earlier once cash covers the cheapest truck | Quiet: the button is hidden | Tip: "You can buy trucks" |
 | First dispatch (priority) control | Day 1 | First time a lane is blocked by crew or stock | Quiet: the control is hidden, the rule still applies | Tip from the existing `priority` memo, plus the control appears |
 | Overnight staging at depots | When a shortage meets low depot stock | Unchanged | Explained on arrival | Tip from the existing `stock` memo |
@@ -131,7 +130,6 @@ The North and the Front arrive weeks in, but each brings a new set of systems at
 
 ## Open questions
 
-1. Should the first booking be guaranteed winnable, or a small, cheap miss that teaches the penalty?
-2. Should a player be able to skip pacing ("I've played before") from the new game screen?
-3. Some rules affect very little. Ice matters on only one route in the game. Is it worth a full rule and a tip, or should that route simply carry less food? An audit of other low-impact rules could follow.
-4. Crown & Shire could use the same approach: plain petitions first, reeve grievances and charter appeals later. Is that in scope?
+1. Should a player be able to skip pacing ("I've played before") from the new game screen?
+2. Some rules affect very little. Ice matters on only one route in the game. Is it worth a full rule and a tip, or should that route simply carry less food? An audit of other low-impact rules could follow.
+3. Crown & Shire could use the same approach: plain petitions first, reeve grievances and charter appeals later. Is that in scope?
