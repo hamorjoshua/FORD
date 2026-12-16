@@ -20,7 +20,7 @@ A plan to pace the Valley's mechanics so a new player meets them one at a time.
 - Extra grace days and staged tips for the North and the Front.
 
 **Seen in playtests and balance runs:**
-- With the opening assignments untouched, Tideway takes part of a town's order on day 6.
+- With the opening assignments untouched, Tideway takes part of a town's order on day 6. The Tideway warning tip fires one short day before any transfer, so the player always gets a day to react.
 - The first truck reaches the 4,400 km wear warning on day 6, earlier than the 10–14 estimated below.
 
 ## Why

@@ -8,7 +8,7 @@
 // for the element the bubble points at, or a function of the state that returns one; without one, or if it is not on screen, the bubble sits
 // above the tabs) and tutorial (opening tips, skipped in older saves).
 import { CONDITIONS, DEPOT_IDS, FAIRHAVEN_DAY, networkNotices, truckPrice, weatherOf, REGIONS } from '../sim.js';
-import { rivalDay } from '../rival.js';
+import { rivalDay, daysUntilTransfer } from '../rival.js';
 import { wearKm, WEAR_WARNING, WEAR_RISK, OVERHAUL_COST, REPAIR_COST } from '../upkeep.js';
 import { currentThreat } from '../threats.js';
 
@@ -26,7 +26,8 @@ const BOARD = '[data-act="board"]';
 const opened = (state, region) => state.regionOpened?.[region];
 const events = (state, pattern) => state.report?.events?.some(e => pattern.test(e.title));
 const tidewayShare = state => Object.values(state.nodes).some(n => Object.values(n.tideway ?? {}).some(a => a.allotment > 0));
-const tidewayMisses = state => Object.values(state.nodes).some(n => Object.values(n.tideway ?? {}).some(a => a.misses >= 3));
+// A Tideway route one short day away from moving freight, so the warning comes before the loss.
+const lastWarning = state => (state.report?.rival?.routes ?? []).find(r => daysUntilTransfer(state, r) === 1);
 
 // Tomorrow's weather anywhere the company runs, for one tip per kind of weather.
 const forecastWeather = (state, forecast) => REGIONS
@@ -81,9 +82,9 @@ export const HINTS = [
   { id: 'ice', title: 'Long food runs',
     text: 'Food trucks on runs of 100 km or more keep five spaces for ice in all weather. Refrigerated bodies keep their food capacity.',
     applies: (s, f) => Object.values(f.lanes).some(l => l.longHaulIce && l.dispatched) },
-  { id: 'rival', anchor: tidewayTown(a => a.misses >= 3), title: 'Tideway account review',
-    text: 'A town has had several short days in a row. A few more and it moves part of its order to Tideway. Put another truck on its road.',
-    applies: tidewayMisses },
+  { id: 'rival', anchor: s => `.station[data-key="${lastWarning(s)?.market}"]`, title: 'Tideway account review',
+    text: 'This town has been short several days running. One more short day and it moves part of its order to Tideway. Put another truck on its road before you run the next day.',
+    applies: s => Boolean(lastWarning(s)) },
   { id: 'tideway-share', anchor: tidewayTown(a => a.allotment > 0), title: 'Freight lost to Tideway',
     text: 'Tideway now carries part of a town’s order. Open the town and bid for a trial. Fill the whole order for five days running and the freight comes back.',
     applies: tidewayShare },

@@ -77,3 +77,16 @@ test('an older save files the tips that already apply but keeps the ones still t
   const fresh = newGame(0);
   assert.deepEqual(seedHints(fresh, forecastDay(fresh)).readMemos, []);
 });
+
+test('the Tideway warning comes a day before the first transfer', () => {
+  let state = newGame(0);
+  let warned = null, lost = null;
+  while (state.day < 40 && lost === null) {
+    state = advanceDay(state);
+    const tip = nextHint({ ...state, readMemos: HINTS.filter(h => h.id !== 'rival').map(h => h.id) }, forecastDay(state));
+    if (warned === null && tip?.id === 'rival') warned = state.day;
+    if (state.report.events.some(e => /shifts freight to Tideway/.test(e.title))) lost = state.day;
+  }
+  assert.ok(lost !== null, 'an untouched opening loses freight to Tideway');
+  assert.equal(warned, lost - 1);
+});
