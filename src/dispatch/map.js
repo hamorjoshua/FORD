@@ -214,7 +214,7 @@ function carryBar(run, lane, removable, covers) {
     const off = removable?.has(t.id);
     const covering = removable && covers?.get(t.id);
     const act = off ? ` data-act="unassign-truck" data-key="${t.id}" role="button" tabindex="0"`
-      : covering ? ` data-note="No. ${no(t.id)} is filling in from Reserve while No. ${no(covering)} is in the shop. It goes back to Reserve when No. ${no(covering)} returns." role="button" tabindex="0"` : '';
+      : covering ? ` data-note="Covering for No. ${no(covering)} (in shop)" role="button" tabindex="0"` : '';
     return `<span class="haul-slot${t.loaded < t.capacity ? ' partial' : ''}${t.loaded ? '' : ' empty'}${off ? ' removable' : ''}${covering ? ' covering stock-peek' : ''}" style="flex-grow:${Math.max(1,t.capacity)}" title="${off ? 'Send to Reserve' : label}" aria-label="${off ? label + '. Send to Reserve' : label}"${act}>
       <i class="haul-fill" style="width:${t.capacity ? 100*t.loaded/t.capacity : 0}%"></i><em>#${no(t.id)} <b>${t.loaded}/${t.capacity}</b>${off ? `<span class="slot-x" aria-hidden="true">${icon('x')}</span>` : ''}</em></span>`;
   });
