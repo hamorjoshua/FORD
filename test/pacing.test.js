@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { advanceDay, forecastDay, newGame, FIRST_OFFER_DAY, FIRST_RAIN_DAY, OPENING_CLEAR_DAYS } from '../src/sim.js';
+import { acceptContract, advanceDay, forecastDay, newGame, FIRST_OFFER_DAY, FIRST_RAIN_DAY, OPENING_CLEAR_DAYS } from '../src/sim.js';
 import { RIVAL_DAY, LEGACY_RIVAL_DAY } from '../src/rival.js';
 import { HINTS, nextHint, seedHints } from '../src/dispatch/hints.js';
 
@@ -89,4 +89,18 @@ test('the Tideway warning comes a day before the first transfer', () => {
   }
   assert.ok(lost !== null, 'an untouched opening loses freight to Tideway');
   assert.equal(warned, lost - 1);
+});
+
+test('the first booking is one the trucks as they stand can meet', () => {
+  for (const seed of [88913, 17, 42, 101, 2025, 123456]) {
+    let state = { ...newGame(0), seed };
+    while (state.day < FIRST_OFFER_DAY) state = advanceDay(state);
+    assert.equal(state.offers.length, 1, 'seed ' + seed);
+    const [offer] = state.offers;
+    assert.equal(offer.kind, 'standard');
+    assert.ok(offer.first && offer.quantity > 0);
+    let run = acceptContract(state, offer.id);
+    while (run.contracts.find(c => c.id === offer.id).status === 'active') run = advanceDay(run);
+    assert.equal(run.contracts.find(c => c.id === offer.id).status, 'completed', 'seed ' + seed);
+  }
 });

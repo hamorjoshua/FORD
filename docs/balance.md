@@ -1,6 +1,6 @@
 # Freight balance experiments
 
-The experiments below were measured on the opening from before the tutorial days, when weather and bookings started on day 1 and Tideway on day 16. Add `--old-opening` to `npm run balance` or `npm run balance:sweep` to reproduce them. New games now open with clear weather on days 1–4, the first rain on day 5, bookings from day 6 and Tideway from day 4. [The tutorial opening](#the-tutorial-opening) at the end compares the two.
+The experiments below were measured on the opening from before the tutorial days, when weather and bookings started on day 1 and Tideway on day 16. Add `--old-opening` to `npm run balance` or `npm run balance:sweep` to reproduce them. New games now open with clear weather on days 1–4, the first rain on day 5, a first booking on day 6 sized so the player's trucks can meet it, and Tideway from day 4. [The tutorial opening](#the-tutorial-opening) at the end compares the two.
 
 ## Chapelton fair contract experiment
 
@@ -150,30 +150,30 @@ The forecast updates when you change assignments or accept an order. A selected 
 
 ## The tutorial opening
 
-New games follow the [unlock schedule](design/unlock-schedule.md). Days 1–4 are clear, day 5 brings the first rain, bookings start on day 6 and Tideway bids from day 4. Weather after day 5 follows the same draws as before.
+New games follow the [unlock schedule](design/unlock-schedule.md). Days 1–4 are clear, day 5 brings the first rain, the first booking arrives on day 6 and Tideway bids from day 4. Weather after day 5 follows the same draws as before.
 
 `npm run balance`, opening seed, day 60:
 
 | Strategy | Old opening cash | New opening cash | Old mean fill | New mean fill | Bookings completed / missed (new) |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Ignore | $5,510 | $6,162 | 77.8% | 80.2% | — |
-| Accept all | $0 | −$3,162 | 83.6% | 83.7% | 8 / 28 |
-| Fixed spare | $685 | $2,339 | 77.9% | 79.9% | — |
-| Move spare | $9,099 | $7,354 | 80.3% | 80.8% | — |
+| Ignore | $5,510 | $6,132 | 77.8% | 80.1% | — |
+| Accept all | $0 | −$1,670 | 83.6% | 83.8% | 8 / 27 |
+| Fixed spare | $685 | $2,402 | 77.9% | 79.9% | — |
+| Move spare | $9,099 | $8,598 | 80.3% | 80.6% | — |
 
 `npm run balance:sweep`, mean day-60 cash over 16 seeds:
 
 | Policy | Old opening | New opening |
 | --- | ---: | ---: |
-| Pass both | $5,651 | $5,368 |
-| Bridge only | $8,931 | $10,101 |
-| Fair only | $163 | $1,254 |
-| Use forecasts | $7,877 | $9,441 |
-| Keep nine trucks | $10,253 | $10,960 |
-| Buy a truck | $10,542 | $10,671 |
-| Build the loading dock | $8,917 | $10,131 |
+| Pass both | $5,651 | $5,384 |
+| Bridge only | $8,931 | $10,644 |
+| Fair only | $163 | $2,283 |
+| Use forecasts | $7,877 | $9,126 |
+| Keep nine trucks | $10,253 | $11,509 |
+| Buy a truck | $10,542 | $10,854 |
+| Build the loading dock | $8,917 | $10,629 |
 
-`node scripts/changing-network.js` (opening seed, day 60) shows the cost of meeting Tideway twelve days earlier. The early plan withheld 1,307 pallets to Tideway instead of 842 and ended with $5,119 instead of $6,595. The highest-delivery fixed plan ended with $11,921 instead of $14,684.
+`node scripts/changing-network.js` (opening seed, day 60) shows the cost of meeting Tideway twelve days earlier. The early plan withheld 1,306 pallets to Tideway instead of 842 and ended with $5,063 instead of $6,595. The highest-delivery fixed plan ended with $13,486 instead of $14,684.
 
-The first booking moved from day 4 to day 6. Neither version can be met. The old day-4 Chapelton fair offer forecast 6 extra pallets, and a spare on the bypass delivered 11 of the 16 required. Accepting it and moving the spare ended $526 behind doing nothing. The new day-6 offer forecasts 3, the bypass delivers 6 of 16, and accepting it ends $345 behind. A first booking the player can meet, as the unlock schedule intends, still needs its own terms.
+The old opening's first booking could not be met. The day-4 Chapelton fair offer forecast 6 extra pallets, a spare on the bypass delivered 11 of the 16 required, and accepting it ended $526 behind doing nothing. In a paced game, day 6 posts one standard order instead of the fair and bridge pair. It goes to whichever Valley market and cargo the current dispatch serves best, sized to 90% of what the trucks as they stand deliver by the deadline in a no-breakdown projection, and never above the usual order. On the opening seed it is 26 Chapelton materials pallets for a $452 bonus or a $224 penalty. Accepted and left alone, it completed on 16 of 16 test seeds with live breakdowns. Regular bookings resume on day 9, and the bridge crew and fair pair first appears on day 12.
 

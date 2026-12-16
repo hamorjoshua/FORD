@@ -18,18 +18,20 @@ Pinecrest now packs 28 food pallets against 25 in base orders. Oilworks needs si
 
 | Seed | North opens | Front opens | Finished | Valley fill | North fill | Front fill | Critical orders met | Cash on Day 180 |
 | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| 88913 | 36 | 115 | 169 (Silver) | 76% | 64% | 42% | 77% | $11,070 |
-| 17 | 39 | 118 | 179 (Silver) | 76% | 62% | 33% | 69% | $6,218 |
-| 42 | 47 | 163 | — | 76% | 56% | 13% | 50% | $6,922 |
-| 101 | 44 | 122 | 177 (Silver) | 76% | 64% | 37% | 74% | $4,245 |
-| 2025 | 38 | 115 | 173 (Silver) | 74% | 64% | 43% | 73% | $5,928 |
-| 123456 | 39 | 125 | — | 75% | 61% | 30% | 71% | $5,399 |
+| 88913 | 36 | 116 | — | 76% | 64% | 46% | 81% | $3,820 |
+| 17 | 39 | 120 | — | 75% | 62% | 32% | 68% | $11,676 |
+| 42 | 47 | 163 | — | 75% | 56% | 13% | 50% | $7,316 |
+| 101 | 44 | 122 | 177 (Silver) | 76% | 64% | 37% | 74% | $4,892 |
+| 2025 | 38 | 115 | 170 (Silver) | 74% | 64% | 44% | 73% | $6,749 |
+| 123456 | 39 | 124 | 180 (Silver) | 75% | 62% | 33% | 72% | $9,385 |
 
-Fill counts customer pallets delivered against road orders through Day 180, including the time spent building routes. Critical service counts fully met retainer orders. By Day 300 all six fleets had 43 trucks and every seed had finished: five with Silver on Days 169–184 and seed 42 with Bronze on Day 241. Cumulative Front fill was 58–67% and critical service 72–77%. Cash grew to $47,970–$201,219 after purchases stopped. These runs measure expansion pacing under one strategy. They leave late-game cash accumulation and the slowest opening as areas to watch.
+Fill counts customer pallets delivered against road orders through Day 180, including the time spent building routes. Critical service counts fully met retainer orders. By Day 300 all six fleets had 43 trucks and every seed had finished: four with Silver on Days 170–181, seed 42 with Bronze on Day 243 and seed 17 with Bronze on Day 252. Cumulative Front fill was 58–68% and critical service 73–79%. Cash grew to $51,428–$206,532 after purchases stopped. These runs measure expansion pacing under one strategy. They leave late-game cash accumulation and the slowest opening as areas to watch.
 
 ### The tutorial opening
 
-The table uses the paced opening that new games start with: clear weather on Days 1–4, the first rain on Day 5, bookings from Day 6 and Tideway from Day 4 (see [the unlock schedule](design/unlock-schedule.md)). Add `--old-opening` to either command to replay the previous opening. Against it, the same six seeds opened the North on Days 36–47 instead of 39–69, and the Front on Days 115–163 instead of 116–180. Seed 17 finished on Day 179 instead of 186, and seed 42 reached the Front by Day 180 and finished on Day 241 instead of 263. Grades did not change. Day-180 cash was lower on five seeds, most likely because the earlier openings spent it on regional trucks sooner.
+The table uses the paced opening that new games start with: clear weather on Days 1–4, the first rain on Day 5, a first booking on Day 6 sized so the player's trucks can meet it, and Tideway from Day 4 (see [the unlock schedule](design/unlock-schedule.md)). Add `--old-opening` to either command to replay the previous opening. Against it, the same six seeds opened the North on Days 36–47 instead of 39–69, and the Front on Days 115–163 instead of 116–180.
+
+Finish days moved in both directions. Seed 42 finished on Day 243 instead of 263 and seed 123456 on Day 180 instead of 185. Seed 88913 slipped from Day 170 to 181, and seed 17 from Day 186 (Silver) to Day 252 (Bronze). The old opening gave five Silver grades and one Bronze; the new one gives four and two. The strategy skips bookings, so these differences come from the changed weather and Tideway's earlier start, and from Tideway carrying a different set of passed bookings. Small changes early on move the finish by weeks on some seeds: the final contract needs 14 straight days above its thresholds, and a run that hovers near them can miss for a long time.
 
 ## Original design brief
 
