@@ -1240,7 +1240,10 @@ body { background: var(--hatch), #101f29; }
 .letterhead h2 { font-size: clamp(33px,9vw,48px); }
 .letter > p { margin-block: 10px; }
 .empty-mail, .away-report { padding: 14px; }
-.empty-mail { color: var(--ivory); }
+.empty-mail { margin: 28px 14px; padding: 26px 18px; text-align: center; color: var(--ink);
+  border: 2px dashed var(--line); border-radius: 4px; background: #f6efdf8c; }
+.empty-mail h2 { margin: 0 0 6px; font: 400 26px var(--display); }
+.empty-mail p { margin: 0; font: 15px var(--label); color: #625948; }
 .forecast-note { border-left: 3px solid #a68b59; padding-left: 10px; }
 .status-mark { border: 3px double currentColor; padding: 2px 8px; color: var(--red); text-transform: uppercase; }
 .donor-origin { display: block; font: 600 13px var(--label); color: #625948; }
