@@ -7,7 +7,7 @@
 // Each tip: id, title, text, applies(state, forecast), and optionally anchor (a CSS selector
 // for the element the bubble points at, or a function of the state that returns one; without one, or if it is not on screen, the bubble sits
 // above the tabs) and tutorial (opening tips, skipped in older saves).
-import { CONDITIONS, DEPOT_IDS, FAIRHAVEN_DAY, networkNotices, truckPrice, weatherOf, REGIONS } from '../sim.js';
+import { CONDITIONS, DEPOT_IDS, FAIRHAVEN_DAY, FINALE, networkNotices, truckPrice, weatherOf, REGIONS } from '../sim.js';
 import { rivalDay, daysUntilTransfer } from '../rival.js';
 import { wearKm, WEAR_WARNING, WEAR_RISK, OVERHAUL_COST, REPAIR_COST } from '../upkeep.js';
 import { currentThreat } from '../threats.js';
@@ -135,7 +135,7 @@ export const HINTS = [
     text: 'Weak ammunition service at Fort Ash has brought a temporary order forward. Assign the new lane the evening before it starts. Missed orders can escalate, close roads and destroy stock.',
     applies: s => Boolean(currentThreat(s)) },
   { id: 'finale', anchor: BOARD, title: 'The final contract',
-    text: 'Over the last 14 operating days, every region must fill at least 65% of its orders and the Front 80% of its critical orders. Track it under Goals on the board.',
+    text: `Over the last ${FINALE.window} operating days, every region must fill at least ${FINALE.fill * 100}% of its orders and the Front ${FINALE.critical * 100}% of its critical orders. Track it under Goals on the board.`,
     applies: s => opened(s, 'front') !== undefined && !s.finale?.completed },
 ];
 
