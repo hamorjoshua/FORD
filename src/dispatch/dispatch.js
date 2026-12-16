@@ -21,7 +21,6 @@ import {
   buyLoadingDock,
   catchUp,
   acceptContract,
-  setPriority,
   forecastWeek,
   openSite, buyRegion, fitChains, CHAIN_COST, regionOf, depotLoadingLimit,
   buyReliefFood,
@@ -64,7 +63,6 @@ import {
   dailyForecast, sparkline,
   marketHistory,
   weekSummary,
-  priorityReport,
   rivalDispatch,
 } from './reports.js';
 import { atlas, MAP_CLOCK_LEAD, HAUL_MS, LORRY_CLEARANCE_PX, lorryKeyPoints, stationDetails, depotNextDay, stationNow, forecastBox, routeLoadCargo, marker, shortageAlert } from './map.js';
@@ -352,7 +350,7 @@ function roadForecast(lanes) {
   const boxes = lanes.map((l,i)=>{
     const chain = cause?.lane.id===l.id ? `<p class="alert-chain">${alertChain(gap,l)}</p>` : '';
     return routeLoadCargo(l,forecast,{
-      focused: l.id===laneId, priority: state.priority===l.id,
+      focused: l.id===laneId,
       content: pillRow(pills[i].filter(p=>!sharedPills.includes(p)))+list(notices[i].filter(item=>!shared.includes(item)))+chain,
     }) + routeRoster(l);
   }).join('');
@@ -758,7 +756,6 @@ function panelContent(kind, key) {
         })
         .join('') || '<p>No active road notices.</p>',
     ];
-  if (kind === 'dispatch-order') return ['Dispatch priority', '<b>Next two days</b>'+lensRow(decisionLens(state),decisionLens(setPriority(state,key)))+priorityReport(state, laneById(key), forecast)];
   if (kind === 'lane-results') {
     const days = state.dispatchHistory ?? [];
     const headers = days.map(d => '<span>'+d.day+'</span>').join('');
@@ -1163,10 +1160,7 @@ function take(a, k) {
     }
     return;
   }
-  if (['focus-cargo','dispatch-order'].includes(a) && details?.kind==='route') {
-    details.key = k;
-    if (a==='focus-cargo') { refreshPanel(); return; }
-  }
+  if (a === 'focus-cargo' && details?.kind === 'route') { details.key = k; refreshPanel(); return; }
   if (a === 'assign' || a === 'assign-lane') { openPanel('assign', k); return; }
   if (a === 'fleet-truck') { showInFleet(k); return; }
   const pending = details;
@@ -1263,11 +1257,9 @@ function take(a, k) {
   if (a==='goals') {openPanel('goals');return;}
   const donor=donorId, first=firstDispatch;
   const policy={...policyDraft}, agreement={...letterPolicy};
-  const priority=state.priority===k?null:k;
   const actions = {
     'apply-policy': [s=>({...s,...policy}),'Update pickup and shop cover policy'],
     move: [s=>moveTruck(s,Number(pending?.key),k),'No. '+no(pending?.key)+' → '+routeName(k)],
-    priority: [s=>s.priority===priority?s:setPriority(s,priority),priority?'First dispatch · '+routeName(priority):'Clear first dispatch'],
     chains: [s=>fitChains(s, Number(k)), 'Fit snow chains'],
     repair: [s=>overhaulTruck(s,Number(k)),'Overhaul No. '+no(k)],
     order: [s=>buyTruck(s,k),'Purchase '+k+' truck'],
@@ -1325,7 +1317,6 @@ function take(a, k) {
   if (
     [
       'incidents',
-      'dispatch-order',
       'tray',
       'history',
       'lane-results',

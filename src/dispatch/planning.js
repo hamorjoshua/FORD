@@ -1,5 +1,5 @@
 import { docketLimit, laneTarget } from './docket.js';
-import { activeLanes, advanceDay, forecastDay, moveTruck, setPriority, truckLane, weatherOf, truckPayload, STEEL_PER_BEAM, sumCargos } from '../sim.js';
+import { activeLanes, advanceDay, forecastDay, moveTruck, truckLane, weatherOf, truckPayload, STEEL_PER_BEAM, sumCargos } from '../sim.js';
 import { REPAIR_COST } from '../upkeep.js';
 
 const cache = new WeakMap();
@@ -52,31 +52,6 @@ export function reconcile(parent, html) {
     while (child) { const next = child.nextSibling; child.remove(); child = next; }
   }
   sync(parent, template.content);
-}
-
-// Search only the affected town's delivery routes and trucks with spare space.
-export function pairedPlan(state, forecast, gap) {
-  const current = decisionLens(state);
-  let best;
-  const donors = new Set(Object.values(forecast.lanes).flatMap(run =>
-    run.trucks.filter(t => t.loaded < t.capacity).map(t => t.id)));
-  for (const lane of activeLanes(state).filter(l => l.to === gap.nodeId && l.cargo === gap.cargo && forecast.lanes[l.id].blocked !== 'closed')) {
-    for (const truck of state.fleet) {
-      const home = truckLane(state, truck.id);
-      if (truck.shopDays || home === lane.id || (home !== 'idle' && !donors.has(truck.id)) ||
-          !truckPayload(truck.type,lane,weatherOf(forecast, lane.from),state.loadingDock, truck.chains) || state.priority === lane.id) continue;
-      const moved = moveTruck(state,truck.id,lane.id);
-      const proposed = setPriority(moved,lane.id);
-      const next = forecastDay(proposed);
-      const remaining = next.shortage.find(g => g.nodeId === gap.nodeId && g.cargo === gap.cargo)?.quantity ?? 0;
-      if (remaining >= gap.quantity) continue;
-      const lens = decisionLens(proposed);
-      if (lens.pallets < current.pallets) continue;
-      if (!best || lens.pallets > best.lens.pallets || (lens.pallets === best.lens.pallets && lens.profit > best.lens.profit))
-        best = { truck,lane,lens,remaining };
-    }
-  }
-  return best;
 }
 
 // A better body must move real freight. For a working donor, forecast the

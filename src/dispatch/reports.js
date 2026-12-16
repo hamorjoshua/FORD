@@ -10,10 +10,6 @@ import {
   seasonStart,
   allNodes,
   allLanes,
-  setPriority,
-  forecastDay,
-  regularPallets,
-  projectedProgress,
   isDepot,
   CARGO_IDS,
   MAP,
@@ -21,7 +17,7 @@ import {
 import { SITES } from '../growth.js';
 import { OVERHAUL_COST } from '../upkeep.js';
 import { icon } from '../icons.js';
-import { money as dollars, number as count, laneLabel as laneDescription, button, short } from './paper.js';
+import { money as dollars, number as count, laneLabel as laneDescription, short } from './paper.js';
 
 const NODE_NAMES = Object.fromEntries(allNodes.map((node) => [node.id, node]));
 const LANE_NAMES = Object.fromEntries(allLanes.map((lane) => [lane.id, lane]));
@@ -293,57 +289,4 @@ export const rules = {
   forecast: { title: 'Forecast assumptions', paragraphs: [weekAssumptions] },
 };
 
-function priorityReport(state, lane, current) {
-  const candidate = setPriority(state, lane.id);
-  const proposed = forecastDay(candidate);
-  let changed = false;
-  function row(label, before, after, format = count) {
-    changed ||= before !== after;
-    const change = after > before ? 'gain' : after < before ? 'loss' : '';
-    return `<tr><th scope="row">${label}</th><td>${format(before)}</td><td class="${change}">${format(after)}</td></tr>`;
-  }
-  const markets = Object.keys(current.demand).map((id) =>
-    row(`${NODE_NAMES[id].name} regular pallets`, regularPallets(current, id), regularPallets(proposed, id)),
-  );
-  const orders = state.contracts
-    .filter((order) => order.status === 'active')
-    .map((order) => {
-      const label =
-        order.kind === 'rush'
-          ? 'Bridge crew · best day'
-          : order.kind === 'surplus'
-            ? 'Chapelton fair · extra food'
-            : `${NODE_NAMES[order.nodeId].name} · ${CARGOS[order.cargo].name}`;
-      return row(
-        `${label} · due day ${count(order.dueDay)}`,
-        projectedProgress(current, order),
-        projectedProgress(proposed, order),
-        (value) => `${count(value)} / ${count(order.quantity)}`,
-      );
-    });
-  const beamRows = Object.keys(current.beams)
-    .filter((id) => current.beams[id].ordered)
-    .map((id) =>
-      row(NODE_NAMES[id].name + ' beams', current.beams[id].delivered, proposed.beams[id].delivered),
-    );
-  const profitRow = row('Operating profit', current.profit, proposed.profit, dollars);
-  const firstLane = LANE_NAMES[state.priority];
-  const outlook = `<div class="priority-outlook">
-    <table><caption>Tomorrow</caption>
-      <thead><tr><th scope="col">Outcome</th><th scope="col">Current</th><th scope="col">${candidate.priority ? 'With this lane prioritized' : 'Priority cleared'}</th></tr></thead>
-      <tbody>${markets.join('')}${beamRows.join('')}${profitRow}${orders.join('')}</tbody>
-    </table>
-    ${firstLane && firstLane.id !== lane.id ? `<p>${laneDescription(firstLane)} currently goes first.</p>` : ''}
-  </div>`;
-  const active = state.priority === lane.id;
-  const disabled = !active && !changed;
-  const label = active
-    ? 'Clear lane priority'
-    : disabled
-      ? 'No change with this priority'
-      : 'Prioritize this lane';
-  const preview = changed ? outlook : active ? '<p>Tomorrow · No change if cleared.</p>' : '';
-  return preview + button('priority', label, lane.id, 'control', disabled ? 'disabled' : '');
-}
-
-export { dailyForecast, marketHistory, weekSummary, priorityReport, rivalDispatch, laneResult };
+export { dailyForecast, marketHistory, weekSummary, rivalDispatch, laneResult };

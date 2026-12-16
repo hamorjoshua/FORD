@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { advanceDay, forecastDay, moveTruck, newGame, STEEL_PER_BEAM } from '../src/sim.js';
-import { decisionLens, fleetMismatches, pairedPlan, rankedMoves } from '../src/dispatch/planning.js';
+import { decisionLens, fleetMismatches, rankedMoves } from '../src/dispatch/planning.js';
 
 test('draft lens counts freight once, includes beam equivalents and expected repairs, and preserves the live game', () => {
   let state = newGame(0);
@@ -17,14 +17,6 @@ test('draft lens counts freight once, includes beam equivalents and expected rep
   assert.equal(lens.pallets,pallets[0]+pallets[1]);
   assert.ok(Math.abs(lens.profit-reports.reduce((v,r)=>v+r.profit-r.contracts,0))<=1);
   assert.deepEqual(state,live);
-});
-
-test('a two-move suggestion always improves the selected shortage',()=>{
-  const s=newGame(0), f=forecastDay(s);
-  for(const gap of f.shortage) {
-    const plan=pairedPlan(s,f,gap);
-    if(plan) assert.ok(plan.remaining<gap.quantity);
-  }
 });
 
 test('Fleet and planning route comparisons use the same two-day totals and truck manifests', () => {
