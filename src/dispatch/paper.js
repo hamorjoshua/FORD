@@ -79,7 +79,7 @@ function wear(truck) {
 }
 // One truck, one fixed cadence: art and number | odometer (km since overhaul) with its check-engine
 // light, over the wear meter or the shop visit | on the Fleet list a Workshop button, on route
-// sheets the route by name, its ends in brackets, and the cargo. The light shows amber at the 4,400 km warning and red from 5,400 km.
+// sheets the route's ends, the body and the cargo. The light shows amber at the 4,400 km warning and red from 5,400 km.
 // On route sheets (action 'unassign-truck') the row opens the fleet screen with this truck marked,
 // and the slots in the forecast bar send trucks to Reserve; elsewhere the whole row runs the given action.
 function row(truck, state, action = 'truck', forecast, suggestion, cls = '', displayedLane) {
@@ -94,11 +94,8 @@ function row(truck, state, action = 'truck', forecast, suggestion, cls = '', dis
     (light ? `<span class="engine-light ${light}" title="${light === 'lit-red' ? 'Breakdown risk: book an overhaul' : 'Service due soon'}">${icon('check-engine')}</span>` : '') + '</span>' +
     (truck.shopDays ? `<em class="tag shop">${icon('wrench')}In shop · ${truck.shopDays} ${truck.shopDays === 1 ? 'day' : 'days'}</em>`
       : `<span class="wear-track"><i style="left:${Math.min(100, km / 70)}%"></i></span>`) + '</span>';
-  const ends = lane && short[lane.from] + ' → ' + short[lane.to];
-  const named = lane && ROAD_NAMES[lane.from + '-' + lane.to];
   const route = !lane ? '<strong>Reserve</strong>' :
-    (named ? `<strong>${named}</strong><small class="ends">(${ends})</small>` : `<strong>${ends}</strong>`) +
-    `<small>${cargoName[lane.cargo]}</small>`;
+    `<strong>${short[lane.from]} → ${short[lane.to]}</strong><small>${TRUCK_TYPES[truck.type].label} · ${cargoName[lane.cargo]}</small>`;
   const unit = `<span class="unit">${truckArt(truck.type)}<b>${no(truck.id)}</b></span>`;
   const label = `aria-label="Assign truck ${truck.id}, ${TRUCK_TYPES[truck.type].label}, ${lane ? laneLabel(lane) : 'idle'}, ${number(km)} kilometres, ${condition(truck)}"`;
   if (!routeRow) {
