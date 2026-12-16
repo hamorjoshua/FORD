@@ -1101,7 +1101,9 @@ function closeDay(state, depotFoodLossFactor) {
 // The final contract. Once the Front opens, the Office of Transport judges the company on a rolling
 // window: every region must fill enough of its orders, and the Front enough of its critical orders.
 // Meeting it ends the campaign with a grade by the day it was reached; play can carry on after.
-export const FINALE = { window: 14, fill: 0.65, critical: 0.8, grades: [['Gold', 160], ['Silver', 190], ['Bronze', Infinity]] };
+// critical was 0.8: with two or three all-or-nothing retainer orders a day, a 14-day window allowed
+// so few misses that some campaigns hovered just under it for weeks.
+export const FINALE = { window: 14, fill: 0.65, critical: 0.75, grades: [['Gold', 160], ['Silver', 190], ['Bronze', Infinity]] };
 const FINAL_REGION = REGIONS.at(-1);
 
 export function finaleService(state) {

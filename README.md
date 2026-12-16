@@ -65,7 +65,7 @@ Run `npm run balance:regions` for six seeded campaigns through Day 180 or `npm r
 
 ## Finish the contract
 
-Once the Front opens, the Office of Transport measures the last 14 operating days. Every region must fill at least 65% of its orders, and the Front must fill at least 80% of its critical ammunition and medicine orders. Meeting both completes the contract and stops the clock. The final report in **Letters** grades the result by completion day: gold by day 160, silver by day 190 and bronze after that. It also records service in each region, cash and fleet size. Choose **Keep running** to carry on with every route open, or **New game** to start again. Track progress under **Goals** on the dispatch board. `npm run balance:regions` reports each campaign's finish day and grade.
+Once the Front opens, the Office of Transport measures the last 14 operating days. Every region must fill at least 65% of its orders, and the Front must fully supply at least 75% of its critical ammunition and medicine orders. Meeting both completes the contract and stops the clock. The final report in **Letters** grades the result by completion day: gold by day 160, silver by day 190 and bronze after that. It also records service in each region, cash and fleet size. Choose **Keep running** to carry on with every route open, or **New game** to start again. Track progress under **Goals** on the dispatch board. `npm run balance:regions` reports each campaign's finish day and grade.
 
 ## Open the Fairhaven route
 
