@@ -150,32 +150,32 @@ The forecast updates when you change assignments or accept an order. A selected 
 
 ## The tutorial opening
 
-New games follow the [unlock schedule](design/unlock-schedule.md). Days 1–4 are clear, day 5 brings the first rain, the first booking arrives on day 6 and Tideway bids from day 4. Weather after day 5 follows the same draws as before. The fleet also starts fresher: truck No. 5 at 2,800 km and the rest at 150–1,000 km, instead of 300–3,750 km. Left alone, No. 5 reaches the 4,400 km warning around day 11 and the next truck a few days later. With the old mileage the first warning came on day 6.
+New games follow the [unlock schedule](design/unlock-schedule.md). Days 1–4 are clear, day 5 brings the first rain, the first booking arrives on day 6 and Tideway bids from day 4. Weather after day 5 follows the same draws as before. The fleet also starts fresher: truck No. 5 at 2,800 km and the rest at 150–1,000 km, instead of 300–3,750 km. Left alone, No. 5 reaches the 4,400 km warning around day 11 and the next truck a few days later. With the old mileage the first warning came on day 6. Road incidents stay simple until day 20: one at a time, the first a plain road repair, and no crew or harvest shortages. The seasonal cycle starts on day 22 instead of day 15.
 
 `npm run balance`, opening seed, day 60:
 
 | Strategy | Old opening cash | New opening cash | Old mean fill | New mean fill | Bookings completed / missed (new) |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Ignore | $5,510 | $3,583 | 77.8% | 80.7% | — |
-| Accept all | $0 | −$4,870 | 83.6% | 84.1% | 8 / 27 |
-| Fixed spare | $685 | $1,567 | 77.9% | 80.2% | — |
-| Move spare | $9,099 | $17,177 | 80.3% | 80.0% | — |
+| Ignore | $5,510 | $7,940 | 77.8% | 84.0% | — |
+| Accept all | $0 | −$2,190 | 83.6% | 87.5% | 9 / 26 |
+| Fixed spare | $685 | $8,954 | 77.9% | 83.9% | — |
+| Move spare | $9,099 | $14,780 | 80.3% | 82.4% | — |
 
 `npm run balance:sweep`, mean day-60 cash over 16 seeds:
 
 | Policy | Old opening | New opening |
 | --- | ---: | ---: |
-| Pass both | $5,651 | $10,529 |
-| Bridge only | $8,931 | $15,652 |
-| Fair only | $163 | $8,666 |
-| Use forecasts | $7,877 | $14,616 |
-| Keep nine trucks | $10,253 | $17,526 |
-| Buy a truck | $10,542 | $17,379 |
-| Build the loading dock | $8,917 | $17,144 |
+| Pass both | $5,651 | $10,886 |
+| Bridge only | $8,931 | $14,906 |
+| Fair only | $163 | $7,805 |
+| Use forecasts | $7,877 | $14,244 |
+| Keep nine trucks | $10,253 | $16,609 |
+| Buy a truck | $10,542 | $16,217 |
+| Build the loading dock | $8,917 | $17,035 |
 
-Most of the gain across the sweep comes from the fresher fleet: fewer breakdowns and later overhauls in the first two months. On the opening seed alone, the single-run cash figures above move by thousands in either direction depending on when overhauls and breakdowns land, so read the 16-seed means for trends. With the fresher fleet, a tenth truck bought on day 1 no longer pays for itself by day 60 on the opening seed ($16,976 against $17,333 for keeping nine), and the 16-seed means for all three investments fall within $400 of each other.
+Most of the gain across the sweep comes from the fresher fleet: fewer breakdowns and later overhauls in the first two months. The calmer roads before day 20 raise mean fill on the opening seed by three to four points for every strategy. On the opening seed alone, the single-run cash figures above move by thousands in either direction depending on when overhauls and breakdowns land, so read the 16-seed means for trends. The 16-seed means for the three investments fall within $820 of each other: the loading dock now finishes slightly ahead, and a tenth truck bought on day 1 finishes slightly behind keeping nine.
 
-`node scripts/changing-network.js` (opening seed, day 60) compares the openings. Meeting Tideway twelve days earlier, the held plan withheld 1,340 pallets to Tideway instead of 842. It still ended with $12,089 instead of $6,595, because the fresher fleet loses less to breakdowns and overhauls. The highest-delivery fixed plan ended with $13,342 instead of $14,684, and the adaptive plan with $16,124.
+`node scripts/changing-network.js` (opening seed, day 60) compares the openings. Meeting Tideway twelve days earlier, the held plan withheld 1,103 pallets to Tideway instead of 842. It still ended with $14,225 instead of $6,595, because the fresher fleet loses less to breakdowns and overhauls and the early roads are calmer. The highest-delivery fixed plan ended with $21,805 instead of $14,684, and the adaptive plan with $23,140.
 
 The old opening's first booking could not be met. The day-4 Chapelton fair offer forecast 6 extra pallets, a spare on the bypass delivered 11 of the 16 required, and accepting it ended $526 behind doing nothing. In a paced game, day 6 posts one standard order instead of the fair and bridge pair. It goes to whichever Valley market and cargo the current dispatch serves best, sized to 90% of what the trucks as they stand deliver by the deadline in a no-breakdown projection, and never above the usual order. On the opening seed it is 26 Chapelton materials pallets for a $452 bonus or a $224 penalty. Accepted and left alone, it completed on 16 of 16 test seeds with live breakdowns. Regular bookings resume on day 9, and the bridge crew and fair pair first appears on day 12.
 

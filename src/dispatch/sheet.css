@@ -547,7 +547,7 @@ dialog .panel-body:has(> .route-sheet) { padding-top: 0; }
 .fleet-page .fleet-mast h1 { font: 400 18px/21px var(--display); color: #fff; }
 .fleet-page .fleet-totals { position: static; margin: 0; padding: 3px 8px; border-radius: 3px; background: rgba(31, 43, 52, .88); color: #f3ead6;
   font: 600 11.5px/18px var(--sans); }
-.fleet-page .tools { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0; height: 40px; padding: 0; background: var(--paper-200); border-bottom: 1px solid var(--rule-hard); }
+.fleet-page .tools { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 0; height: 40px; padding: 0; background: var(--paper-200); border-bottom: 1px solid var(--rule-hard); }
 .fleet-page .tools .control { height: 40px; min-height: 40px; margin: 0; padding: 0 6px; border: 0 !important; border-radius: 0; background: none; box-shadow: none; color: var(--ink-900);
   font: 600 13px var(--sans); justify-content: center; gap: 6px; }
 .fleet-page .tools .control::before, .fleet-page .tools .control::after { content: none !important; }

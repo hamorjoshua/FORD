@@ -7,7 +7,7 @@
 // Each tip: id, title, text, applies(state, forecast), and optionally anchor (a CSS selector
 // for the element the bubble points at, or a function of the state that returns one; without one, or if it is not on screen, the bubble sits
 // above the tabs) and tutorial (opening tips, skipped in older saves).
-import { CONDITIONS, DEPOT_IDS, FAIRHAVEN_DAY, FINALE, networkNotices, truckPrice, weatherOf, REGIONS } from '../sim.js';
+import { CONDITIONS, DEPOT_IDS, FAIRHAVEN_DAY, FINALE, networkNotices, seasonStart, truckPrice, weatherOf, REGIONS } from '../sim.js';
 import { rivalDay, daysUntilTransfer } from '../rival.js';
 import { wearKm, WEAR_WARNING, WEAR_RISK, OVERHAUL_COST, REPAIR_COST } from '../upkeep.js';
 import { currentThreat } from '../threats.js';
@@ -108,7 +108,7 @@ export const HINTS = [
     applies: (s, f) => Object.values(f.beams).some(b => b.ordered) },
   { id: 'season', anchor: BOARD, title: 'Seasonal order book',
     text: 'Orders now follow a six-week seasonal cycle. Read Market service in Ledger to compare the next week with this one.',
-    applies: s => s.day >= 15 },
+    applies: s => s.day >= seasonStart(s) },
   { id: 'expansion', anchor: tab('contract'), title: 'An invitation',
     text: 'A new site invites a carrier. Its letter compares seven days with and without it, including the truck it would take from another road.',
     applies: s => Object.keys(s.growth?.offers ?? {}).length },

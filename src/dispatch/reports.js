@@ -7,6 +7,7 @@ import {
   CEDAR_ORDER,
   LOADING_DOCK_PALLETS,
   seasonalChange,
+  seasonStart,
   allNodes,
   allLanes,
   setPriority,
@@ -161,10 +162,10 @@ function marketHistory(state) {
       const missed = days.reduce((sum, day) => sum + day.missed, 0);
       const withheld = days.reduce((sum, day) => sum + (day.withheld ?? 0), 0);
       const cargos = id === 'fairhaven' ? ['food'] : id === 'westbank' ? ['materials'] : CARGO_IDS.filter((c) => Object.hasOwn(MAP.orders[id] ?? {}, c));
-      const seasonal = cargos.some((c) => seasonalChange(state.day + 7, id, c) !== seasonalChange(state.day, id, c));
+      const seasonal = cargos.some((c) => seasonalChange(state.day + 7, id, c, seasonStart(state)) !== seasonalChange(state.day, id, c, seasonStart(state)));
       const trend = cargos
         .map((cargo) => {
-          const delta = seasonalChange(state.day + 7, id, cargo) - seasonalChange(state.day, id, cargo);
+          const delta = seasonalChange(state.day + 7, id, cargo, seasonStart(state)) - seasonalChange(state.day, id, cargo, seasonStart(state));
           return `${cargo} ${delta > 0 ? '+' : ''}${delta}`;
         })
         .join(', ');
