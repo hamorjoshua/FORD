@@ -154,3 +154,21 @@ test('purchases and the workshop stay hidden until they matter, and stay shown a
   assert.ok(shows(revealControls(overhauled), 'workshop'), 'a shown control stays shown');
   assert.ok(shows(newGame(0, { pacing: false }), 'buy') && shows(newGame(0, { pacing: false }), 'workshop'));
 });
+
+test('paced games give a new region three grace days of clear weather', async () => {
+  const { openRegion, PACED_GRACE_DAYS } = await import('../src/sim.js');
+  for (const region of ['north', 'front']) {
+    let state = openRegion(newGame(0, { pacing: true }), region);
+    const opened = state.day;
+    // Even a forecast that projects snow is overridden while the region settles in.
+    const snowy = { projectedRegionWeather: { north: 'snow', front: 'rain' }, breakdownRoll: () => 1 };
+    for (let n = 1; n <= PACED_GRACE_DAYS; n++) {
+      state = advanceDay(state, snowy);
+      assert.equal(state.regionWeather[region], 'clear', region + ' day ' + n);
+      for (const status of Object.values(state.report.infrastructure))
+        if (status.change?.startsWith('Shortfalls')) assert.match(status.change, new RegExp('count from day ' + (opened + PACED_GRACE_DAYS + 1)));
+    }
+    state = advanceDay(state, snowy);
+    assert.notEqual(state.regionWeather[region], 'clear', region + ' after grace');
+  }
+});

@@ -42,7 +42,7 @@ test('Railhead divides food by free dump space independently of the crew queue',
 test('a paired return shares fuel with a main route and yields to a staffed depot shuttle', () => {
   const back = 'hollow-ridgemill-heatingFuel', main = 'hollow-alderfalls-heatingFuel';
   const shuttle = 'hollow-summit-heatingFuel';
-  let state = moveTruck(openRegion(newGame(0), 'north'), 1, 'ridgemill-hollow');
+  let state = moveTruck(openRegion(newGame(0, { pacing: false }), 'north'), 1, 'ridgemill-hollow');
   state = moveTruck(assignRoadTruck(state, 1, back), 2, main);
   state.nodes.hollow.stock.heatingFuel = 5;
   const report = forecast(state);

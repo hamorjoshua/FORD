@@ -18,20 +18,20 @@ Pinecrest now packs 28 food pallets against 25 in base orders. Oilworks needs si
 
 | Seed | North opens | Front opens | Finished | Valley fill | North fill | Front fill | Critical orders met | Cash on Day 180 |
 | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| 88913 | 27 | 113 | — | 75% | 62% | 43% | 74% | $10,163 |
-| 17 | 35 | 116 | 177 (Silver) | 75% | 65% | 39% | 75% | $10,401 |
-| 42 | 32 | 136 | — | 73% | 61% | 26% | 73% | $10,417 |
-| 101 | 33 | 114 | — | 76% | 64% | 38% | 73% | $5,272 |
-| 2025 | 31 | 116 | 171 (Silver) | 74% | 62% | 46% | 81% | $5,956 |
-| 123456 | 34 | 114 | 177 (Silver) | 75% | 62% | 41% | 76% | $3,565 |
+| 88913 | 27 | 112 | 171 (Silver) | 76% | 63% | 44% | 76% | $4,290 |
+| 17 | 35 | 119 | 177 (Silver) | 75% | 64% | 39% | 77% | $4,585 |
+| 42 | 32 | 136 | — | 73% | 61% | 26% | 72% | $11,725 |
+| 101 | 33 | 111 | — | 75% | 65% | 38% | 70% | $8,814 |
+| 2025 | 31 | 116 | 174 (Silver) | 74% | 63% | 47% | 81% | $6,556 |
+| 123456 | 34 | 114 | — | 75% | 63% | 44% | 81% | $8,169 |
 
-Fill counts customer pallets delivered against road orders through Day 180, including the time spent building routes. Critical service counts fully met retainer orders. By Day 300 all six fleets had 43 trucks and every seed had finished: five with Silver on Days 171–188 and seed 42 with Bronze on Day 204. Cumulative Front fill was 64–68% and critical service 75–79%. Cash grew to $104,020–$212,487 after purchases stopped. These runs measure expansion pacing under one strategy. They leave late-game cash accumulation and the slowest opening as areas to watch.
+Fill counts customer pallets delivered against road orders through Day 180, including the time spent building routes. Critical service counts fully met retainer orders. By Day 300 all six fleets had 43 trucks and every seed had finished: five with Silver on Days 171–184 and seed 42 with Bronze on Day 204. Cumulative Front fill was 64–68% and critical service 74–80%. Cash grew to $106,938–$218,466 after purchases stopped. These runs measure expansion pacing under one strategy. They leave late-game cash accumulation and the slowest opening as areas to watch.
 
 ### The tutorial opening
 
-The table uses the paced opening that new games start with: clear weather on Days 1–4, the first rain on Day 5, a first booking on Day 6 sized so the player's trucks can meet it, Tideway from Day 4, a fresher fleet with No. 5 at 2,800 km and the rest under 1,000 km, calm roads until Day 20 and the seasonal cycle from Day 22 (see [the unlock schedule](design/unlock-schedule.md)). Add `--old-opening` to either command to replay the previous opening. Against it, the same six seeds opened the North on Days 27–35 instead of 39–69, and the Front on Days 113–136 instead of 116–180.
+The table uses the paced opening that new games start with: clear weather on Days 1–4, the first rain on Day 5, a first booking on Day 6 sized so the player's trucks can meet it, Tideway from Day 4, a fresher fleet with No. 5 at 2,800 km and the rest under 1,000 km, calm roads until Day 20, the seasonal cycle from Day 22, and three grace days of clear weather in each new region (see [the unlock schedule](design/unlock-schedule.md)). Add `--old-opening` to either command to replay the previous opening. Against it, the same six seeds opened the North on Days 27–35 instead of 39–69, and the Front on Days 111–136 instead of 116–180.
 
-Four of six seeds finished earlier than on the old opening. Seed 42 finished on Day 204 instead of 263, seed 17 on Day 177 instead of 186 and seed 123456 on Day 177 instead of 185; seed 2025 finished a day earlier. Seed 88913 finished on Day 188 instead of 170 and seed 101 on Day 184 instead of 172. Every seed now finishes between Days 171 and 204. The fresher fleet gives most of the gain: before the mileage change, the paced opening finished on Days 170–243 with two Bronze grades. With the fresher fleet but the old road and season timing, it finished on Days 152–224, with one Gold. Calmer early roads and a later seasonal cycle narrowed that spread, at the cost of seed 88913's Gold. The strategy skips bookings, so the remaining differences come from the changed weather, the calmer early roads, the later seasons, Tideway's earlier start and the set of passed bookings Tideway carries. Small changes early on can move the finish by weeks: the final contract needs 14 straight days above every threshold at once, and a run that hovers near them can miss for a long time.
+Three of six seeds finished earlier than on the old opening. Seed 42 finished on Day 204 instead of 263, seed 17 on Day 177 instead of 186 and seed 123456 on Day 184 instead of 185. Seed 88913 finished on Day 171 instead of 170, seed 2025 on Day 174 instead of 172, and seed 101 on Day 182 instead of 172. Every seed now finishes between Days 171 and 204. Clear grace days in the North and the Front moved finishes by up to 17 days either way (seed 88913 from 188 to 171, seed 123456 from 177 to 184) without changing the spread. The fresher fleet gives most of the gain: before the mileage change, the paced opening finished on Days 170–243 with two Bronze grades. With the fresher fleet but the old road and season timing, it finished on Days 152–224, with one Gold. Calmer early roads and a later seasonal cycle narrowed that spread, at the cost of seed 88913's Gold. The strategy skips bookings, so the remaining differences come from the changed weather, the calmer early roads, the later seasons, Tideway's earlier start and the set of passed bookings Tideway carries. Small changes early on can move the finish by weeks: the final contract needs 14 straight days above every threshold at once, and a run that hovers near them can miss for a long time.
 
 ### The critical-orders target
 

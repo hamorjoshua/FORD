@@ -73,7 +73,7 @@ test('regional draws preserve the Valley stream and tomorrow agrees with the dis
 
 test('snow equipment, depot loading, closures and fuel costs follow the lane origin', async () => {
   const sim = await import('../src/sim.js');
-  let state = sim.openRegion(sim.openRegion(sim.newGame(0), 'north'), 'front');
+  let state = sim.openRegion(sim.openRegion(sim.newGame(0, { pacing: false }), 'north'), 'front');
   state = sim.moveTruck(state, 1, 'summit-frostport-food');
   state = sim.moveTruck(state, 2, 'east-garrison-food');
   const forecast = (north, front) => sim.forecastDay(state, { projectedWeather: 'clear', projectedRegionWeather: { north, front } });
@@ -117,7 +117,7 @@ test('saves with the old fuel booking carry depot fuel back to the supplier on t
 
 test('Frostport imports fuel, ships surplus and orders only uncovered fuel during a freeze', () => {
   const outbound = 'frostport-summit-heatingFuel', inbound = 'summit-frostport-heatingFuel';
-  let state = openRegion(newGame(0), 'north');
+  let state = openRegion(newGame(0, { pacing: false }), 'north');
   delete state.lanes[outbound]; // A save from before the port shipped fuel.
   state = advanceDay(state, { projectedRegionWeather: { north: 'deep-freeze' } });
   state = moveTruck(moveTruck(state, 1, outbound), 2, inbound);

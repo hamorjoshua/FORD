@@ -51,7 +51,7 @@ All open regions run each day, even when you switch maps. The North and Front ea
 
 Each of the five destinations needs at least four heating fuel pallets to operate. Send fuel to Pinecrest and bring food back to Summit. From Hollow, send fuel to Ridge Mill and collect materials. Assign the same truck on both legs of a road to pair the jobs. A return load depends on the main trip leaving. Use **Make main route** on the return job to reverse that dependency.
 
-Two consecutive short days can halve Pinecrest’s output or stop Ridge Mill. Pass Oilworks also needs at least 75% of its food and materials orders to keep fuel production at full capacity. Allow two supplied days for these producers to recover. Shortfalls in a region’s first two days after it opens do not count.
+Two consecutive short days can halve Pinecrest’s output or stop Ridge Mill. Pass Oilworks also needs at least 75% of its food and materials orders to keep fuel production at full capacity. Allow two supplied days for these producers to recover. Shortfalls in a region’s first two days after it opens do not count; a tutorial game gives three, with clear weather in that region.
 
 Snow costs three spaces per truck. A $340 set of chains protects one truck’s payload. In a deep freeze, fuel orders rise by eight pallets per destination and Frostport’s imports stop. Check its reserves before sending a truck to collect fuel. From Day 64, Spring Pass offers a direct Oilworks–Alder Falls route for $2,100.
 

@@ -16,9 +16,9 @@ A plan to pace the Valley's mechanics so a new player meets them one at a time.
 - Quiet gates (`src/dispatch/unlocks.js`): Purchases and the Loading dock appear on day 7; the Workshop button and the per-truck Workshop buttons appear with the first wear warning (around day 11), or by day 20 at the latest. Once shown, a control stays. Starting cash already covers a truck, so the "earlier once affordable" trigger below was dropped. The First dispatch control was already removed from the route sheets, so it needs no gate.
 - Calm roads until day 20 (`CALM_ROADS_UNTIL` in `src/sim.js`): one Valley incident at a time, the first a road repair, and no crew or harvest shortages.
 - The seasonal cycle starts on day 22 (`PACED_SEASON_START`), and its tip fires the day it starts.
+- New regions get three grace days (`PACED_GRACE_DAYS`) of clear weather, with one tip a day (see [New regions](#new-regions)).
 
-**Not built yet:**
-- Extra grace days and staged tips for the North and the Front.
+Everything in this schedule is now built.
 
 **Seen in playtests and balance runs:**
 - With the opening assignments untouched, Tideway takes part of a town's order on day 6. The Tideway warning tip fires one short day before any transfer, so the player always gets a day to react.
@@ -111,7 +111,7 @@ A market at 60 confidence or less moves orders after three short days, and every
 
 The North and the Front arrive weeks in, but each brings a new set of systems at once. The North has fuel thresholds, paired return legs, chains, deep freeze, producer recovery and Spring Pass. The Front has the depot chain, supply precedence, the retainer and escalating orders. Each already has a two-day grace period for shortfalls. Proposal:
 
-- Extend the grace period to three days and use it for tips.
+- Extend the grace period to three days and use it for tips. **Built** for paced games, with clear weather in the new region for those three days. The Front's tips already followed this schedule; the North's first tip was split so return legs come on day 2 and producers when the grace ends.
 - **North:** day 1 explains heating fuel thresholds. Day 2 explains return legs and **Make main route**. Chains and deep freeze get tips on the first snow and the first freeze notice.
 - **Front:** day 1 explains the three-leg chain and the three-day lead time. Day 3 (first delivery) explains the retainer and supply precedence. Escalation gets its tip with the first warning letter.
 
