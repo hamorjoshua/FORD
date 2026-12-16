@@ -1,10 +1,27 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { newGame, openRegion, moveTruck, advanceDay, forecastDay } from '../src/sim.js';
+import { newGame, openRegion, moveTruck, advanceDay, forecastDay, OPENING_GRACE_DAYS } from '../src/sim.js';
 
-const north = () => openRegion(newGame(0), 'north');
+// Most tests run in a region that has been open for a while, past its opening grace.
+const settled = state => ({ ...state, regionOpened: {} });
+const north = () => settled(openRegion(newGame(0), 'north'));
 const clear = { projectedWeather: 'clear', projectedRegionWeather: { north: 'clear', front: 'clear' }, breakdownRoll: () => 1 };
 const day = (state, weather = 'clear') => advanceDay(state, { ...clear, projectedRegionWeather: { north: weather, front: 'clear' } });
+
+test('a newly opened region gives its suppliers two days before shortfalls count', () => {
+  let state = openRegion(newGame(0), 'north');
+  const opened = state.day;
+  for (let n = 1; n <= OPENING_GRACE_DAYS; n++) {
+    state = day(state);
+    assert.equal(state.nodes.pinecrest.infrastructure.missed, 0);
+    assert.match(state.report.infrastructure.pinecrest.change, new RegExp('count from day ' + (opened + OPENING_GRACE_DAYS + 1)));
+  }
+  state = day(state);
+  assert.equal(state.nodes.pinecrest.infrastructure.missed, 1);
+  state = day(state);
+  assert.ok(state.nodes.pinecrest.infrastructure.recovery > 0);
+  assert.ok(state.report.events.some(e => e.nodeId === 'pinecrest' && e.title.includes('supply failure')));
+});
 
 test('forecast warns without advancing the grace counter and failures start after dispatch', () => {
   const start = north();
@@ -74,7 +91,7 @@ test('stored fuel protects Frostport and a prolonged freeze closes its road for 
 });
 
 test('Front shortages disrupt services while leaving critical resupply routes open', () => {
-  const start = openRegion(north(), 'front');
+  const start = settled(openRegion(north(), 'front'));
   const first = day(start);
   const second = day(first);
   assert.equal(second.report.lanes['east-hospital-food'].blocked, 'closed');

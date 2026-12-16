@@ -507,6 +507,14 @@ function applyInfrastructure(state) {
   }
 }
 
+// Short supply days in a newly opened region do not count until the player has had time to
+// set up deliveries.
+export const OPENING_GRACE_DAYS = 2;
+export function openingGrace(state, id) {
+  const opened = state.regionOpened?.[regionOf(id).id];
+  return opened !== undefined && state.day - opened <= OPENING_GRACE_DAYS;
+}
+
 function reviewInfrastructure(state) {
   const report = state.report;
   for (const [id, rule] of dependencies) {
@@ -524,7 +532,8 @@ function reviewInfrastructure(state) {
         if (supplied < required) missing.push(CARGOS[cargo].short + ' ' + supplied + '/' + required + ' plt');
       }
     }
-    const missed = missing.length ? (prior.missed ?? 0) + 1 : 0;
+    const graced = openingGrace(state, id);
+    const missed = missing.length && !graced ? (prior.missed ?? 0) + 1 : 0;
     let recovery = Math.max(0, status.recovery - 1);
     if (missed >= rule.grace || (missed && status.recovery)) recovery = rule.recovery;
     // The port reopens after one day even if a freeze continues, so fuel can get through.
@@ -541,6 +550,8 @@ function reviewInfrastructure(state) {
       change = 'Normal service resumes on day ' + (state.day + 1);
     } else if (missed && !status.recovery) {
       change = 'At risk: ' + rule.effect;
+    } else if (graced && missing.length) {
+      change = 'Shortfalls count from day ' + (state.regionOpened[regionOf(id).id] + OPENING_GRACE_DAYS + 1);
     }
     const extra = snowbound ? 'Snowploughs need fuel. Road closed for an extra day.' : '';
     Object.assign(status, { missed, cause, change, extra });
@@ -1266,7 +1277,9 @@ export function openRegion(state, id) {
       demand: { ...cargoCounts(), ...region.orders?.[node.id] }, reputation: 60 };
   }
   for (const lane of region.lanes) if (!lane.temporary) lanes[lane.id] ??= { trucks: 0, ids: [] };
-  return { ...state, nodes, lanes };
+  // Remember the opening day so new supply needs get a grace period (see OPENING_GRACE_DAYS).
+  const regionOpened = { ...state.regionOpened, [id]: state.regionOpened?.[id] ?? state.day };
+  return { ...state, nodes, lanes, regionOpened };
 }
 
 export function buyRegion(state, id) {
