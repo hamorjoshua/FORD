@@ -353,7 +353,6 @@ function roadForecast(lanes) {
     const chain = cause?.lane.id===l.id ? `<p class="alert-chain">${alertChain(gap,l)}</p>` : '';
     return routeLoadCargo(l,forecast,{
       focused: l.id===laneId, priority: state.priority===l.id,
-      removable: new Set(state.fleet.filter(t=>truckLane(state,t.id)===l.id).map(t=>t.id)),
       content: pillRow(pills[i].filter(p=>!sharedPills.includes(p)))+list(notices[i].filter(item=>!shared.includes(item)))+chain,
     }) + routeRoster(l);
   }).join('');
@@ -1634,7 +1633,7 @@ document.addEventListener('touchend',e=>{
 document.addEventListener('keydown', (e) => {
   if(e.target.id==='notice' && ['Enter',' '].includes(e.key)){e.preventDefault();take('receipt');return;}
   if (e.target.matches('.haul-slot.covering') && ['Enter', ' '].includes(e.key)) { e.preventDefault(); e.target.click(); return; }
-  if (e.target.matches('.road-hit, .load-open, .haul-slot.removable') && ['Enter', ' '].includes(e.key)) {
+  if (e.target.matches('.road-hit, .load-open') && ['Enter', ' '].includes(e.key)) {
     e.preventDefault();
     take(e.target.dataset.act, e.target.dataset.key);
   }

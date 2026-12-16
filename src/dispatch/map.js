@@ -204,19 +204,17 @@ function routeTarget(lane, run) {
   return `<span class="route-target">${cargoAmount(lane.cargo, need)}<small class="route-cap${short ? ' short' : ''}">(${run.truckCapacity} cap)</small></span>`;
 }
 
-// On a route sheet, tapping a slot for a truck based on this route sends it to Reserve.
-// A truck covering for a workshop visit stays in Reserve; tapping it opens a note that says so.
-function carryBar(run, lane, removable, covers) {
+// The whole bar opens the assignment screen. There, where the bar is not a button, a truck
+// covering for a workshop visit is dashed and tapping it opens a note saying whom it covers.
+function carryBar(run, lane, covers) {
   const unit = unitShort(lane.cargo);
   const gap = Math.max(0, laneTarget(lane, run).target - run.truckCapacity);
   const slots = run.trucks.map(t => {
     const label = `No. ${no(t.id)}: ${t.loaded}/${t.capacity} ${unit}`;
-    const off = removable?.has(t.id);
-    const covering = removable && covers?.get(t.id);
-    const act = off ? ` data-act="unassign-truck" data-key="${t.id}" role="button" tabindex="0"`
-      : covering ? ` data-note="Covering for No. ${no(covering)} (in shop)" role="button" tabindex="0"` : '';
-    return `<span class="haul-slot${t.loaded < t.capacity ? ' partial' : ''}${t.loaded ? '' : ' empty'}${off ? ' removable' : ''}${covering ? ' covering stock-peek' : ''}" style="flex-grow:${Math.max(1,t.capacity)}" title="${off ? 'Send to Reserve' : label}" aria-label="${off ? label + '. Send to Reserve' : label}"${act}>
-      <i class="haul-fill" style="width:${t.capacity ? 100*t.loaded/t.capacity : 0}%"></i><em>#${no(t.id)} <b>${t.loaded}/${t.capacity}</b>${off ? `<span class="slot-x" aria-hidden="true">${icon('x')}</span>` : ''}</em></span>`;
+    const covering = covers?.get(t.id);
+    const note = covering ? ` data-note="Covering for No. ${no(covering)} (in shop)" role="button" tabindex="0"` : '';
+    return `<span class="haul-slot${t.loaded < t.capacity ? ' partial' : ''}${t.loaded ? '' : ' empty'}${covering ? ' covering stock-peek' : ''}" style="flex-grow:${Math.max(1,t.capacity)}" title="${label}" aria-label="${label}"${note}>
+      <i class="haul-fill" style="width:${t.capacity ? 100*t.loaded/t.capacity : 0}%"></i><em>#${no(t.id)} <b>${t.loaded}/${t.capacity}</b></em></span>`;
   });
   if (!slots.length) slots.push(`<span class="haul-empty">${run.assigned ? 'No trucks available' : 'No trucks assigned'}</span>`);
   else if (gap) slots.push(`<span class="haul-gap" style="flex-grow:${gap}" title="Missing truck space">−${gap}</span>`);
@@ -267,7 +265,7 @@ function routeRow(lane, forecast, outbound) {
 // Each commodity card addresses its own simulation lane.
 // On the route sheet the load area opens the assignment popup; inside that popup (sheet false)
 // it is the drop target for truck chips, with no header actions.
-export function routeLoadCargo(lane, forecast, { focused, content = '', sheet = true, removable }) {
+export function routeLoadCargo(lane, forecast, { focused, content = '', sheet = true }) {
   const run = forecast.lanes[lane.id];
   const focus = sheet ? button('focus-cargo',bandName[lane.cargo],lane.id,'band-focus',`aria-pressed="${focused}"`) : `<span class="band-name">${bandName[lane.cargo]}</span>`;
   const { to, cargo } = lane;
@@ -275,7 +273,7 @@ export function routeLoadCargo(lane, forecast, { focused, content = '', sheet = 
     (cargo === 'beams' ? forecast.beams[to]?.ordered : forecast.demand[to]?.[cargo]);
   const order = ordered ? orderSummary(cargo, ordered, allLanes.filter(l =>
     l.to === to && l.cargo === cargo && forecast.lanes[l.id]), forecast) : '';
-  const load = `<div class="route-head load-head"><b>Ordered &amp; On-hand:</b>${routeTarget(lane, run)}</div>${carryBar(run,lane,sheet && removable,new Map((forecast.shop ?? []).filter(v => v.home === lane.id && v.cover).map(v => [v.cover, v.id])))}`;
+  const load = `<div class="route-head load-head"><b>Ordered &amp; On-hand:</b>${routeTarget(lane, run)}</div>${carryBar(run,lane,sheet ? null : new Map((forecast.shop ?? []).filter(v => v.home === lane.id && v.cover).map(v => [v.cover, v.id])))}`;
   const body = sheet
     ? `<div class="load-open" data-act="assign" data-key="${lane.id}" role="button" tabindex="0" aria-label="Assign trucks to ${bandName[lane.cargo]}">${load}</div>`
     : load;
