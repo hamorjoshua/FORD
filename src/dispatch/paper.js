@@ -92,10 +92,11 @@ function row(truck, state, action = 'truck', forecast, suggestion, cls = '', dis
   const risk = km >= 7000 ? 'wear-high' : km >= WEAR_RISK ? 'wear-risk' : '';
   const light = km >= WEAR_RISK ? 'lit-red' : km >= WEAR_WARNING ? 'lit-amber' : '';
   const digits = String(Math.min(99999, Math.round(km))).padStart(5, '0').split('').map(d => `<i>${d}</i>`).join('');
-  const gauge = `<span class="condition ${risk}"><span class="odo-line"><span class="odometer">${digits}<small>km</small></span>` +
-    (light ? `<span class="engine-light ${light}" title="${light === 'lit-red' ? 'Breakdown risk: book an overhaul' : 'Service due soon'}"><img src="${light === 'lit-red' ? engineRed : engineAmber}" alt=""></span>` : '') + '</span>' +
+  // Odometer over the wear meter (or the shop visit); the warning light sits beside both, centred.
+  const gauge = `<span class="condition ${risk}"><span class="odo-line"><span class="odometer">${digits}<small>km</small></span></span>` +
     (truck.shopDays ? `<em class="tag shop">${icon('wrench')}In shop · ${truck.shopDays} ${truck.shopDays === 1 ? 'day' : 'days'}</em>`
-      : `<span class="meter"><span class="wear-track"><i style="left:${Math.min(100, km / 70)}%"></i></span></span>`) + '</span>';
+      : `<span class="meter"><span class="wear-track"><i style="left:${Math.min(100, km / 70)}%"></i></span></span>`) +
+    (light ? `<span class="engine-light ${light}" title="${light === 'lit-red' ? 'Breakdown risk: book an overhaul' : 'Service due soon'}"><img src="${light === 'lit-red' ? engineRed : engineAmber}" alt=""></span>` : '') + '</span>';
   const route = !lane ? '<strong>Reserve</strong>' :
     `<strong>${short[lane.from]} → ${short[lane.to]}</strong><small>${TRUCK_TYPES[truck.type].label} · ${cargoName[lane.cargo]}</small>`;
   const unit = `<span class="unit">${truckArt(truck.type)}<b>${no(truck.id)}</b></span>`;
