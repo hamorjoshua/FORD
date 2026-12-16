@@ -19,6 +19,8 @@ Open the deployed game in Safari over HTTPS. Tap **Share → Add to Home Screen*
 
 When a new build finishes downloading, tap **Load update** to reopen your current view with your saved operation. You can keep playing and take the update the next time you open the app.
 
+Your game is saved on this device only. To keep it safe or move it to another device, open **Rules → Back up or restore** and tap **Save backup file**; on a phone this opens the share sheet, so choose **Save to Files**. **Restore from file** shows the backup next to your current game before replacing it. A restored game picks up where the backup left off, without catching up on the days in between.
+
 ## Run the network
 
 - **Atlas** opens on tomorrow’s dispatch forecast. Town labels mark expected shortages. Tap a town for its cargo figures, or open the dispatch board for shortages, commitments, goals and office memos. Select a route to open its docket for truck loads and fuel. Crossroads shows stored freight and tomorrow’s arrivals. Those arrivals can ship to customers the following day.
