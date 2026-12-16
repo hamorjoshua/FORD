@@ -1,7 +1,7 @@
 import { currentThreat } from '../threats.js';
 import { goals, contracts, commitments, memos, interruption, seasonDial, pausesFor } from './office.js';
 import { nextHint, seedHints } from './hints.js';
-import { fleetMismatches, rankedMoves, decisionLens, reconcile } from './planning.js';
+import { decisionLens, reconcile } from './planning.js';
 import {
   activeLanes,
   allLanes,
@@ -47,11 +47,12 @@ import {
   cargosInPlay,
   truckCapacity,
 } from '../sim.js';
-import { condition, overhaulTruck, wearKm, OVERHAUL_COST, WEAR_WARNING, REPAIR_COST } from '../upkeep.js';
+import { condition, overhaulTruck, wearKm, inShop, shopTotal, OVERHAUL_COST, WEAR_WARNING, REPAIR_COST } from '../upkeep.js';
+// Share of a shop job done, counting the part of today already run.
+const shopProgress = (total, left, elapsed = 0) => Math.min(1, (total - left + elapsed / DAY_MS) / total);
 import { unlockEverything, jumpTo, addCash } from '../debug.js';
 import { icon } from '../icons.js';
 import { alertChain, gapKey, nextGap, shortageCause } from './alerts.js';
-import { loadNote } from './docket.js';
 import { routeBanner } from './route-art.js';
 import { mark } from './marks.js';
 import { toggleTrial } from '../rival.js';
@@ -350,6 +351,7 @@ function roadForecast(lanes) {
     const chain = cause?.lane.id===l.id ? `<p class="alert-chain">${alertChain(gap,l)}</p>` : '';
     return routeLoadCargo(l,forecast,{
       focused: l.id===laneId, priority: state.priority===l.id,
+      removable: new Set(state.fleet.filter(t=>truckLane(state,t.id)===l.id).map(t=>t.id)),
       content: pillRow(pills[i].filter(p=>!sharedPills.includes(p)))+list(notices[i].filter(item=>!shared.includes(item)))+chain,
     }) + routeRoster(l);
   }).join('');
@@ -390,30 +392,10 @@ function mapScreen() {
 }
 function fleetScreen() {
   const idle = roster(state, 'idle').length;
-  const mismatches = fleetMismatches(state,forecast);
-  const recommendations = new Map();
-  const slugs = {'Needs attention':'attention','Spare capacity':'spare',Mismatched:'mismatched',Working:'working',Reserve:'reserve'};
-  const groups=new Map(['Needs attention','Spare capacity','Mismatched','Working','Reserve'].map(k=>[k,[]]));
-  for(const t of state.fleet) {
-    const lane=laneById(truckLane(state,t.id));
-    const manifest=lane && forecast.lanes[lane.id].trucks.find(entry=>entry.id===t.id);
-    let group='Working';
-    if(t.shopDays || wearKm(t)>=5400) group='Needs attention';
-    else if(!lane) {
-      group='Reserve';
-      const best = rankedMoves(state,forecast,t)[0];
-      if (best && best.lens.pallets > decisionLens(state).pallets)
-        recommendations.set(t.id, 'Best run · '+routeName(best.lane.id)+' (+'+(best.lens.pallets-decisionLens(state).pallets)+' plt)');
-    }
-    else if (mismatches.has(t.id)) {
-      group='Mismatched';
-      recommendations.set(t.id,'Swap with No. '+no(mismatches.get(t.id)));
-    } else if(manifest && manifest.loaded<manifest.capacity) group='Spare capacity';
-    groups.get(group).push(t);
-  }
+  const trucks = [...state.fleet].sort((a, b) => wearKm(b) - wearKm(a) || a.id - b.id); // most worn first
   return `<main class="fleet-page"><header class="fleet-mast"><div class="paper-title"><h1>Fleet roster</h1></div><div class="fleet-totals">${state.trucks} units <i>/</i> ${idle} idle</div></header>
   <div class="tools">${button('workshop', icon('wrench') + 'Workshop', '', 'control')}${button('buy', icon('plus') + 'Purchases', '', 'control')}${ctl('policy', 'Policy', 'route', '')}</div>
-  <div class="roster">${[...groups].filter(([,ts])=>ts.length).map(([name,ts])=>'<h3 class="group-head group-'+slugs[name]+'"><span>'+name+'</span><b>'+ts.length+'</b></h3><div class="roster-labels" aria-hidden="true"><span>Truck</span><span>Odometer</span><span>Route &amp; load</span></div>'+ts.sort((a,b)=>truckLane(state,a.id).localeCompare(truckLane(state,b.id))).map(t=>row(t,state,'truck',forecast,recommendations.get(t.id),t.id===fleetFocus?'focus-truck':'')).join('')).join('')}</div></main>`;
+  <div class="roster"><div class="roster-labels" aria-hidden="true"><span>Truck</span><span>Odometer</span><span></span></div>${trucks.map(t=>row(t,state,'truck',forecast,null,t.id===fleetFocus?'focus-truck':'')).join('')}</div></main>`;
 }
 function ledger() {
   const report = state.report;
@@ -710,33 +692,15 @@ function depotOps(id) {
     fact('Loading crew',loaded+(Number.isFinite(limit)?' of '+limit:'')+' plt'+(state.loadingDock?' · Dock +2':''))+
     pick('away','','Away work',state.awayEnabled?'On':'Off')+pick('buy','','Loading dock',state.loadingDock?'Built':money(LOADING_DOCK_COST))+'</section>';
 }
+// The truck screen names its road, the road's ends in brackets, and the cargo.
+function truckRoute(lane) {
+  if (!lane) return 'Reserve';
+  const ends = short[lane.from] + ' → ' + short[lane.to], name = roadName(lane);
+  return (name.includes('→') ? ends : name + ' (' + ends + ')') + ' · ' + cargoName[lane.cargo];
+}
 function routeName(id) {
   const lane = laneById(id);
   return lane ? short[lane.from] + ' → ' + short[lane.to] + ' · ' + lane.cargo : 'Reserve';
-}
-function routeRows(truck, action) {
-  if (truck.shopDays) return '<p>No. '+no(truck.id)+' is booked into the workshop.</p>';
-  const current = decisionLens(state);
-  const moves = rankedMoves(state, forecast, truck);
-  // What the truck's own route loses if it leaves is the same for every row: say it once, above the table.
-  const loss = Math.max(0, ...moves.map(o => o.sourceLoss ?? 0));
-  const rows = moves.map(option => {
-    const { lane, lens } = option;
-    const notes = [];
-    if (lane.id !== 'idle') {
-      if (option.blocked === 'closed') notes.push('<em class="tag stop">Road closed</em>');
-      const adjustment = loadNote(truck.type, lane, weatherOf(forecast, lane.from), state.loadingDock, truck.chains);
-      if (adjustment) notes.push('<em class="tag">' + adjustment + '</em>');
-    }
-    const profit = lens.profit - current.profit, delivered = lens.pallets - current.pallets;
-    return button(action,
-      '<strong><i class="dot cargo-'+(lane.cargo ?? 'idle')+'"></i>'+routeName(lane.id)+'</strong><span>'+ (lane.id==='idle'?'—':option.loaded+'/'+option.capacity)+'</span>'+
-      '<b class="'+(delivered<0?'neg':delivered>0?'pos':'')+'">'+delta(delivered)+'</b><span class="'+(profit<0?'neg':profit>0?'pos':'')+'">'+money(profit)+'</span>'+
-      (notes.length?'<small>'+notes.join(' ')+'</small>':''),lane.id,'move-row');
-  });
-  return '<p class="ranking-note">Two-day change · most delivered first, then most profit.</p>'+
-    (loss ? '<p class="loss-note">Moving off '+routeName(truckLane(state,truck.id))+' loses '+loss+' pallets tomorrow</p>' : '')+
-    '<div class="move-columns"><span>Route</span><span>Load</span><span>Deliv.</span><span>Profit</span></div>'+rows.join('');
 }
 function panelContent(kind, key) {
   if (kind === 'spend') {
@@ -971,11 +935,12 @@ function panelContent(kind, key) {
       at = truckLane(state, truck.id);
     const km = wearKm(truck), risk = km >= 7000 ? 'wear-high' : km >= 5400 ? 'wear-risk' : 'wear-ok';
     return ['Dispatch No. '+no(truck.id),
-      '<div class="truck-profile">'+truckArt(truck.type)+'<div><strong>'+TRUCK_TYPES[truck.type].label+'</strong><small>'+routeName(at)+'</small>'+
+      '<div class="truck-profile">'+truckArt(truck.type)+'<div><strong>'+TRUCK_TYPES[truck.type].label+'</strong><small>'+truckRoute(laneById(at))+'</small>'+
       '<small class="lifetime">'+number(truck.odometer ?? wearKm(truck))+' km lifetime</small></div></div>'+
+      '<section class="body-spec"><h3>Body specifications</h3>'+specSheet(truck.type)+'</section>'+
       (state.nodes.summit ? pick('chains',truck.id,'Snow chains · restore 3 pallets in snow',truck.chains?'Fitted':money(CHAIN_COST),Boolean(truck.chains)||state.cash<CHAIN_COST) : '')+
       pick('repair',truck.id,'Overhaul · '+number(km)+' km wear',truck.shopDays?'<span class="status-pill">Booked</span>':money(OVERHAUL_COST),overhaulTruck(state,truck.id)===state).replace('class="pick"','class="pick overhaul '+risk+'"')+
-      routeRows(truck,'move')+'<details><summary>Body specifications</summary>'+specSheet(truck.type)+'</details>'];
+      ''];
   }
   if (kind === 'donor')
     return [
@@ -988,35 +953,19 @@ function panelContent(kind, key) {
         .join(''),
     ];
   if (kind === 'workshop') {
-    const atRisk = [], booked = [], sound = [];
-    for (const t of [...state.fleet].sort((a,b)=>wearKm(b)-wearKm(a))) {
-      const risk = forecast.breakdownRisks[t.id] ?? 0;
-      const group = t.shopDays ? booked : wearKm(t)>=5400 || risk>=.15 ? atRisk : sound;
-      group.push(t);
-    }
-    const rows = trucks => trucks.map(t => {
-      const planned = overhaulTruck(state, t.id);
-      const risk = Math.round(100 * (forecast.breakdownRisks[t.id] ?? 0));
-      const km = wearKm(t);
-      const accent = t.shopDays ? 'booked' : km >= 7000 ? 'wear-high' : km >= 5400 || risk >= 15 ? 'wear-risk' : '';
-      const coverage =
-        planned === state
-          ? ''
-          : `<small class="shop-line"><em>${risk}% breakdown risk</em>${lensRow(decisionLens(state),decisionLens(planned))}</small>`;
-      return pick(
-        'repair',
-        t.id,
-        `<strong>No. ${no(t.id)} · ${number(km)} km wear</strong>${coverage}`,
-        t.shopDays ? '<i class="status-pill">Booked</i>' : money(OVERHAUL_COST),
-        planned === state,
-        'shop-row ' + accent,
-      );
-    }).join('');
-    return ['Workshop','<p class="shop-note">Overhaul · one operating day in shop.</p>'+
+    const busy = inShop(state);
+    const box = t => {
+      const total = shopTotal(t);
+      const job = t.shopJob === 'overhaul' ? 'Overhaul' : 'Repair';
+      return `<div class="bay"><span class="bay-unit">${truckArt(t.type)}<b>${no(t.id)}</b></span><span class="bay-job"><strong>${job}</strong>` +
+        `<small>${t.shopDays} ${t.shopDays === 1 ? 'day' : 'days'} left</small>` +
+        `<span class="bay-bar"><i class="bay-fill" data-total="${total}" data-left="${t.shopDays}" style="width:${100 * shopProgress(total, t.shopDays)}%"></i></span></span></div>`;
+    };
+    const boxes = busy.length ? busy.map(box) : ['<div class="bay empty">No trucks in the shop</div>'];
+    return ['Workshop',
       pick('auto-overhaul','','Standing order · overhaul the most worn truck past '+number(WEAR_WARNING)+' km, one a day',state.autoOverhaul?'On':'Off')+
-      (atRisk.length ? '<h3 class="group-head group-attention">At risk</h3>'+rows(atRisk) : '')+
-      (booked.length ? '<h3 class="group-head">Booked</h3>'+rows(booked) : '')+
-      (sound.length ? `<details class="shop-sound"${atRisk.length?'':' open'}><summary>Sound trucks (${sound.length})</summary>${rows(sound)}</details>` : '')];
+      `<div class="bays">${boxes.join('')}</div>` +
+      `<p class="shop-note">Overhaul ${money(OVERHAUL_COST)}, one operating day. Book trucks from the Fleet list.</p>`];
   }
   if (kind === 'buy') {
     const dock = buyLoadingDock(state);
@@ -1208,6 +1157,7 @@ function take(a, k) {
   }
   if (a === 'assign' || a === 'assign-lane') { openPanel('assign', k); return; }
   if (a === 'fleet-truck') { showInFleet(k); return; }
+  if (a === 'cover-note') { const [cover, home] = k.split('/'); announce('No. ' + no(cover) + ' is covering from Reserve while No. ' + no(home) + ' is in the shop.', 2400); return; }
   const pending = details;
   if (a === 'unassign-truck' && isRoadPanel(pending?.kind)) {
     const id = Number(k);
@@ -1662,7 +1612,7 @@ document.addEventListener('touchend',e=>{
 },{passive:true});
 document.addEventListener('keydown', (e) => {
   if(e.target.id==='notice' && ['Enter',' '].includes(e.key)){e.preventDefault();take('receipt');return;}
-  if (e.target.matches('.road-hit, .load-open') && ['Enter', ' '].includes(e.key)) {
+  if (e.target.matches('.road-hit, .load-open, .haul-slot.removable, .haul-slot.covering') && ['Enter', ' '].includes(e.key)) {
     e.preventDefault();
     take(e.target.dataset.act, e.target.dataset.key);
   }
@@ -1731,6 +1681,7 @@ function frame() {
   if (!suspended && !document.hidden) {
     tick(Date.now());
     if(state.speed) root.querySelector('.day')?.style.setProperty('--progress', (100*state.elapsed/DAY_MS)+'%');
+    dialog.querySelectorAll('.bay-fill').forEach(el => { el.style.width = 100*shopProgress(Number(el.dataset.total), Number(el.dataset.left), state.elapsed)+'%'; });
     if (state.speed && !reduced.matches) for (const svg of root.querySelectorAll('.roads')) svg.setCurrentTime(MAP_CLOCK_LEAD + state.elapsed / 1000);
   }
   requestAnimationFrame(frame);

@@ -214,7 +214,7 @@ dialog .panel-body > :first-child { margin-top: 0; }
 .roster-row .unit .truck-art { width: 46px; height: auto; display: block; }
 .roster-row .unit b { position: absolute; left: 0; bottom: -2px; min-width: 20px; padding: 0 4px; border-radius: 3px; background: var(--chrome-900); color: #fff;
   font: 700 10px/15px var(--sans); text-align: center; }
-.roster-row .assignment { display: grid; grid-template-rows: 18px 15px 16px; justify-items: end; padding: 0 0 0 10px; min-width: 0; gap: 0; text-align: right; }
+.roster-row .assignment { display: grid; grid-auto-rows: auto; justify-items: end; padding: 0 0 0 10px; min-width: 0; gap: 0; text-align: right; }
 .roster-row .assignment strong { font: 600 13px/18px var(--sans); color: var(--ink-900); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .roster-row .assignment > small { font: 400 11.5px/15px var(--sans); color: var(--ink-600); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .roster-row .slot { display: flex; align-items: center; justify-content: flex-end; gap: 6px; min-width: 0; max-width: 100%; height: 16px; overflow: hidden; }
@@ -558,12 +558,7 @@ dialog .panel-body:has(> .route-sheet) { padding-top: 0; }
 .fleet-page .roster-labels span:nth-child(2) { padding-left: 4px; }
 .fleet-page .roster-labels span:last-child { text-align: right; }
 .fleet-page .roster { overflow: visible; padding: 0 var(--gutter) 20px; background: none; }
-.fleet-page .roster .group-head { display: flex; justify-content: space-between; align-items: baseline; margin: 14px 0 0; padding: 0 0 4px; border: 0; border-bottom: 1px solid var(--rule-hard);
-  background: none; font: 700 11px/14px var(--sans); letter-spacing: .07em; text-transform: uppercase; color: var(--ink-900); }
-.fleet-page .roster .group-head:first-child { margin-top: 4px; }
-.fleet-page .roster .group-head b { font: 600 11px var(--sans); color: var(--ink-600); }
-/* Column labels repeat under each group heading, so every group reads as its own small table. */
-.fleet-page .roster .roster-labels { height: 20px; padding: 0; border-bottom: 1px solid var(--rule-soft); font-size: 9px; }
+.fleet-page .roster .roster-labels { height: 22px; margin-top: 4px; padding: 0; border-bottom: 1px solid var(--rule-hard); }
 .notice-entry { border-top: 0 !important; }
 
 /* ---------- Truck screen ---------- */
@@ -733,7 +728,6 @@ dialog .panel-body:has(> .route-sheet) { padding-top: 0; }
 .lr-days { height: 22px; align-items: center; font: 400 12px var(--sans); }
 
 /* ---------- Workshop, purchases, policy, rules ---------- */
-.shop-note { margin: -14px calc(-1 * var(--gutter)) 4px !important; padding: 8px var(--gutter); background: var(--paper-200); font: 400 12px var(--sans) !important; color: var(--ink-600); }
 .panel-body .pick.shop-row { padding: 10px 0 10px 0; }
 .panel-body .pick.shop-row.wear-risk, .panel-body .pick.shop-row.wear-high, .panel-body .pick.shop-row.booked { margin-left: calc(-1 * var(--gutter)); padding-left: calc(var(--gutter) - 3px); border-left: 3px solid var(--status-amber); width: calc(100% + var(--gutter)); }
 .panel-body .pick.shop-row.wear-high { border-left-color: var(--status-red); }
@@ -776,7 +770,6 @@ dialog .panel-body:has(> .route-sheet) { padding-top: 0; }
 .panel-body .pick.jump > span { margin-inline-end: 0; font-weight: 400; color: var(--ink-600); font-size: 12px; }
 .panel-body .pick.jump b { color: var(--cargo-mat); }
 .panel-body .pick.jump::after { content: none; }
-.shop-note { padding: 8px var(--gutter) !important; }
 .pick.shop-row .shop-line em { color: var(--ink-600); }
 .pick.shop-row.wear-risk .shop-line em { color: #8a5a10; }
 .control.apply-wide, .control.apply-wide:enabled { border: 0 !important; background: var(--chrome-900) !important; color: #fff !important; box-shadow: none !important; font: 700 14px var(--sans); }
@@ -956,7 +949,6 @@ dialog .assign-pinned .load-head { padding-top: 4px; }
 .roster-item .roster-row { border-bottom: 0 !important; }
 /* The truck's route and load now fill the row's right edge, so its button sits on its own line beneath. */
 .roster-item { display: flex; flex-direction: column; }
-.roster-item > .to-reserve { align-self: flex-end; margin-bottom: 8px !important; }
 .roster-item .to-reserve { position: static; right: 0; bottom: 6px; min-height: 0; height: 24px; margin: 0; padding: 0 9px; border: 1px solid var(--rule-hard); border-radius: 12px;
   background: var(--paper-050); box-shadow: none; color: var(--ink-900); font: 600 11.5px/22px var(--sans); cursor: pointer; }
 .return-actions { display: flex; justify-content: flex-end; gap: 6px; padding-bottom: 6px; }
@@ -1158,3 +1150,44 @@ dialog:has(.route-sheet) .modal-head h2 {
 .letter .verdict.on-track b { color: var(--green, #355e4a); }
 .letter .verdict.short { border-left-color: var(--status-red); }
 .letter .verdict.short b { color: var(--status-red); }
+
+/* Route-sheet rows: an invisible full-row button opens the fleet. */
+.sheet-row { position: relative; }
+.sheet-row .row-open { position: absolute; inset: 0; z-index: 0; width: 100%; min-height: 0; margin: 0; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; cursor: pointer; }
+.sheet-row .row-open::before, .sheet-row .row-open::after { content: none !important; }
+.sheet-row .row-open:focus-visible { outline: 2px solid var(--chrome-800); outline-offset: -2px; }
+.sheet-row > :not(.row-open) { position: relative; pointer-events: none; }
+.sheet-row .slot:empty { display: none; }
+.roster-row .assignment .ends { color: var(--ink-600); }
+/* Forecast-bar slots for trucks based on the route: tap to send the truck to Reserve. */
+.haul-slot.removable, .haul-slot.covering { cursor: pointer; }
+.haul-slot.covering { border-style: dashed; }
+.haul-slot.removable .slot-x { display: inline-flex; vertical-align: -2px; margin-left: 3px; color: var(--ink-600); }
+.haul-slot.removable .slot-x svg { width: 11px; height: 11px; }
+.haul-slot.removable:hover .slot-x, .haul-slot.removable:focus-visible .slot-x { color: var(--status-red); }
+.haul-slot.removable:focus-visible { outline: 2px solid var(--chrome-800); outline-offset: 1px; }
+
+/* Fleet list: the row opens the truck; the Workshop button at the right books an overhaul. */
+.fleet-row .assignment { align-self: center; }
+.fleet-row .shop-button { pointer-events: auto; display: inline-flex; align-items: center; gap: 5px; height: 30px; min-height: 30px; margin: 0; padding: 0 11px;
+  border: 1px solid var(--rule-hard); border-radius: 15px; background: var(--paper-050); box-shadow: none; color: var(--ink-900); font: 600 12px/1 var(--sans); cursor: pointer; }
+.fleet-row .shop-button::before, .fleet-row .shop-button::after { content: none !important; }
+.fleet-row .shop-button svg { width: 13px; height: 13px; }
+.fleet-row .shop-button:disabled { border-color: var(--rule-soft); background: none; color: var(--ink-600); opacity: .55; cursor: default; }
+
+/* Workshop: one box per truck in the shop, with a bar that fills as the job runs. */
+.bays { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin: 14px 0 10px; }
+.bay { display: flex; align-items: center; gap: 8px; min-height: 64px; padding: 8px; border: 1px solid var(--rule-hard); border-radius: 4px; background: var(--paper-050); }
+.bay.empty { grid-column: 1 / -1; justify-content: center; border-style: dashed; background: none; color: var(--ink-600); font: 500 12.5px var(--sans); }
+.bay-unit { position: relative; flex: none; width: 46px; height: 34px; }
+.bay-unit .truck-art { width: 44px; height: auto; display: block; }
+.bay-unit b { position: absolute; left: 0; bottom: -2px; min-width: 20px; padding: 0 4px; border-radius: 3px; background: var(--chrome-900); color: #fff; font: 700 10px/14px var(--sans); text-align: center; }
+.bay-job { display: grid; gap: 2px; min-width: 0; flex: 1; }
+.bay-job strong { font: 600 12.5px/16px var(--sans); color: var(--ink-900); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.bay-job small { font: 400 11px/14px var(--sans); color: var(--ink-600); }
+.bay-bar { display: block; height: 6px; margin-top: 3px; border-radius: 3px; background: var(--paper-200); overflow: hidden; box-shadow: inset 0 0 0 1px var(--rule-soft); }
+.bay-fill { display: block; height: 100%; background: var(--status-green); transition: width .4s linear; }
+
+/* Truck panel: the body specification sits open under the profile. */
+.panel-body .body-spec { margin: 14px 0 4px; }
+.panel-body .body-spec h3 { margin: 0 0 8px; font: 700 11px/14px var(--sans); letter-spacing: .07em; text-transform: uppercase; color: var(--ink-900); }
