@@ -401,11 +401,9 @@ dialog .panel-body:has(> .route-sheet) { padding-top: 0; }
 /* Preserve the flatbed crossbars on assigned truck tokens. */
 .roads .assigned-tokens path { fill: none; stroke: #5b3f22; }
 
-/* Selected: deeper ink edge + subtle warm brass halo */
-.roads .road.selected { filter: drop-shadow(0 0 2px #c8963e); }
-.roads .road.selected:has(.trace) { filter: none; }
-.roads .road.selected .casing { stroke: #1a1612; stroke-width: 6.4px; }
-.roads .road.selected .trace  { stroke: #ffffff; stroke-width: 3.6px; }
+/* Selected: the road itself turns gold, with no halo. */
+.roads .road.selected .casing { stroke: #1a1612; }
+.roads .road.selected .trace  { stroke: #e3b23c; }
 
 /* Shortage & Closed: vermilion end-cap or dashed crimson closure */
 .roads .road.closed .casing { stroke-dasharray: 5px 4px; }
@@ -413,7 +411,9 @@ dialog .panel-body:has(> .route-sheet) { padding-top: 0; }
 /* Generous invisible tap target on mobile */
 .roads .road-hit { stroke: transparent; stroke-width: 24px; cursor: pointer; }
 .roads .road-hit:focus { outline: none; }
+/* The tap target sits above the trucks, so a focused road keeps its glow off the selected one. */
 .roads .road-hit:focus-visible { stroke: #dbab4760; }
+.roads .road-hit[aria-pressed="true"]:focus-visible { stroke: transparent; }
 
 .map-page .station { min-width: 0; padding: 4px 7px; border: 1px solid var(--ink-900); border-radius: 2px; background: var(--paper-050); color: var(--ink-900);
   box-shadow: 0 1px 3px #0003; gap: 0; overflow: visible; }

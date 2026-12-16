@@ -48,7 +48,7 @@ Nothing new is needed: the cargo rules already make truck choice matter.
 - Medicine is chilled: standard trucks carry 6, refrigerated trucks carry 14. A convoy-yard food truck that's refrigerated brings back a full load.
 
 ### Why this is more dynamic than the North
-In the North, the backhaul orders are permanent (operating fuel at Pinecrest, Ridge Mill and the Oilworks). At the Front, orders come and go, so a pairing set up last week can lapse and a new one opens on another road. That keeps re-planning in play.
+In the North, the backhaul orders are permanent (operating fuel at Pinecrest and Ridge Mill). At the Front, orders come and go, so a pairing set up last week can lapse and a new one opens on another road. That keeps re-planning in play.
 
 ## 3. Who gets the stock when orders compete
 
