@@ -1,6 +1,6 @@
 import { currentThreat } from '../threats.js';
 import { goals, contracts, commitments, memos, interruption, seasonDial, pausesFor } from './office.js';
-import { nextHint, seedHints } from './hints.js';
+import { nextHint, readHint, seedHints } from './hints.js';
 import { decisionLens, reconcile } from './planning.js';
 import {
   activeLanes,
@@ -21,7 +21,6 @@ import {
   buyLoadingDock,
   catchUp,
   acceptContract,
-  setPriority,
   forecastWeek,
   openSite, buyRegion, fitChains, CHAIN_COST, regionOf, depotLoadingLimit,
   buyReliefFood,
@@ -64,7 +63,6 @@ import {
   dailyForecast, sparkline,
   marketHistory,
   weekSummary,
-  priorityReport,
   rivalDispatch,
 } from './reports.js';
 import { atlas, MAP_CLOCK_LEAD, HAUL_MS, LORRY_CLEARANCE_PX, lorryKeyPoints, stationDetails, depotNextDay, stationNow, forecastBox, routeLoadCargo, marker, shortageAlert } from './map.js';
@@ -352,7 +350,7 @@ function roadForecast(lanes) {
   const boxes = lanes.map((l,i)=>{
     const chain = cause?.lane.id===l.id ? `<p class="alert-chain">${alertChain(gap,l)}</p>` : '';
     return routeLoadCargo(l,forecast,{
-      focused: l.id===laneId, priority: state.priority===l.id,
+      focused: l.id===laneId,
       content: pillRow(pills[i].filter(p=>!sharedPills.includes(p)))+list(notices[i].filter(item=>!shared.includes(item)))+chain,
     }) + routeRoster(l);
   }).join('');
@@ -758,7 +756,6 @@ function panelContent(kind, key) {
         })
         .join('') || '<p>No active road notices.</p>',
     ];
-  if (kind === 'dispatch-order') return ['Dispatch priority', '<b>Next two days</b>'+lensRow(decisionLens(state),decisionLens(setPriority(state,key)))+priorityReport(state, laneById(key), forecast)];
   if (kind === 'lane-results') {
     const days = state.dispatchHistory ?? [];
     const headers = days.map(d => '<span>'+d.day+'</span>').join('');
@@ -1163,10 +1160,7 @@ function take(a, k) {
     }
     return;
   }
-  if (['focus-cargo','dispatch-order'].includes(a) && details?.kind==='route') {
-    details.key = k;
-    if (a==='focus-cargo') { refreshPanel(); return; }
-  }
+  if (a === 'focus-cargo' && details?.kind === 'route') { details.key = k; refreshPanel(); return; }
   if (a === 'assign' || a === 'assign-lane') { openPanel('assign', k); return; }
   if (a === 'fleet-truck') { showInFleet(k); return; }
   const pending = details;
@@ -1243,11 +1237,11 @@ function take(a, k) {
     return;
   }
 
-  if (a==='hint-ok') { update({...state,readMemos:[...(state.readMemos??[]),k]}); if (hintResume && !nextHint(state,forecast)) { update({...state,speed:hintResume}); hintResume=0; } return; }
+  if (a==='hint-ok') { update(readHint(state,k)); if (hintResume && !nextHint(state,forecast)) { update({...state,speed:hintResume}); hintResume=0; } return; }
   if (a==='hint-off') { update({...state,hintsOff:true,...(hintResume?{speed:hintResume}:{})}); hintResume=0; announce('Tips off · turn them back on in Rules → Clock and board'); return; }
   if (a==='hints') { update({...state,hintsOff:!state.hintsOff}); refreshPanel(); return; }
   if (a==='hints-reset') { update({...state,hintsOff:false,readMemos:[]}); refreshPanel(); announce('Every tip will show again'); return; }
-  if (a==='memo') { close(); update({...state,readMemos:[...(state.readMemos??[]),k]}); announce('Memo filed in Rules'); return; }
+  if (a==='memo') { close(); update(readHint(state,k)); announce('Memo filed in Rules'); return; }
   if (a==='clear-stop') {close();update({...state,stopCard:null});return;}
   if (a==='back-board') {close();visit('map');return;}
   if (a==='clock-settings') {openPanel(a);return;}
@@ -1263,11 +1257,9 @@ function take(a, k) {
   if (a==='goals') {openPanel('goals');return;}
   const donor=donorId, first=firstDispatch;
   const policy={...policyDraft}, agreement={...letterPolicy};
-  const priority=state.priority===k?null:k;
   const actions = {
     'apply-policy': [s=>({...s,...policy}),'Update pickup and shop cover policy'],
     move: [s=>moveTruck(s,Number(pending?.key),k),'No. '+no(pending?.key)+' → '+routeName(k)],
-    priority: [s=>s.priority===priority?s:setPriority(s,priority),priority?'First dispatch · '+routeName(priority):'Clear first dispatch'],
     chains: [s=>fitChains(s, Number(k)), 'Fit snow chains'],
     repair: [s=>overhaulTruck(s,Number(k)),'Overhaul No. '+no(k)],
     order: [s=>buyTruck(s,k),'Purchase '+k+' truck'],
@@ -1325,7 +1317,6 @@ function take(a, k) {
   if (
     [
       'incidents',
-      'dispatch-order',
       'tray',
       'history',
       'lane-results',

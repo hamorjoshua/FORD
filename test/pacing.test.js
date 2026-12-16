@@ -172,3 +172,21 @@ test('paced games give a new region three grace days of clear weather', async ()
     assert.notEqual(state.regionWeather[region], 'clear', region + ' after grace');
   }
 });
+
+test('after the welcome tips, at most one tip appears a day', async () => {
+  const { readHint } = await import('../src/dispatch/hints.js');
+  let state = newGame(0);
+  const seen = {};
+  while (state.day < 40) {
+    state = advanceDay(state);
+    const forecast = forecastDay(state);
+    for (let hint; (hint = nextHint(state, forecast));) {
+      state = readHint(state, hint.id);
+      if (!hint.tutorial) seen[state.day] = (seen[state.day] ?? 0) + 1;
+    }
+  }
+  assert.ok(Object.keys(seen).length > 5);
+  for (const [day, n] of Object.entries(seen)) assert.equal(n, 1, 'day ' + day);
+  // The depot tip waits for the opening days to pass.
+  assert.ok(!HINTS.find(h => h.id === 'priority').applies({ ...state, day: 3 }, forecastDay(state)));
+});

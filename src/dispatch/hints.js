@@ -24,6 +24,8 @@ const WEATHER = '.atlas-date';
 const BOARD = '[data-act="board"]';
 
 const opened = (state, region) => state.regionOpened?.[region];
+// Tips about running short wait until the opening days, with their own tips, are over.
+const OPENING_TIPS_DONE = 7;
 const events = (state, pattern) => state.report?.events?.some(e => pattern.test(e.title));
 const tidewayShare = state => Object.values(state.nodes).some(n => Object.values(n.tideway ?? {}).some(a => a.allotment > 0));
 // A Tideway route one short day away from moving freight, so the warning comes before the loss.
@@ -52,10 +54,10 @@ export const HINTS = [
   { id: 'cash', tutorial: true, anchor: '.cash', title: 'Cash and tomorrow’s profit',
     text: 'Deliveries earn freight. Fuel and wages cost money. The small figure is tomorrow’s expected profit. Tap your cash for the daily accounts.',
     applies: s => s.day >= 2 && s.day <= 6 },
-  { id: 'confidence', anchor: TOWN, title: 'Customer confidence',
+  { id: 'confidence', tutorial: true, anchor: TOWN, title: 'Customer confidence',
     text: 'Every town rates your service. Full deliveries raise its confidence and short days lower it. Tap a town to see its confidence and orders.',
     applies: s => s.day >= 2 },
-  { id: 'board', anchor: BOARD, title: 'The dispatch board',
+  { id: 'board', tutorial: true, anchor: BOARD, title: 'The dispatch board',
     text: 'The board lists tomorrow’s shortages, bookings, goals and road notices. Check it before you run a day.',
     applies: s => s.day >= 2 },
   { id: 'tideway', anchor: TOWN, title: 'A rival carrier',
@@ -78,7 +80,7 @@ export const HINTS = [
     applies: (s, f) => f.shortage.some(g => DEPOT_IDS.reduce((n, id) => n + (s.nodes[id]?.stock[g.cargo] ?? 0), 0) < g.quantity) },
   { id: 'priority', anchor: DEPOT, title: 'Short at the depot',
     text: 'Depots supply downstream depots first, then share what is left by order size. When a route comes up short, more trucks on it will not help: move a supply truck to refill the depot, or let the larger order take the stock.',
-    applies: (s, f) => Object.values(f.lanes).some(l => l.blocked === 'crew' || l.blocked === 'stock') },
+    applies: (s, f) => s.day >= OPENING_TIPS_DONE && Object.values(f.lanes).some(l => l.blocked === 'crew' || l.blocked === 'stock') },
   { id: 'ice', title: 'Long food runs',
     text: 'Food trucks on runs of 100 km or more keep five spaces for ice in all weather. Refrigerated bodies keep their food capacity.',
     applies: (s, f) => Object.values(f.lanes).some(l => l.longHaulIce && l.dispatched) },
@@ -140,14 +142,21 @@ export const HINTS = [
     applies: s => Boolean(currentThreat(s)) },
   { id: 'finale', anchor: BOARD, title: 'The final contract',
     text: `Over the last ${FINALE.window} operating days, every region must fill at least ${FINALE.fill * 100}% of its orders and the Front ${FINALE.critical * 100}% of its critical orders. Track it under Goals on the board.`,
-    applies: s => opened(s, 'front') !== undefined && !s.finale?.completed },
+    applies: s => opened(s, 'front') !== undefined && s.day >= opened(s, 'front') + 5 && !s.finale?.completed },
 ];
 
-// The next unread tip, or none when tips are switched off.
+// The next unread tip, or none when tips are switched off. After the welcome tips, at most one
+// tip a day: once one is read (state.tipDay), the rest wait for a later day, if they still apply.
 export function nextHint(state, forecast) {
   if (state.hintsOff || !forecast) return null;
   const read = new Set(state.readMemos ?? []);
-  return HINTS.find(h => !read.has(h.id) && h.applies(state, forecast)) ?? null;
+  const spent = state.tipDay === state.day;
+  return HINTS.find(h => !read.has(h.id) && (h.tutorial || !spent) && h.applies(state, forecast)) ?? null;
+}
+// File a tip as read; a tip outside the welcome uses up the day's tip.
+export function readHint(state, id) {
+  const tip = HINTS.find(h => h.id === id);
+  return { ...state, readMemos: [...(state.readMemos ?? []), id], ...(tip && !tip.tutorial ? { tipDay: state.day } : {}) };
 }
 
 // Saves from before tips existed: file the tips that already apply, so a long-running game is

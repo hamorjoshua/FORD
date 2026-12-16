@@ -30,7 +30,9 @@ const front = [
   ['railhead-west-food'], ['west-millbrook-food'], ['railhead-east-food'], ['east-hospital-food'],
 ];
 
-function campaign(seed) {
+// observe, when given, sees the state once the day's moves are made (with 'plan') and again
+// after the day runs; scripts/playtest.js uses it.
+export function campaign(seed, { end = days, observe } = {}) {
   let s = moveTruck({ ...newGame(0, OPENING), seed }, 9, 'steelworks-northmarket');
   const queue = [];
   const opened = { north: null, front: null };
@@ -41,7 +43,7 @@ function campaign(seed) {
     rng = (Math.imul(rng, 1664525) + 1013904223) >>> 0;
     return rng / 4294967296;
   };
-  while (s.day < days) {
+  while (s.day < end) {
     for (const t of s.fleet) if (wearKm(t) >= 5000) s = overhaulTruck(s, t.id);
     if (!s.nodes.fairhaven && s.day >= FAIRHAVEN_DAY && s.cash >= FAIRHAVEN_COST + truckPrice(s))
       s = signFairhaven(buyTruck(s), 'idle');
@@ -67,7 +69,9 @@ function campaign(seed) {
       const id = s.lanes[job.road].ids.find(id => truckCapacity(s.fleet.find(t => t.id === id).type, job.cargo));
       if (id && !s.lanes[job.road].returns?.[id]) s = assignRoadTruck(s, id, job.lane);
     }
+    observe?.(s, 'plan');
     s = advanceDay(s, { breakdownRoll });
+    observe?.(s);
     for (const [id, order] of Object.entries(s.report.orders)) {
       const pair = totals[regionOf(id).id];
       for (const [cargo, qty] of Object.entries(order)) {
@@ -87,6 +91,7 @@ function campaign(seed) {
     critical: percent(met, critical), jobs };
 }
 
-const days = Number(process.argv.slice(2).find(a => !a.startsWith('--')) ?? 180);
+const main = import.meta.url === `file://${process.argv[1]}`;
+const days = main ? Number(process.argv.slice(2).find(a => !a.startsWith('--')) ?? 180) : 180;
 if (!Number.isSafeInteger(days) || days < 2) throw new Error('Supply an ending day of 2 or later.');
-console.table([88913, 17, 42, 101, 2025, 123456].map(campaign));
+if (main) console.table([88913, 17, 42, 101, 2025, 123456].map(seed => campaign(seed)));
