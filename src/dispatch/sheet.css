@@ -224,15 +224,17 @@ dialog .panel-body > :first-child { margin-top: 0; }
 .roster-row .tag svg { width: 11px; height: 11px; }
 .roster-row .tag.shop { background: var(--status-amber-tint); color: #8a5a10; }
 .roster-row .tag.hint { background: var(--status-amber-tint); color: #8a5a10; }
-.roster-row .condition { display: grid; justify-items: start; gap: 5px; padding-left: 4px; }
+.roster-row .condition { display: grid; grid-template-columns: auto auto; justify-items: start; gap: 5px; padding-left: 4px; }
+.roster-row .condition > :not(.engine-light) { grid-column: 1; }
 .roster-row .odo-line { display: flex; align-items: center; gap: 5px; }
 /* A simplified mechanical odometer: five drum digits in a dark bezel, the unit beside them. */
 .roster-row .odometer { display: inline-flex; align-items: center; gap: 1px; padding: 2px; border-radius: 2px; background: #1b2a33; box-shadow: inset 0 1px 2px rgba(0, 0, 0, .6); }
 .roster-row .odometer i { width: 10px; height: 15px; border-radius: 1px; background: linear-gradient(#2c3c46, #0f1a20 45%, #0f1a20 55%, #2c3c46); color: #f2ead6;
   font: 600 11px/15px var(--mono, 'IBM Plex Mono', monospace); font-style: normal; text-align: center; }
 .roster-row .odometer small { padding: 0 2px 0 3px; color: #c9bfa6; font: 600 8.5px/15px var(--sans); text-transform: uppercase; letter-spacing: .04em; }
-.roster-row .engine-light { display: inline-flex; height: 19px; line-height: 0; } /* the odometer's height, top and bottom aligned */
-.roster-row .engine-light img { display: block; flex: none; width: 27px; max-width: none; height: 19px; object-fit: contain; }
+.roster-row .engine-light { grid-column: 2; grid-row: 1 / span 2; align-self: start; display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 21px;
+  line-height: 0; border-radius: 2px; background: #1b2a33; box-shadow: inset 0 1px 2px rgba(0, 0, 0, .6); } /* a dark box like the odometer, its top level with the odometer's */
+.roster-row .engine-light img { display: block; flex: none; width: 18px; max-width: none; height: 13px; object-fit: contain; }
 .roster-row .condition .tag.shop { justify-self: start; }
 .roster-row .wear-track { width: 70px; height: 4px; border-radius: 2px; background: linear-gradient(90deg, var(--status-green) 62.8%, var(--status-amber) 62.8% 77%, var(--status-red) 77%); }
 .roster-row .wear-track i { top: -2px; width: 2px; height: 8px; background: var(--ink-900); }
@@ -1189,3 +1191,7 @@ dialog:has(.route-sheet) .modal-head h2 {
 /* Truck panel: the body specification sits open under the profile. */
 .panel-body .body-spec { margin: 14px 0 4px; }
 .panel-body .body-spec h3 { margin: 0 0 8px; font: 700 11px/14px var(--sans); letter-spacing: .07em; text-transform: uppercase; color: var(--ink-900); }
+/* The wear meter sits in a dark box like the odometer above it, the same width. */
+.roster-row .meter { display: block; box-sizing: border-box; width: 76px; padding: 4px 3px; border-radius: 2px; background: #1b2a33; box-shadow: inset 0 1px 2px rgba(0, 0, 0, .6); }
+.roster-row .meter .wear-track { width: 100%; }
+.roster-row .meter .wear-track i { background: #f2ead6; }
