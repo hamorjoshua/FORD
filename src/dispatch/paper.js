@@ -78,44 +78,37 @@ function wear(truck) {
   return `<span class="wear ${cls}"><i></i>${label[cls]}</span>`;
 }
 // One truck, one fixed cadence: art and number | odometer (km since overhaul) with its check-engine
-// light, over the wear meter or the shop visit | route, body, and load or a suggestion, at the right.
-// The light shows amber at the 4,400 km warning and red from 5,400 km, when runs risk a breakdown.
-// A truck row. On route sheets (action 'unassign-truck') the row opens the fleet screen with this
-// truck marked, and 'To Reserve' is its own button; elsewhere the row runs the given action.
+// light, over the wear meter or the shop visit | the route by name, its ends in brackets, and the
+// cargo, at the right. The light shows amber at the 4,400 km warning and red from 5,400 km.
+// On route sheets (action 'unassign-truck') the row opens the fleet screen with this truck marked,
+// and the slots in the forecast bar send trucks to Reserve; elsewhere the whole row runs the given action.
 function row(truck, state, action = 'truck', forecast, suggestion, cls = '', displayedLane) {
   const paired = action === 'remove-return';
   const routeRow = paired || action === 'unassign-truck';
   const lane = displayedLane ?? allLanes.find((l) => l.id === truckLane(state, truck.id));
-  const load = lane && forecast?.lanes[lane.id]?.trucks.find(t=>t.id===truck.id);
   const km = wearKm(truck);
   const risk = km >= 7000 ? 'wear-high' : km >= WEAR_RISK ? 'wear-risk' : '';
-  // The route column carries only the work: load, a suggestion, or idle. The truck's own state
-  // (odometer, check-engine light, wear meter or shop visit) sits beside the truck.
-  const slot = truck.shopDays ? '' :
-    (load ? `<em class="load-chip${load.loaded < load.capacity ? ' partial' : ''}">${load.loaded}/${load.capacity} ${unitShort(lane.cargo)}</em>` : '') +
-    (suggestion ? `<em class="tag hint">${suggestion}</em>` : '') || (!lane ? '<small>Idle reserve</small>' : '');
   const light = km >= WEAR_RISK ? 'lit-red' : km >= WEAR_WARNING ? 'lit-amber' : '';
   const digits = String(Math.min(99999, Math.round(km))).padStart(5, '0').split('').map(d => `<i>${d}</i>`).join('');
   const gauge = `<span class="condition ${risk}"><span class="odo-line"><span class="odometer">${digits}<small>km</small></span>` +
     (light ? `<span class="engine-light ${light}" title="${light === 'lit-red' ? 'Breakdown risk: book an overhaul' : 'Service due soon'}">${icon('check-engine')}</span>` : '') + '</span>' +
     (truck.shopDays ? `<em class="tag shop">${icon('wrench')}In shop · ${truck.shopDays} ${truck.shopDays === 1 ? 'day' : 'days'}</em>`
       : `<span class="wear-track"><i style="left:${Math.min(100, km / 70)}%"></i></span>`) + '</span>';
-  const entry = button(
-    routeRow ? 'fleet-truck' : action,
-    `<span class="unit">${truckArt(truck.type)}<b>${no(truck.id)}</b></span>${gauge}
-    <span class="assignment"><strong>${lane ? short[lane.from] + ' → ' + short[lane.to] : 'Reserve'}</strong><small>${TRUCK_TYPES[truck.type].label}${lane ? ' · ' + cargoName[lane.cargo] : ''}</small><span class="slot">${paired ? '<em class="tag hint">BACKHAULING</em>' : ''}${slot}</span></span>`,
-    truck.id,
-    'roster-row' + (cls ? ' ' + cls : ''),
-    routeRow ? `aria-label="Show No. ${no(truck.id)} in the fleet"` :
-    `aria-label="Assign truck ${truck.id}, ${TRUCK_TYPES[truck.type].label}, ${lane ? laneLabel(lane) : 'idle'}, ${number(km)} kilometres, ${condition(truck)}"`,
-  );
-  if (!routeRow) return entry;
+  const ends = lane && short[lane.from] + ' → ' + short[lane.to];
+  const named = lane && ROAD_NAMES[lane.from + '-' + lane.to];
+  const route = !lane ? '<strong>Reserve</strong>' :
+    (named ? `<strong>${named}</strong><small class="ends">(${ends})</small>` : `<strong>${ends}</strong>`) +
+    `<small>${cargoName[lane.cargo]}</small>`;
+  const unit = `<span class="unit">${truckArt(truck.type)}<b>${no(truck.id)}</b></span>`;
+  const label = `aria-label="Assign truck ${truck.id}, ${TRUCK_TYPES[truck.type].label}, ${lane ? laneLabel(lane) : 'idle'}, ${number(km)} kilometres, ${condition(truck)}"`;
+  if (!routeRow) return button(action, `${unit}${gauge}<span class="assignment">${route}</span>`, truck.id, 'roster-row' + (cls ? ' ' + cls : ''), label);
+  // Route sheets: a full-row button opens the fleet. Trucks leave the route from the forecast bar above.
+  const open = button('fleet-truck', '', truck.id, 'row-open', `aria-label="Show No. ${no(truck.id)} in the fleet"`);
   const key = truck.id + '/' + lane.id;
   const actions = paired
     ? `<div class="return-actions">${button('make-main-route', 'Make main route', key, 'to-reserve', `aria-label="Make main route for No. ${no(truck.id)}"`)}
-        ${button(action, 'Remove return', key, 'to-reserve', `aria-label="Remove No. ${no(truck.id)} from the return assignment"`)}</div>`
-    : button(action, 'To Reserve', truck.id, 'to-reserve', `aria-label="Remove No. ${no(truck.id)} from ${roadName(lane)} to Reserve"`);
-  return `<div class="roster-item">${entry}${actions}</div>`;
+        ${button(action, 'Remove return', key, 'to-reserve', `aria-label="Remove No. ${no(truck.id)} from the return assignment"`)}</div>` : '';
+  return `<div class="roster-item"><div class="roster-row sheet-row${cls ? ' ' + cls : ''}">${open}${unit}${gauge}<span class="assignment">${route}<span class="slot">${paired ? '<em class="tag hint">BACKHAULING</em>' : ''}</span></span></div>${actions}</div>`;
 }
 function stamp(signed, day, disabled = false) {
   return signed

@@ -1,7 +1,7 @@
 import { currentThreat } from '../threats.js';
 import { goals, contracts, commitments, memos, interruption, seasonDial, pausesFor } from './office.js';
 import { nextHint, seedHints } from './hints.js';
-import { fleetMismatches, rankedMoves, decisionLens, reconcile } from './planning.js';
+import { rankedMoves, decisionLens, reconcile } from './planning.js';
 import {
   activeLanes,
   allLanes,
@@ -350,6 +350,7 @@ function roadForecast(lanes) {
     const chain = cause?.lane.id===l.id ? `<p class="alert-chain">${alertChain(gap,l)}</p>` : '';
     return routeLoadCargo(l,forecast,{
       focused: l.id===laneId, priority: state.priority===l.id,
+      removable: new Set(state.fleet.filter(t=>truckLane(state,t.id)===l.id).map(t=>t.id)),
       content: pillRow(pills[i].filter(p=>!sharedPills.includes(p)))+list(notices[i].filter(item=>!shared.includes(item)))+chain,
     }) + routeRoster(l);
   }).join('');
@@ -390,30 +391,10 @@ function mapScreen() {
 }
 function fleetScreen() {
   const idle = roster(state, 'idle').length;
-  const mismatches = fleetMismatches(state,forecast);
-  const recommendations = new Map();
-  const slugs = {'Needs attention':'attention','Spare capacity':'spare',Mismatched:'mismatched',Working:'working',Reserve:'reserve'};
-  const groups=new Map(['Needs attention','Spare capacity','Mismatched','Working','Reserve'].map(k=>[k,[]]));
-  for(const t of state.fleet) {
-    const lane=laneById(truckLane(state,t.id));
-    const manifest=lane && forecast.lanes[lane.id].trucks.find(entry=>entry.id===t.id);
-    let group='Working';
-    if(t.shopDays || wearKm(t)>=5400) group='Needs attention';
-    else if(!lane) {
-      group='Reserve';
-      const best = rankedMoves(state,forecast,t)[0];
-      if (best && best.lens.pallets > decisionLens(state).pallets)
-        recommendations.set(t.id, 'Best run · '+routeName(best.lane.id)+' (+'+(best.lens.pallets-decisionLens(state).pallets)+' plt)');
-    }
-    else if (mismatches.has(t.id)) {
-      group='Mismatched';
-      recommendations.set(t.id,'Swap with No. '+no(mismatches.get(t.id)));
-    } else if(manifest && manifest.loaded<manifest.capacity) group='Spare capacity';
-    groups.get(group).push(t);
-  }
+  const trucks = [...state.fleet].sort((a, b) => a.id - b.id);
   return `<main class="fleet-page"><header class="fleet-mast"><div class="paper-title"><h1>Fleet roster</h1></div><div class="fleet-totals">${state.trucks} units <i>/</i> ${idle} idle</div></header>
   <div class="tools">${button('workshop', icon('wrench') + 'Workshop', '', 'control')}${button('buy', icon('plus') + 'Purchases', '', 'control')}${ctl('policy', 'Policy', 'route', '')}</div>
-  <div class="roster">${[...groups].filter(([,ts])=>ts.length).map(([name,ts])=>'<h3 class="group-head group-'+slugs[name]+'"><span>'+name+'</span><b>'+ts.length+'</b></h3><div class="roster-labels" aria-hidden="true"><span>Truck</span><span>Odometer</span><span>Route &amp; load</span></div>'+ts.sort((a,b)=>truckLane(state,a.id).localeCompare(truckLane(state,b.id))).map(t=>row(t,state,'truck',forecast,recommendations.get(t.id),t.id===fleetFocus?'focus-truck':'')).join('')).join('')}</div></main>`;
+  <div class="roster"><div class="roster-labels" aria-hidden="true"><span>Truck</span><span>Odometer</span><span>Route</span></div>${trucks.map(t=>row(t,state,'truck',forecast,null,t.id===fleetFocus?'focus-truck':'')).join('')}</div></main>`;
 }
 function ledger() {
   const report = state.report;
@@ -1208,6 +1189,7 @@ function take(a, k) {
   }
   if (a === 'assign' || a === 'assign-lane') { openPanel('assign', k); return; }
   if (a === 'fleet-truck') { showInFleet(k); return; }
+  if (a === 'cover-note') { const [cover, home] = k.split('/'); announce('No. ' + no(cover) + ' is covering from Reserve while No. ' + no(home) + ' is in the shop.', 2400); return; }
   const pending = details;
   if (a === 'unassign-truck' && isRoadPanel(pending?.kind)) {
     const id = Number(k);
@@ -1662,7 +1644,7 @@ document.addEventListener('touchend',e=>{
 },{passive:true});
 document.addEventListener('keydown', (e) => {
   if(e.target.id==='notice' && ['Enter',' '].includes(e.key)){e.preventDefault();take('receipt');return;}
-  if (e.target.matches('.road-hit, .load-open') && ['Enter', ' '].includes(e.key)) {
+  if (e.target.matches('.road-hit, .load-open, .haul-slot.removable, .haul-slot.covering') && ['Enter', ' '].includes(e.key)) {
     e.preventDefault();
     take(e.target.dataset.act, e.target.dataset.key);
   }
