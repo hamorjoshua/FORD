@@ -4,6 +4,9 @@ export const WEAR_RISK = 5400;
 export const OVERHAUL_COST = 900;
 export const REPAIR_COST = 1350;
 export const wearKm = truck => truck.wear ?? truck.km;
+export const inShop = state => state.fleet.filter(t => t.shopDays > 0);
+// Days a shop job takes in all, for the progress bars (older saves never stored it).
+export const shopTotal = truck => truck.shopTotal ?? (truck.shopJob === 'overhaul' ? 1 : 2);
 
 export function condition(truck) {
   if (truck.shopDays) return `${truck.shopJob} · ${truck.shopDays}d`;
@@ -19,6 +22,7 @@ export function overhaulTruck(previous, id) {
   const candidate = state.fleet.find(t => t.id === id);
   candidate.shopJob = 'overhaul';
   candidate.shopDays = 1;
+  candidate.shopTotal = 1;
   state.cash -= OVERHAUL_COST;
   state.history = [{ day: state.day, type: 'service', title: `Truck #${id} booked for overhaul`,
     detail: `$${OVERHAUL_COST} paid at ${wearKm(truck)} km of wear. One operating day in the shop restores it to zero.` }, ...state.history].slice(0, 64);
@@ -41,6 +45,7 @@ export function recordWear(state, truck, distance, lane, roll) {
   if (roll(state, truck.id) >= risk) return;
   truck.shopJob = 'breakdown repair';
   truck.shopDays = 2;
+  truck.shopTotal = 2;
   state.report.service += REPAIR_COST;
   event('broke down after delivery', `${truck.wear} km since overhaul. Repairs cost $${REPAIR_COST} and take the next two operating days. The repair returns wear to ${WEAR_WARNING} km.`);
 }

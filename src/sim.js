@@ -633,6 +633,7 @@ function planService(state, lanes) {
     if (truck.shopDays && --truck.shopDays === 0) {
       truck.wear = truck.shopJob === 'overhaul' ? 0 : WEAR_WARNING;
       delete truck.shopJob;
+      delete truck.shopTotal;
     }
     truck.km = 0;
   }
@@ -1086,6 +1087,7 @@ function closeDay(state, depotFoodLossFactor) {
   if (worn) {
     worn.shopJob = 'overhaul';
     worn.shopDays = 1;
+    worn.shopTotal = 1;
     state.report.service += OVERHAUL_COST;
     event(state, 'service', `Truck #${worn.id} booked for overhaul`,
       `Standing order · $${OVERHAUL_COST} at ${wearKm(worn)} km of wear. One operating day in the shop restores it to zero.`, DEPOT_IDS[0]);

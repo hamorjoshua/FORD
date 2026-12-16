@@ -1,5 +1,5 @@
 import { allLanes, allNodes, truckLane, TRUCK_TYPES, MAP, CARGOS, cargoWord } from '../sim.js';
-import { condition, wearKm, WEAR_RISK, WEAR_WARNING } from '../upkeep.js';
+import { condition, wearKm, overhaulTruck, OVERHAUL_COST, WEAR_RISK, WEAR_WARNING } from '../upkeep.js';
 import { icon } from '../icons.js';
 import { mark } from './marks.js';
 import { engraving } from '../art.js';
@@ -78,8 +78,8 @@ function wear(truck) {
   return `<span class="wear ${cls}"><i></i>${label[cls]}</span>`;
 }
 // One truck, one fixed cadence: art and number | odometer (km since overhaul) with its check-engine
-// light, over the wear meter or the shop visit | the route by name, its ends in brackets, and the
-// cargo, at the right. The light shows amber at the 4,400 km warning and red from 5,400 km.
+// light, over the wear meter or the shop visit | on the Fleet list a Workshop button, on route
+// sheets the route by name, its ends in brackets, and the cargo. The light shows amber at the 4,400 km warning and red from 5,400 km.
 // On route sheets (action 'unassign-truck') the row opens the fleet screen with this truck marked,
 // and the slots in the forecast bar send trucks to Reserve; elsewhere the whole row runs the given action.
 function row(truck, state, action = 'truck', forecast, suggestion, cls = '', displayedLane) {
@@ -101,7 +101,14 @@ function row(truck, state, action = 'truck', forecast, suggestion, cls = '', dis
     `<small>${cargoName[lane.cargo]}</small>`;
   const unit = `<span class="unit">${truckArt(truck.type)}<b>${no(truck.id)}</b></span>`;
   const label = `aria-label="Assign truck ${truck.id}, ${TRUCK_TYPES[truck.type].label}, ${lane ? laneLabel(lane) : 'idle'}, ${number(km)} kilometres, ${condition(truck)}"`;
-  if (!routeRow) return button(action, `${unit}${gauge}<span class="assignment">${route}</span>`, truck.id, 'roster-row' + (cls ? ' ' + cls : ''), label);
+  if (!routeRow) {
+    // Fleet list: the row opens the truck; the button at the right books an overhaul.
+    const why = truck.shopDays ? 'In the shop' : !km ? 'Just overhauled' : state.cash < OVERHAUL_COST ? 'Overhaul costs $' + number(OVERHAUL_COST) : '';
+    const book = button('repair', icon('wrench') + 'Workshop', truck.id, 'shop-button',
+      (why || overhaulTruck(state, truck.id) === state ? `disabled title="${why}"` : `title="Overhaul · $${number(OVERHAUL_COST)}"`) +
+      ` aria-label="Send No. ${no(truck.id)} to the workshop${why ? ': ' + why : ''}"`);
+    return `<div class="roster-row sheet-row fleet-row${cls ? ' ' + cls : ''}">${button(action, '', truck.id, 'row-open', label)}${unit}${gauge}<span class="assignment">${book}</span></div>`;
+  }
   // Route sheets: a full-row button opens the fleet. Trucks leave the route from the forecast bar above.
   const open = button('fleet-truck', '', truck.id, 'row-open', `aria-label="Show No. ${no(truck.id)} in the fleet"`);
   const key = truck.id + '/' + lane.id;
