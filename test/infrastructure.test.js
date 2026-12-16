@@ -9,7 +9,7 @@ const clear = { projectedWeather: 'clear', projectedRegionWeather: { north: 'cle
 const day = (state, weather = 'clear') => advanceDay(state, { ...clear, projectedRegionWeather: { north: weather, front: 'clear' } });
 
 test('a newly opened region gives its suppliers two days before shortfalls count', () => {
-  let state = openRegion(newGame(0), 'north');
+  let state = openRegion(newGame(0, { pacing: false }), 'north');
   const opened = state.day;
   for (let n = 1; n <= OPENING_GRACE_DAYS; n++) {
     state = day(state);

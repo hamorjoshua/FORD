@@ -531,11 +531,17 @@ function applyInfrastructure(state) {
 }
 
 // Short supply days in a newly opened region do not count until the player has had time to
-// set up deliveries.
-export const OPENING_GRACE_DAYS = 2;
+// set up deliveries. Paced games give a day longer, with clear weather, while the region's
+// tips arrive one a day.
+export const OPENING_GRACE_DAYS = 2, PACED_GRACE_DAYS = 3;
+export const graceDays = state => paced(state) ? PACED_GRACE_DAYS : OPENING_GRACE_DAYS;
 export function openingGrace(state, id) {
   const opened = state.regionOpened?.[regionOf(id).id];
-  return opened !== undefined && state.day - opened <= OPENING_GRACE_DAYS;
+  return opened !== undefined && state.day - opened <= graceDays(state);
+}
+function regionOpeningWeather(state, region) {
+  const opened = state.regionOpened?.[region.id];
+  return paced(state) && opened !== undefined && state.day - opened <= PACED_GRACE_DAYS ? 'clear' : null;
 }
 
 function reviewInfrastructure(state) {
@@ -574,7 +580,7 @@ function reviewInfrastructure(state) {
     } else if (missed && !status.recovery) {
       change = 'At risk: ' + rule.effect;
     } else if (graced && missing.length) {
-      change = 'Shortfalls count from day ' + (state.regionOpened[regionOf(id).id] + OPENING_GRACE_DAYS + 1);
+      change = 'Shortfalls count from day ' + (state.regionOpened[regionOf(id).id] + graceDays(state) + 1);
     }
     const extra = snowbound ? 'Snowploughs need fuel. Road closed for an extra day.' : '';
     Object.assign(status, { missed, cause, change, extra });
@@ -1165,8 +1171,8 @@ export function advanceDay(previous, { depotFoodLossFactor = 1, projectedWeather
   state.weather = openingWeather(state) ?? drawn;
   state.regionWeather = {};
   AWAY_REGIONS.forEach((region, index) => {
-    if (state.nodes[region.nodes[0].id]) state.regionWeather[region.id] = projectedRegionWeather?.[region.id]
-      ?? weatherForDraw(random({ seed: regionalSeed(state.day, index) }), region);
+    if (state.nodes[region.nodes[0].id]) state.regionWeather[region.id] = regionOpeningWeather(state, region)
+      ?? projectedRegionWeather?.[region.id] ?? weatherForDraw(random({ seed: regionalSeed(state.day, index) }), region);
   });
   const inService = Math.min(state.serviceDue, state.fleet.filter(t => !t.shopDays).length);
   state.report = {
@@ -1339,7 +1345,7 @@ export function openRegion(state, id) {
       demand: { ...cargoCounts(), ...region.orders?.[node.id] }, reputation: 60 };
   }
   for (const lane of region.lanes) if (!lane.temporary) lanes[lane.id] ??= { trucks: 0, ids: [] };
-  // Remember the opening day so new supply needs get a grace period (see OPENING_GRACE_DAYS).
+  // Remember the opening day so new supply needs get a grace period (see graceDays).
   const regionOpened = { ...state.regionOpened, [id]: state.regionOpened?.[id] ?? state.day };
   return { ...state, nodes, lanes, regionOpened };
 }

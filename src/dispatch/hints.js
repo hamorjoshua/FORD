@@ -7,7 +7,7 @@
 // Each tip: id, title, text, applies(state, forecast), and optionally anchor (a CSS selector
 // for the element the bubble points at, or a function of the state that returns one; without one, or if it is not on screen, the bubble sits
 // above the tabs) and tutorial (opening tips, skipped in older saves).
-import { CONDITIONS, DEPOT_IDS, FAIRHAVEN_DAY, FINALE, networkNotices, seasonStart, truckPrice, weatherOf, REGIONS } from '../sim.js';
+import { CONDITIONS, DEPOT_IDS, FAIRHAVEN_DAY, FINALE, graceDays, networkNotices, seasonStart, truckPrice, weatherOf, REGIONS } from '../sim.js';
 import { rivalDay, daysUntilTransfer } from '../rival.js';
 import { wearKm, WEAR_WARNING, WEAR_RISK, OVERHAUL_COST, REPAIR_COST } from '../upkeep.js';
 import { currentThreat } from '../threats.js';
@@ -114,12 +114,16 @@ export const HINTS = [
     applies: s => Object.keys(s.growth?.offers ?? {}).length },
 
   // The North.
+  // One a day while the region's grace days run: fuel, then return legs, then producers.
   { id: 'north', title: 'The North',
-    text: 'Each northern town needs at least four heating fuel pallets a day to operate. Send fuel out and bring food or materials back: one truck on both legs of a road pairs the two jobs. Shortfalls in the first two days do not count.',
+    text: 'Each northern town needs at least four heating fuel pallets a day to operate. Shortfalls do not count for the first few days: each town shows the day they start.',
     applies: s => opened(s, 'north') !== undefined },
+  { id: 'north-returns', title: 'Return legs',
+    text: 'Send fuel out and bring food or materials back. In the assignment screen for the return leg, tap a truck from the outbound leg to pair the two jobs. Make main route, in the route’s truck list, swaps which leg it is based on.',
+    applies: s => opened(s, 'north') !== undefined && s.day >= opened(s, 'north') + 1 },
   { id: 'north-producers', title: 'Keep the producers supplied',
     text: 'Two short days in a row can halve Pinecrest’s output or stop Ridge Mill. Pass Oilworks needs 75% of its food and materials to make fuel at full rate. Producers need two supplied days to recover.',
-    applies: s => opened(s, 'north') !== undefined && s.day >= opened(s, 'north') + 2 },
+    applies: s => opened(s, 'north') !== undefined && s.day >= opened(s, 'north') + graceDays(s) },
   { id: 'chains', anchor: tab('fleet'), title: 'Snow chains',
     text: 'A $340 set of chains lets a truck carry its full load in snow. Fit them from the truck’s page in Fleet.',
     applies: (s, f) => forecastWeather(s, f).includes('snow') },
