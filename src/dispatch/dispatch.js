@@ -47,6 +47,7 @@ import {
   cargosInPlay,
   truckCapacity,
 } from '../sim.js';
+import { backupText, backupName, readBackup, backupSummary } from '../backup.js';
 import { condition, overhaulTruck, wearKm, inShop, shopTotal, OVERHAUL_COST, WEAR_WARNING, REPAIR_COST } from '../upkeep.js';
 // Share of a shop job done, counting the part of today already run.
 const shopProgress = (total, left, elapsed = 0) => Math.min(1, (total - left + elapsed / DAY_MS) / total);
@@ -1002,13 +1003,24 @@ function panelContent(kind, key) {
   if (kind === 'rules')
     return [
       'Dispatch rules',
-      (session.restart ? ctl('new-game', 'Start a new game', 'plus', '', 'danger-outline') : '') + Object.entries(rules)
+      (session.restore ? ctl('backup', 'Back up or restore', 'download', '') : '') + (session.restart ? ctl('new-game', 'Start a new game', 'plus', '', 'danger-outline') : '') + Object.entries(rules)
         .map(
           ([id,rule]) =>
             `<details class="rule-chapter"><summary>${rule.title}</summary>${rule.paragraphs.map((p) => '<p>' + p + '</p>').join('')}${id==='sites'?pick('goals','','Expansion goals','Open ›',false,'jump'):id==='workshop'?pick('workshop','','Workshop','Open ›',false,'jump'):pick('town',id==='confidence'||id==='tideway'?'northmarket':DEPOT_IDS[0],'View on board','Open ›',false,'jump')}</details>`,
         )
         .join(''),
     ];
+  if (kind === 'backup')
+    return ['Back up or restore',
+      '<p>Save this game to a file to keep it safe or move it to another device. Restoring a file replaces the game on this device.</p>' +
+      (backupNote ? `<p class="backup-note" role="status">${escapeText(backupNote)}</p>` : '') +
+      '<div class="backup-actions">' + ctl('backup-save', 'Save backup file', 'download', '', 'solid') + ctl('backup-pick', 'Restore from file', 'upload', '') + '</div>' +
+      '<input type="file" id="backup-file" accept=".json,application/json" hidden>'];
+  if (kind === 'restore')
+    return ['Restore this backup?',
+      `<dl>${line('Backup', backupSummary(pendingBackup.save))}${line('Current game', backupSummary(state))}</dl>` +
+      '<p>Restoring replaces the current game on this device. Save a backup of it first if you want to keep it.</p>' +
+      button('backup', 'Cancel', '', 'control') + button('backup-restore', 'Replace and restore', '', 'control solid')];
   if (kind === 'new-game')
     return [
       'Start a new game?',
@@ -1284,6 +1296,14 @@ function take(a, k) {
     return;
   }
   const opener = document.activeElement;
+  if (a === 'backup') { backupNote = ''; pendingBackup = null; openPanel('backup'); return; }
+  if (a === 'backup-save') { saveBackup(); return; }
+  if (a === 'backup-pick') { dialog.querySelector('#backup-file')?.click(); return; }
+  if (a === 'backup-restore' && pendingBackup && session.restore) {
+    try { session.restore(pendingBackup.save); }
+    catch { backupNote = 'The backup could not be saved on this device. Your current game is still open.'; openPanel('backup'); }
+    return;
+  }
   if (a === 'new-game' && session.restart) {
     openPanel('new-game');
     dialog.querySelector('[data-act="rules"]').focus();
@@ -1635,6 +1655,35 @@ window.addEventListener('hashchange', () => {
     current = to;
     render();
   }
+});
+// Backups: a file the player keeps. Phones get the share sheet (Save to Files); elsewhere it downloads.
+let backupNote = '', pendingBackup = null;
+async function saveBackup() {
+  save();
+  const snapshot = { ...state, mapId: MAP.id };
+  const file = new File([backupText(snapshot)], backupName(snapshot), { type: 'application/json' });
+  try {
+    if (matchMedia('(pointer: coarse)').matches && navigator.canShare?.({ files: [file] })) {
+      await navigator.share({ files: [file], title: 'Trucks & Stuff backup' });
+    } else {
+      const link = document.createElement('a');
+      link.href = URL.createObjectURL(file);
+      link.download = file.name;
+      link.click();
+      setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+    }
+    announce('Backup saved · Day ' + state.day);
+  } catch (error) {
+    if (error?.name !== 'AbortError') announce('The backup could not be saved.');
+  }
+}
+document.addEventListener('change', async e => {
+  if (e.target.id !== 'backup-file' || !e.target.files?.[0]) return;
+  const result = readBackup(await e.target.files[0].text());
+  if (result.error) { backupNote = result.error; openPanel('backup'); return; }
+  pendingBackup = result;
+  backupNote = '';
+  openPanel('restore');
 });
 function save(now = Date.now()) {
   state.savedAt = lastSave = now;

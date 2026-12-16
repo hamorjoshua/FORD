@@ -47,6 +47,13 @@ startDispatch(restored?.state ?? fresh ?? newGame(), {
     history.replaceState(null, '', '#map');
     location.reload();
   },
+  // Replaces the game on this device with a checked backup (src/backup.js), then reloads into it.
+  restore(save) {
+    localStorage.setItem(key, JSON.stringify({ ...save, gameId: crypto.randomUUID() }));
+    restarting = true;
+    history.replaceState(null, '', '#map');
+    location.reload();
+  },
   save(state) {
     // A previous tab or its pagehide handler must not overwrite a replacement save.
     if (restarting) return;

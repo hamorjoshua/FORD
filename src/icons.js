@@ -1,4 +1,6 @@
 import info from 'lucide-static/icons/info.svg?raw';
+import download from 'lucide-static/icons/download.svg?raw';
+import upload from 'lucide-static/icons/upload.svg?raw';
 import snowflake from 'lucide-static/icons/snowflake.svg?raw';
 import anchor from 'lucide-static/icons/anchor.svg?raw';
 import arrowLeft from 'lucide-static/icons/arrow-left.svg?raw';
@@ -90,6 +92,8 @@ const icons = { info, snowflake, flatbed, beam,
   'wheat': wheat,
   'wrench': wrench,
   'x': x,
+  'download': download,
+  'upload': upload,
 };
 
 export function icon(name) {
