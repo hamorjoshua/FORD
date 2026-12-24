@@ -5,6 +5,8 @@ import './dispatch/dispatch.css';
 import './dispatch/sheet.css';
 
 const key = SAVE_KEY;
+// Each new game draws its own weather and incidents.
+const deal = () => newGame(Date.now(), { seed: crypto.getRandomValues(new Uint32Array(1))[0] });
 let fresh;
 let restored;
 let gameId;
@@ -22,7 +24,7 @@ try {
   // A new game on another map is saved as a placeholder naming the map, then the page reloads
   // so the whole game loads with that map (src/maps/index.js reads mapId from the save).
   if (saved?.fresh) {
-    fresh = newGame();
+    fresh = deal();
     fresh.gameId = gameId;
     fresh.dispatchSound = saved.dispatchSound;
   } else if (saved?.version === 1 && saved.nodes && saved.lanes && Number.isFinite(saved.savedAt)) {
@@ -31,14 +33,14 @@ try {
 } catch {
   // A fresh posting is also playable when device storage is unavailable.
 }
-startDispatch(restored?.state ?? fresh ?? newGame(), {
+startDispatch(restored?.state ?? fresh ?? deal(), {
   away: restored?.away,
   restart(sound, mapId = MAP.id) {
     const id = crypto.randomUUID();
     if (mapId !== MAP.id) {
       localStorage.setItem(key, JSON.stringify({ fresh: true, mapId, gameId: id, dispatchSound: sound }));
     } else {
-      const fresh = newGame();
+      const fresh = deal();
       fresh.gameId = id;
       fresh.dispatchSound = sound;
       localStorage.setItem(key, JSON.stringify(fresh));
