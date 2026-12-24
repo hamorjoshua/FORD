@@ -356,9 +356,9 @@ function roadForecast(lanes) {
   }).join('');
   return forecastBox(forecast.day,pillRow(sharedPills)+notice+warnings+allocation+list(shared)+boxes,'road-forecast');
 }
-// Debug mode: the red Debug button beside Board, shown in every copy of the game while it is in
-// development. Set SHOW_DEBUG to false before release; ?debug still turns it on for one device.
-const SHOW_DEBUG = true;
+// Debug mode: the red Debug button beside Board. Open the game with ?debug to turn it on for one
+// device and ?debug=off to turn it off. SHOW_DEBUG shows it in every copy of the game.
+const SHOW_DEBUG = false;
 const debugMode = SHOW_DEBUG || (() => {
   const flag = new URLSearchParams(location.search).get('debug');
   try {
