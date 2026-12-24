@@ -270,9 +270,9 @@ export function idleTrucks(state) {
   return state.trucks - Object.values(state.lanes).reduce((total, lane) => total + lane.trucks, 0);
 }
 
-export function newGame(now = Date.now(), { pacing = true } = {}) {
+export function newGame(now = Date.now(), { pacing = true, seed = 88913 } = {}) {
   const opening = {
-    version: 1, mapId: MAP.id, day: 0, savedAt: now, speed: 0, liveRate: 1, elapsed: 0, awayEnabled: true, awayElapsed: 0, seed: 88913,
+    version: 1, mapId: MAP.id, day: 0, savedAt: now, speed: 0, liveRate: 1, elapsed: 0, awayEnabled: true, awayElapsed: 0, seed,
     cash: 2360, trucks: BASE_FLEET, odometer: 0, serviceDue: 0,
     priority: null, weather: 'clear',
     nodes: Object.fromEntries(NODES.map((node) => {
